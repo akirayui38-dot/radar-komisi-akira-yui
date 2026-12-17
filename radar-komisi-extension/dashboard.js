@@ -77,6 +77,7 @@
     if (ch.scanning) { scanning = ch.scanning.newValue; paintStatus(); }
     if (ch.paused) { paused = !!ch.paused.newValue; paintStatus(); }
     if (ch.replyLog) { replyLog = ch.replyLog.newValue || []; paintSafety(); }
+    if (ch.cloud || ch.cloudStatus) paintCloud();
   });
   window.addEventListener('focus', () => { unseenTitle = 0; updateTitle(); });
 
@@ -308,7 +309,7 @@
       if (files.length) store.set({ pendingAttach: { tweetId: l.id, files, label: set.label, at: Date.now() } });
       try { navigator.clipboard.writeText(text); } catch (e) { /* tidak apa */ }
       window.open(`https://x.com/intent/post?in_reply_to=${encodeURIComponent(l.id)}&text=${encodeURIComponent(text)}`, '_blank');
-      replyLog.unshift({ at: Date.now(), handle: (l.user.handle || '').toLowerCase(), files, withLink, text });
+      replyLog.unshift({ at: Date.now(), leadId: l.id, handle: (l.user.handle || '').toLowerCase(), files, withLink, text });
       replyLog = replyLog.slice(0, 300);
       store.set({ replyLog });
       paintSafety();
@@ -438,6 +439,37 @@
     cfg.ntfyTopic = $('#nTopic').value.trim().replace(/[^\w-]/g, '');
     $('#nTopic').value = cfg.ntfyTopic;
   }
+  /* ---------- dashboard online ---------- */
+  const WEB_URL = 'https://akirayui38-dot.github.io/radar-komisi-akira-yui/web/';
+  const webLink = (c) => `${WEB_URL}#u=${encodeURIComponent(c.url)}&k=${encodeURIComponent(c.key)}`;
+  async function paintCloud() {
+    const c = await get('cloud', null);
+    const st = await get('cloudStatus', null);
+    $('#cloudOut').hidden = !!c;
+    $('#cloudIn').hidden = !c;
+    if (!c) return;
+    const when = st ? ago(st.at) : 'belum pernah';
+    $('#cloudTxt').innerHTML = `Terhubung sebagai <b>${esc(c.email || '')}</b>. Sinkron terakhir ${esc(when)}${st && st.note ? `, <span style="color:#e0475f">gagal: ${esc(st.note)}</span>` : ''}.`;
+  }
+  $('#cLogin').addEventListener('click', async () => {
+    const b = $('#cLogin'); b.disabled = true; b.textContent = 'Menghubungkan...';
+    const r = await send({ type: 'cloudLogin', url: $('#cUrl').value, key: $('#cKey').value, email: $('#cEmail').value, password: $('#cPass').value });
+    b.disabled = false; b.textContent = 'Hubungkan';
+    $('#cPass').value = '';
+    if (!r || !r.ok) { toast('Gagal terhubung: ' + ((r && r.error) || 'tidak ada jawaban')); return; }
+    toast(r.status && r.status.note ? 'Login berhasil, tapi sinkron gagal: ' + r.status.note : 'Terhubung. Lead mulai dikirim ke dashboard online.');
+    paintCloud();
+  });
+  $('#cOpen').addEventListener('click', async () => { const c = await get('cloud', null); if (c) window.open(webLink(c), '_blank'); });
+  $('#cCopy').addEventListener('click', async () => {
+    const c = await get('cloud', null); if (!c) return;
+    try { await navigator.clipboard.writeText(webLink(c)); toast('Link disalin. Kirim ke HP kamu (misalnya lewat WhatsApp ke diri sendiri), lalu buka dan login.'); } catch (e) { toast(webLink(c)); }
+  });
+  $('#cNow').addEventListener('click', async () => { const st = await send({ type: 'cloudSync' }); toast(st && !st.note ? `Sinkron selesai: ${st.up} terkirim, ${st.down} diterima` : 'Sinkron gagal: ' + ((st && st.note) || 'belum terhubung')); paintCloud(); });
+  $('#cOut').addEventListener('click', async () => { await send({ type: 'cloudLogout' }); toast('Dashboard online diputus. Data di Supabase tidak dihapus.'); paintCloud(); });
+  paintCloud();
+  setInterval(paintCloud, 30000);
+
   $('#nGen').addEventListener('click', () => {
     const r = crypto.getRandomValues(new Uint8Array(6));
     $('#nTopic').value = 'radar-yui-' + [...r].map((b) => b.toString(36).padStart(2, '0')).join('').slice(0, 10);

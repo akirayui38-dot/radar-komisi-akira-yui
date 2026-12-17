@@ -113,12 +113,46 @@ Supaya tetap tahu saat jauh dari laptop:
 
 Nama topik berfungsi seperti kata sandi: siapa pun yang tahu namanya bisa ikut membaca notifikasinya, jadi jangan dibagikan. Isi notifikasi HP hanya potongan tweet publik dan link-nya.
 
+Catatan: saat diuji pada 18 Desember 2026, server ntfy.sh menolak kiriman yang datang dari halaman web dan dari ekstensi browser (balasan 403 "blocked"). Kalau **Kirim tes** menulis "HP gagal", penyebabnya kemungkinan ini. Pakai dashboard online di bawah untuk memantau dari HP.
+
 ### Supaya notifikasi benar-benar muncul
 
 - Laptop menyala dan Chrome terbuka. Tab dashboard tidak perlu dibuka.
 - Di Windows, buka Settings, System, Notifications, lalu pastikan Google Chrome diizinkan. Matikan Do not disturb atau Focus kalau sedang menunggu order.
 - Di Chrome, buka `chrome://settings/system`, lalu nyalakan "Continue running background apps when Google Chrome is closed" supaya pemindai tetap jalan walau jendela Chrome tertutup.
 - Saat laptop sleep atau mati, pemindai berhenti dan HP juga tidak dapat notifikasi.
+
+## Dashboard online (HP dan laptop lain)
+
+Ekstensi di laptop utama tetap menjadi pemindainya. Setiap lead yang ditemukan ikut dikirim ke database Supabase milikmu, lalu bisa dibuka dari HP atau laptop mana pun di:
+
+https://akirayui38-dot.github.io/radar-komisi-akira-yui/web/
+
+Tanda "sudah dibalas" dan "buang" tersinkron dua arah. Balasan dari HP juga ikut dihitung di batas aman laptop, begitu juga sebaliknya.
+
+### Menyiapkan Supabase (sekali saja, sekitar 10 menit)
+
+1. Buka supabase.com, daftar gratis, lalu klik **New project**. Isi nama bebas (misalnya radar-komisi), buat database password, pilih region Singapore, lalu tunggu sampai project siap.
+2. Buka menu **SQL Editor**, klik **New query**, tempel seluruh isi file `supabase-setup.sql` dari folder ini, lalu klik **Run**. Harus muncul "Success".
+3. Buka **Authentication**, lalu **Users**, klik **Add user**, pilih **Create new user**. Isi email dan password untuk login radar, centang **Auto Confirm User**.
+4. Supaya orang lain tidak bisa ikut mendaftar: di **Authentication**, buka **Sign In / Providers**, lalu matikan **Allow new users to sign up**.
+5. Buka **Project Settings**, lalu **API Keys** (atau **Data API**). Salin **Project URL** dan **Publishable key** (di project lama namanya **anon public key**). Jangan pakai secret key atau service_role key.
+
+### Menghubungkan ekstensi
+
+1. Di dashboard ekstensi, klik **ONLINE** di bar atas.
+2. Isi Project URL, Publishable key, email dan password dari langkah 3, lalu klik **Hubungkan**.
+3. Kalau berhasil, kotaknya menulis "Terhubung sebagai ...". Lead yang sudah ada ikut terkirim dalam beberapa menit.
+4. Klik **Salin link untuk HP**, kirim link itu ke HP kamu (misalnya lewat WhatsApp ke diri sendiri), buka, lalu login dengan email dan password yang sama.
+5. Di HP, pilih **Add to Home Screen** dari menu browser supaya dashboard bisa dibuka seperti aplikasi.
+
+### Yang perlu kamu tahu
+
+- Password tidak disimpan di mana pun. Yang disimpan hanya token login, jadi kamu tidak perlu login ulang setiap hari.
+- Laptop utama harus menyala dan Chrome terbuka supaya pemindaian jalan. Dashboard online menulis peringatan merah kalau laptop tidak memberi kabar lebih dari 6 menit.
+- Tombol **Balas** di HP membuka X dengan teks balasan yang sudah terisi dan sekaligus menyalinnya. Contoh karya tidak bisa ikut terlampir otomatis di HP. Tahan gambar contoh di kartu untuk menyimpannya, lalu lampirkan sendiri. Kalau tidak melampirkan gambar, hapus kalimat "attached" dari teks balasan.
+- Lead disimpan 14 hari dan riwayat balasan 30 hari, setelah itu dihapus otomatis. Paket gratis Supabase lebih dari cukup untuk ini.
+- Data di Supabase hanya bisa dibaca akun yang login. Halaman web-nya sendiri publik, tapi tidak berisi data apa pun sebelum login.
 
 ## Pengaman supaya tidak terlihat seperti bot promosi
 
@@ -137,9 +171,9 @@ Supaya makin aman, ubah sedikit kalimatnya sebelum menekan Post, misalnya sebut 
 
 ## Batasan
 
-- Hanya jalan di Chrome (atau Edge) di laptop atau PC. Tidak bisa dibuka dari HP.
+- Pemindai hanya jalan di Chrome (atau Edge) di laptop atau PC. Dari HP, pakai dashboard online.
 - Pemindai berhenti kalau Chrome ditutup, dan jalan lagi saat Chrome dibuka.
-- Semua data tersimpan di Chrome kamu sendiri, tidak dikirim ke mana pun.
+- Tanpa dashboard online, semua data tersimpan di Chrome kamu sendiri. Dengan dashboard online, lead juga tersimpan di project Supabase milikmu.
 - Ekstensi tidak memposting balasan sendiri. X cepat membatasi akun yang membalas otomatis dengan teks promosi.
 - Label adalah perkiraan. Baca alasannya sebelum memutuskan.
 - Kalau dashboard menulis "Login X dulu di Chrome ini" padahal kamu sudah login, atau X mengubah formatnya lagi dan radar berhenti menangkap tweet, kabari saya untuk disesuaikan.

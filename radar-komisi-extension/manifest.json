@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Radar Komisi Akira Yui",
   "short_name": "Radar Komisi",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "description": "Mengumpulkan orang yang cari jasa VTuber art, PNGtuber, PFP, chibi dan character design di X, lalu menyaring bot dan akun pancingan.",
   "action": {
     "default_title": "Buka Radar Komisi",
@@ -11,7 +11,7 @@
   "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
   "background": { "service_worker": "background.js" },
   "permissions": ["storage", "alarms", "notifications"],
-  "host_permissions": ["https://x.com/*", "https://ntfy.sh/*"],
+  "host_permissions": ["https://x.com/*", "https://ntfy.sh/*", "https://*.supabase.co/*"],
   "content_scripts": [{ "matches": ["https://x.com/*"], "js": ["x-attach.js"], "run_at": "document_idle" }],
   "web_accessible_resources": [{ "resources": ["img/samples/*"], "matches": ["https://x.com/*"] }]
 }

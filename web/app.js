@@ -1,0 +1,251 @@
+// Dashboard online Radar Komisi Akira Yui: membaca lead dari Supabase, bisa dibuka dari HP dan laptop mana pun.
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const enc = encodeURIComponent;
+  const ms = (s) => (s ? Date.parse(s) : 0);
+  const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'baru saja' : m < 60 ? `${m} menit lalu` : m < 1440 ? `${Math.floor(m / 60)} jam lalu` : `${Math.floor(m / 1440)} hari lalu`; };
+  const fmt = (n) => (n == null ? '?' : n >= 10000 ? Math.round(n / 1000) + 'rb' : String(n));
+  const IMG = '../radar-komisi-extension/img/samples/';
+
+  // Data project bisa dibawa lewat link dari ekstensi (#u=...&k=...). Bagian setelah # tidak dikirim ke server mana pun.
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get('u')) {
+    localStorage.setItem('rw_url', hp.get('u'));
+    localStorage.setItem('rw_key', hp.get('k') || '');
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  const cloud = RadarSync.create({
+    load: async () => JSON.parse(localStorage.getItem('rw_session') || 'null'),
+    save: async (v) => (v ? localStorage.setItem('rw_session', JSON.stringify(v)) : localStorage.removeItem('rw_session'))
+  });
+
+  const LABEL = { asli: 'Beneran cari artist', waspada: 'Perlu dicek', engagement: 'Cuma cari engagement', bot: 'Bot atau pancingan' };
+  const SKIP = (lb) => lb === 'bot' || lb === 'engagement';
+  const FILTERS = [['todo', 'Perlu dibalas'], ['asli', 'Beneran cari'], ['waspada', 'Waspada'], ['engagement', 'Engagement'], ['bot', 'Bot'], ['done', 'Sudah dibalas'], ['ignored', 'Dibuang'], ['all', 'Semua']];
+  const match = (r, f) => {
+    if (f === 'ignored') return !!r.ignored_at;
+    if (r.ignored_at) return false;
+    if (f === 'todo') return !r.replied_at && !SKIP(r.label);
+    if (f === 'done') return !!r.replied_at;
+    if (f === 'all') return true;
+    return r.label === f;
+  };
+
+  let leads = new Map();
+  let replies = []; // { at, handle, withLink, text }
+  let state = null;
+  let since = null;
+  let filter = 'todo';
+  let query = '';
+  let timer = null;
+
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 6000);
+  }
+
+  /* ---------- login ---------- */
+  function showLogin(msg) {
+    $('#app').hidden = true; $('#login').hidden = false;
+    $('#refresh').hidden = true; $('#menuBtn').hidden = true;
+    $('#lUrl').value = localStorage.getItem('rw_url') || '';
+    $('#lKey').value = localStorage.getItem('rw_key') || '';
+    $('#lErr').textContent = msg || '';
+    clearInterval(timer);
+  }
+  $('#lGo').addEventListener('click', async () => {
+    const b = $('#lGo'); b.disabled = true; b.textContent = 'Masuk...'; $('#lErr').textContent = '';
+    try {
+      localStorage.setItem('rw_url', $('#lUrl').value.trim());
+      localStorage.setItem('rw_key', $('#lKey').value.trim());
+      await cloud.login($('#lUrl').value, $('#lKey').value, $('#lEmail').value, $('#lPass').value);
+      $('#lPass').value = '';
+      start();
+    } catch (e) {
+      $('#lErr').textContent = /invalid login/i.test(e.message) ? 'Email atau password salah.' : 'Gagal masuk: ' + e.message;
+    }
+    b.disabled = false; b.textContent = 'Masuk';
+  });
+  $('#menuBtn').addEventListener('click', () => { $('#menu').hidden = !$('#menu').hidden; });
+  $('#logout').addEventListener('click', async () => { $('#menu').hidden = true; await cloud.logout(); leads = new Map(); since = null; showLogin('Kamu sudah keluar.'); });
+  $('#refresh').addEventListener('click', () => load(true));
+
+  /* ---------- memuat data ---------- */
+  async function load(full) {
+    try {
+      const cut = new Date(Date.now() - 3 * 86400000).toISOString();
+      const path = full || !since
+        ? `radar_leads?select=*&found_at=gt.${enc(cut)}&order=found_at.desc&limit=400`
+        : `radar_leads?select=*&updated_at=gt.${enc(since)}&order=updated_at.asc&limit=400`;
+      const [rows, reps, st] = await Promise.all([
+        cloud.req(path),
+        cloud.req(`radar_replies?select=at,handle,with_link,text&at=gt.${enc(new Date(Date.now() - 8 * 86400000).toISOString())}&order=at.desc&limit=300`),
+        cloud.req('radar_state?select=*')
+      ]);
+      if (full) leads = new Map();
+      rows.forEach((r) => { leads.set(r.id, r); if (!since || ms(r.updated_at) > ms(since)) since = r.updated_at; });
+      replies = reps.map((r) => ({ at: ms(r.at), handle: (r.handle || '').toLowerCase(), withLink: !!r.with_link, text: r.text || '' }));
+      state = st[0] || null;
+      render();
+    } catch (e) {
+      if (/belum login|invalid|JWT/i.test(e.message)) return showLogin('Sesi habis, silakan masuk lagi.');
+      toast('Gagal memuat: ' + e.message);
+    }
+  }
+
+  function start() {
+    $('#login').hidden = true; $('#app').hidden = false;
+    $('#refresh').hidden = false; $('#menuBtn').hidden = false;
+    load(true);
+    clearInterval(timer);
+    timer = setInterval(() => { if (!document.hidden) load(false); }, 30000);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && cloud.on()) load(false); });
+
+  /* ---------- batas aman (sama dengan ekstensi) ---------- */
+  const SAFE = () => Object.assign({}, RADAR_DEFAULTS.safety, (state && state.cfg && state.cfg.safety) || {});
+  const TEMPLATES = () => ((state && state.cfg && state.cfg.templates && state.cfg.templates.length) ? state.cfg.templates : RADAR_DEFAULTS.templates);
+  const mins = (x) => Math.max(1, Math.ceil(x / 60000));
+  function safetyCheck(l) {
+    const s = SAFE(), now = Date.now();
+    const last = replies[0];
+    const gap = s.minGapMin * 60000;
+    if (last && now - last.at < gap) return { ok: false, why: `Tunggu ${mins(gap - (now - last.at))} menit lagi. Balasan beruntun gampang terbaca sebagai bot.` };
+    const inHour = replies.filter((r) => now - r.at < 3600000);
+    if (inHour.length >= s.maxPerHour) return { ok: false, why: `Sudah ${inHour.length} balasan dalam 1 jam terakhir (batas ${s.maxPerHour}). Bisa lagi dalam ${mins(inHour[inHour.length - 1].at + 3600000 - now)} menit.` };
+    const day = replies.filter((r) => now - r.at < 86400000).length;
+    if (day >= s.maxPerDay) return { ok: false, why: `Sudah ${day} balasan dalam 24 jam terakhir (batas ${s.maxPerDay}). Lanjutkan besok.` };
+    if (l) {
+      const h = (l.user && l.user.handle || '').toLowerCase();
+      const prev = replies.find((r) => r.handle === h && now - r.at < s.sameUserDays * 86400000);
+      if (prev) return { ok: false, why: `Kamu sudah membalas @${l.user.handle} ${ago(prev.at)}.` };
+      if (l.createdAt && now - l.createdAt > s.maxTweetAgeHours * 3600000) return { ok: false, why: `Tweet ini sudah ${Math.floor((now - l.createdAt) / 3600000)} jam. Membalas tweet lama dengan promosi mudah ditandai spam.` };
+    }
+    return { ok: true, day };
+  }
+
+  /* ---------- tampilan ---------- */
+  function paintStatus() {
+    const el = $('#status');
+    if (!state) { el.className = 'status warn'; el.innerHTML = '<span class="dot"></span><div>Laptop belum pernah mengirim data. Hubungkan dulu di ekstensi, kotak Dashboard online.</div>'; return; }
+    const age = Date.now() - ms(state.updated_at);
+    const sc = (state.scan && state.scan.last) || null;
+    const paused = state.scan && state.scan.paused;
+    const off = age > 6 * 60000;
+    el.className = 'status' + (off || paused ? ' warn' : '');
+    el.innerHTML = `<span class="dot"></span><div>${off
+      ? `<b>Laptop tidak memberi kabar sejak ${ago(ms(state.updated_at))}.</b> Pemindaian berhenti kalau laptop sleep atau Chrome tertutup.`
+      : paused ? '<b>Pemindai sedang dijeda</b> di laptop.'
+      : `<b>Laptop aktif.</b> ${sc ? `Pindaian terakhir ${esc(sc.name)}, ${ago(sc.at)}${sc.note ? `, ${esc(sc.note)}` : ''}.` : ''}`}</div>`;
+  }
+  function paintSafe() {
+    const s = SAFE(); const chk = safetyCheck(null);
+    const day = replies.filter((r) => Date.now() - r.at < 86400000).length;
+    $('#safe').innerHTML = `<b>Batas aman:</b> ${day} dari ${s.maxPerDay} balasan hari ini. <span class="${chk.ok ? 'ok' : 'wait'}">${chk.ok ? 'Siap membalas' : esc(chk.why.split('.')[0])}</span>`;
+  }
+  function paintChips() {
+    const all = [...leads.values()];
+    $('#chips').innerHTML = FILTERS.map(([k, n]) => `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${n}<span class="n">${all.filter((r) => match(r, k)).length}</span></button>`).join('');
+    $('#chips').querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.f; render(); }));
+    const todo = all.filter((r) => match(r, 'todo') && !r.data.seen).length;
+    document.title = (todo ? `(${todo}) ` : '') + 'Radar Komisi Akira Yui';
+  }
+
+  function card(r) {
+    const l = r.data, b = l.bot || {}, u = l.user || {};
+    const fresh = !r.replied_at && !SKIP(r.label) && l.createdAt && Date.now() - l.createdAt < 30 * 60000;
+    const set = RadarCore.samplesFor(l.text);
+    const chk = safetyCheck(l);
+    const tpls = TEMPLATES();
+    const reasons = (b.reasons || []).slice(0, 5).map((x) => `<span>${esc(x)}</span>`).join('') + (b.good || []).slice(0, 3).map((x) => `<span class="g">${esc(x)}</span>`).join('');
+    return `<article class="lead ${r.replied_at ? 'done' : ''}" data-id="${esc(r.id)}">
+      ${fresh ? `<span class="urgent">SEGERA, baru ${ago(l.createdAt)}</span>` : ''}
+      <div class="who">
+        <img class="av" src="${esc(u.avatar || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+        <div><div class="nm">${esc(u.name || u.handle)}</div><div class="hd">@${esc(u.handle)}</div></div>
+        <span class="badge b-${esc(r.label)}">${esc(LABEL[r.label] || r.label)}</span>
+      </div>
+      <div class="meta"><span>${l.createdAt ? ago(l.createdAt) : 'waktu tidak diketahui'}</span><span>${fmt(u.followers)} follower</span><span>${fmt(l.replyCount)} balasan</span>${r.replied_at ? `<span>dibalas ${ago(ms(r.replied_at))}</span>` : ''}</div>
+      <p class="txt">${esc(l.text)}</p>
+      ${reasons ? `<div class="why">${reasons}</div>` : ''}
+      ${!SKIP(r.label) && !r.replied_at ? `<div class="samp"><div class="t">Contoh ${esc(set.label)} yang cocok. Di HP gambar tidak ikut otomatis, tahan gambar untuk menyimpan lalu lampirkan di X.</div><div class="th">${set.files.map((f) => `<a href="${IMG + f}" target="_blank"><img src="${IMG + f}" alt="" loading="lazy"></a>`).join('')}</div></div>` : ''}
+      <div class="acts">
+        ${r.replied_at ? '' : `<select data-tpl>${tpls.map((t, i) => `<option value="${i}">${esc(t.name || 'Template ' + (i + 1))}</option>`).join('')}</select>
+        <button class="btn org ${chk.ok ? '' : 'blocked'}" data-a="reply" title="${esc(chk.ok ? '' : chk.why)}">Balas</button>`}
+        <button class="btn" data-a="open">Buka tweet</button>
+        <button class="btn" data-a="done">${r.replied_at ? 'Batal dibalas' : 'Tandai dibalas'}</button>
+        <button class="btn" data-a="${r.ignored_at ? 'restore' : 'ignore'}">${r.ignored_at ? 'Kembalikan' : 'Buang'}</button>
+      </div>
+    </article>`;
+  }
+
+  function render() {
+    paintStatus(); paintSafe(); paintChips();
+    const q = query.toLowerCase();
+    const rows = [...leads.values()].filter((r) => match(r, filter))
+      .filter((r) => !q || [r.data.text, r.data.user && r.data.user.name, r.data.user && r.data.user.handle].join(' ').toLowerCase().includes(q))
+      .sort((a, b) => (b.data.createdAt || ms(b.found_at)) - (a.data.createdAt || ms(a.found_at)));
+    $('#list').innerHTML = rows.length ? rows.map(card).join('')
+      : `<div class="empty"><img src="../radar-komisi-extension/img/chibi.png" alt=""><p>${filter === 'todo' ? 'Belum ada calon klien yang perlu dibalas. Radar terus memindai selama laptop menyala.' : 'Kosong.'}</p></div>`;
+    $('#list').querySelectorAll('[data-a]').forEach((btn) => btn.addEventListener('click', () => {
+      const art = btn.closest('[data-id]');
+      const sel = art.querySelector('[data-tpl]');
+      act(art.dataset.id, btn.dataset.a, sel ? +sel.value : 0);
+    }));
+  }
+  $('#search').addEventListener('input', (e) => { query = e.target.value; render(); });
+
+  /* ---------- aksi ---------- */
+  async function patch(id, body) {
+    const now = new Date().toISOString();
+    const r = leads.get(id);
+    Object.assign(r, body, { updated_at: now });
+    render();
+    try {
+      await cloud.req(`radar_leads?id=eq.${enc(id)}`, { method: 'PATCH', prefer: 'return=minimal', body: Object.assign({}, body, { updated_at: now, updated_by: 'web' }) });
+    } catch (e) { toast('Gagal menyimpan: ' + e.message); }
+  }
+
+  async function act(id, a, ti) {
+    const r = leads.get(id); if (!r) return;
+    const l = r.data;
+    if (a === 'open') { window.open(l.url, '_blank'); return; }
+    if (a === 'done') return patch(id, { replied_at: r.replied_at ? null : new Date().toISOString() });
+    if (a === 'ignore') return patch(id, { ignored_at: new Date().toISOString() });
+    if (a === 'restore') return patch(id, { ignored_at: null });
+    if (a !== 'reply') return;
+
+    const chk = safetyCheck(l);
+    if (!chk.ok) { toast(chk.why); return; }
+    const s = SAFE();
+    const set = RadarCore.samplesFor(l.text);
+    const sinceLink = replies.findIndex((x) => x.withLink);
+    const withLink = sinceLink === -1 ? replies.length === 0 || replies.length >= s.linkEvery - 1 : sinceLink >= s.linkEvery - 1;
+    const recent = new Set(replies.slice(0, 15).map((x) => x.text));
+    const tpl = TEMPLATES()[ti] || TEMPLATES()[0];
+    let text = '';
+    for (let i = 0; i < 8; i++) {
+      text = RadarCore.fillTemplate(tpl.text, l, { jenis: set.label.toLowerCase(), withLink });
+      if (!recent.has(text)) break;
+    }
+    // Buka X dulu (harus langsung dari klik, kalau tidak browser HP memblokirnya)
+    window.open(`https://x.com/intent/post?in_reply_to=${enc(l.id)}&text=${enc(text)}`, '_blank');
+    try { navigator.clipboard.writeText(text); } catch (e) { /* tidak apa */ }
+    const now = new Date();
+    const handle = (l.user && l.user.handle || '').toLowerCase();
+    replies.unshift({ at: now.getTime(), handle, withLink, text });
+    toast(`Jendela balasan dibuka${withLink ? '' : ', tanpa link'}. Teksnya juga sudah disalin. Ubah sedikit kalimatnya, lampirkan contoh kalau mau, lalu tekan Post.`);
+    const info = cloud.info();
+    try {
+      await cloud.req('radar_replies', { method: 'POST', prefer: 'return=minimal', body: [{ owner: info.uid, id: `w${now.getTime()}-${handle}`, at: now.toISOString(), lead_id: l.id, handle, with_link: withLink, files: [], text, source: 'web' }] });
+    } catch (e) { toast('Balasan belum tercatat: ' + e.message); }
+    await patch(id, { replied_at: now.toISOString() });
+  }
+
+  /* ---------- mulai ---------- */
+  cloud.ready.then(() => (cloud.on() ? start() : showLogin()));
+  setInterval(() => { if (cloud.on() && !$('#app').hidden) { paintStatus(); paintSafe(); } }, 30000);
+})();

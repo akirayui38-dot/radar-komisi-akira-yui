@@ -31,7 +31,7 @@
     <div class="topbar">
       <div class="crumb">DASHBOARD / <b>Akira Yui.</b></div>
       <nav class="pages">
-        <a href="#leadsTop" class="on">LEAD</a><a href="#pemindai">PEMINDAI</a><a href="#notif" class="hot">🔔 NOTIFIKASI</a><a href="#pencarian">PENCARIAN</a><a href="#template">TEMPLATE</a><a href="#setelan">SETELAN</a><a href="#data">DATA</a>
+        <a href="#leadsTop" class="on">LEAD</a><a href="#pemindai">PEMINDAI</a><a href="#notif" class="hot">🔔 NOTIFIKASI</a><a href="#online">ONLINE</a><a href="#pencarian">PENCARIAN</a><a href="#template">TEMPLATE</a><a href="#setelan">SETELAN</a><a href="#data">DATA</a>
       </nav>
     </div>
     <div class="row-search">
@@ -99,6 +99,21 @@
             <div class="row"><button class="btn sm" id="tplAdd">Tambah template</button><button class="btn sm pri" id="tplSave">Simpan</button></div>
           </details>
         </div>
+        <div class="panel box" id="online">
+          <h3>Dashboard online (HP dan laptop lain)</h3>
+          <div id="cloudOut">
+            <p class="note">Hubungkan ke project Supabase kamu supaya lead bisa dibuka dari HP. Langkah membuat project ada di CARA-PAKAI.md, bagian Dashboard online.</p>
+            <label class="f">Project URL</label><input type="text" id="cUrl" placeholder="https://abcdxyz.supabase.co">
+            <label class="f">Publishable key (atau anon key)</label><input type="text" id="cKey" placeholder="sb_publishable_... atau eyJ...">
+            <label class="f">Email akun Supabase Auth</label><input type="email" id="cEmail" autocomplete="username">
+            <label class="f">Password</label><input type="password" id="cPass" autocomplete="current-password">
+            <div class="row"><button class="btn sm pri" id="cLogin">Hubungkan</button></div>
+          </div>
+          <div id="cloudIn" hidden>
+            <p class="note" id="cloudTxt"></p>
+            <div class="row"><button class="btn sm pri" id="cOpen">Buka dashboard online</button><button class="btn sm pink" id="cCopy">Salin link untuk HP</button><button class="btn sm" id="cNow">Sinkron sekarang</button><button class="btn sm" id="cOut">Putuskan</button></div>
+          </div>
+        </div>
         <div class="panel box" id="notif">
           <h3>Notifikasi</h3>
           <div class="row" style="margin-top:0"><label><input type="checkbox" id="nSticky"> Notifikasi desktop tidak hilang sampai diklik</label></div>
@@ -142,6 +157,7 @@
   </main>
 </div>
 <script src="core.js"></script>
+<script src="sync.js"></script>
 <script src="dashboard.js"></script>
 </body>
 </html>

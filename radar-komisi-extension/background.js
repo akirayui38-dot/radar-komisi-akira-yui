@@ -1,15 +1,18 @@
 // Pemindai latar belakang. Jalan selama Chrome terbuka, walau dashboard ditutup.
-importScripts('core.js');
+importScripts('core.js', 'sync.js');
 
 const get = async (k, d) => { const o = await chrome.storage.local.get(k); return o[k] === undefined ? d : o[k]; };
 const set = (obj) => chrome.storage.local.set(obj);
 const getCfg = async () => Object.assign({}, RADAR_DEFAULTS, await get('cfg', {}));
 const DASH = () => chrome.runtime.getURL('dashboard.html');
+const cloud = RadarSync.create({ load: () => get('cloud', null), save: (v) => set({ cloud: v }) });
+const iso = RadarSync.iso;
 
 async function setupAlarm() {
   const cfg = await getCfg();
   await chrome.alarms.clear('scan');
   chrome.alarms.create('scan', { delayInMinutes: 0.1, periodInMinutes: Math.max(0.5, cfg.scanSeconds / 60) });
+  if (!(await chrome.alarms.get('sync'))) chrome.alarms.create('sync', { delayInMinutes: 0.2, periodInMinutes: 1 });
   await chrome.alarms.clear('remind');
   if (cfg.remindMin) chrome.alarms.create('remind', { delayInMinutes: 5, periodInMinutes: 5 });
   updateBadge();
@@ -21,7 +24,7 @@ chrome.storage.onChanged.addListener((ch, area) => {
   if (ch.cfg) setupAlarm();
   if (ch.leads) updateBadge(ch.leads.newValue || []);
 });
-chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'scan') scan(false); if (a.name === 'remind') remind(); });
+chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'scan') scan(false); if (a.name === 'remind') remind(); if (a.name === 'sync') cloudSync(); });
 
 async function openDash() {
   const url = DASH();
@@ -69,6 +72,7 @@ async function scan(force) {
   log.unshift(entry);
   await set({ scanLog: log.slice(0, 12), scanning: null });
   busy = false;
+  cloudSync();
   return entry;
 }
 
@@ -201,6 +205,12 @@ async function updateBadge(leads) {
 /* ---------- perintah dari dashboard (semua perubahan lead lewat sini supaya tidak bentrok) ---------- */
 async function handle(m) {
   if (m.type === 'scanNow') return scan(true);
+  if (m.type === 'cloudLogin') {
+    try { await cloud.login(m.url, m.key, m.email, m.password); await set({ cloudPull: null, cloudReplyIds: [], cloudReplyPush: 0 }); await clearSynced(); const st = await cloudSync(true); return { ok: true, status: st }; }
+    catch (e) { return { ok: false, error: e.message }; }
+  }
+  if (m.type === 'cloudLogout') { await cloud.logout(); await set({ cloudStatus: null }); return { ok: true }; }
+  if (m.type === 'cloudSync') return cloudSync(true);
   if (m.type === 'testNotify') {
     const cfg = await getCfg();
     chrome.notifications.create('rkx-test-' + Date.now(), { type: 'basic', iconUrl: 'icons/icon128.png', title: '🔔 Tes notifikasi Radar', message: 'Kalau ini muncul, notifikasi desktop sudah jalan.', contextMessage: 'Radar Komisi Akira Yui', buttons: [{ title: 'Buka dashboard' }], requireInteraction: cfg.stickyNotify !== false, priority: 2 });
@@ -218,6 +228,7 @@ async function handle(m) {
     if (m.a === 'done') l.repliedAt = l.repliedAt ? undefined : now;
     if (m.a === 'ignore') l.ignoredAt = now;
     if (m.a === 'restore') l.ignoredAt = undefined;
+    if (m.a !== 'open') l.dirty = true;
   } else if (m.type === 'seenAll') {
     map.forEach((l) => { l.seenAt = l.seenAt || now; });
   } else if (m.type === 'wipe') {
@@ -231,6 +242,115 @@ async function handle(m) {
     });
   }
   await saveLeads(map);
+  if (m.type === 'act') setTimeout(cloudSync, 300);
   return true;
 }
 chrome.runtime.onMessage.addListener((m, sender, send) => { handle(m).then(send, () => send(null)); return true; });
+
+/* ---------- dashboard online (Supabase) ---------- */
+async function clearSynced() {
+  const leads = await get('leads', []);
+  leads.forEach((l) => { delete l.syncedAt; });
+  await set({ leads });
+}
+
+let syncing = null;
+function cloudSync(force) {
+  if (!syncing) syncing = doSync(force).finally(() => { syncing = null; });
+  return syncing;
+}
+async function doSync() {
+  await cloud.ready;
+  if (!cloud.on()) return null;
+  const st = { at: Date.now(), note: '', up: 0, down: 0 };
+  try {
+    const uid = cloud.info().uid;
+    const now = Date.now();
+    let leads = await get('leads', []);
+
+    // 1. Lead baru atau yang statusnya berubah di laptop
+    const push = leads.filter((l) => !l.syncedAt || l.dirty).slice(0, 80);
+    if (push.length) {
+      await cloud.req('radar_leads?on_conflict=owner,id', {
+        method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+        body: push.map((l) => ({
+          owner: uid, id: l.id, data: RadarSync.packLead(l), label: l.bot && l.bot.label,
+          created_at: iso(l.createdAt), found_at: iso(l.foundAt || now),
+          replied_at: iso(l.repliedAt), ignored_at: iso(l.ignoredAt),
+          updated_at: iso(now), updated_by: 'laptop'
+        }))
+      });
+      st.up = push.length;
+    }
+
+    // 2. Balasan yang dikirim dari laptop (untuk batas aman di HP)
+    const log = await get('replyLog', []);
+    const lastPush = await get('cloudReplyPush', 0);
+    const mine = log.filter((r) => r.at > lastPush && r.from !== 'hp');
+    if (mine.length) {
+      await cloud.req('radar_replies?on_conflict=owner,id', {
+        method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+        body: mine.map((r) => ({ owner: uid, id: `l${r.at}-${r.handle}`, at: iso(r.at), lead_id: r.leadId || null, handle: r.handle, with_link: !!r.withLink, files: r.files || [], text: r.text || '', source: 'laptop' }))
+      });
+    }
+
+    // 3. Perubahan dari HP atau laptop lain
+    const since = (await get('cloudPull', null)) || iso(now - 3 * 86400000);
+    const rows = await cloud.req(`radar_leads?select=id,replied_at,ignored_at,updated_at&updated_by=eq.web&updated_at=gt.${encodeURIComponent(since)}&order=updated_at.asc&limit=300`);
+    const reps = await cloud.req(`radar_replies?select=id,at,handle,with_link,files,text&source=eq.web&at=gt.${encodeURIComponent(iso(now - 3 * 86400000))}&order=at.desc&limit=200`);
+    const seenIds = new Set(await get('cloudReplyIds', []));
+    const newReps = reps.filter((r) => !seenIds.has(r.id));
+
+    // Simpan semuanya dalam satu kali tulis, dari data lead terbaru
+    leads = await get('leads', []);
+    const map = new Map(leads.map((l) => [l.id, l]));
+    const pushed = new Map(push.map((l) => [l.id, l]));
+    map.forEach((l, id) => {
+      const p = pushed.get(id);
+      if (p) { l.syncedAt = now; if (l.repliedAt === p.repliedAt && l.ignoredAt === p.ignoredAt) delete l.dirty; }
+    });
+    for (const r of rows) {
+      const l = map.get(r.id);
+      if (!l) continue;
+      l.repliedAt = RadarSync.ms(r.replied_at);
+      l.ignoredAt = RadarSync.ms(r.ignored_at);
+      l.seenAt = l.seenAt || now;
+      st.down++;
+    }
+    const upd = { leads: [...map.values()] };
+    if (rows.length) upd.cloudPull = rows[rows.length - 1].updated_at;
+    if (mine.length) upd.cloudReplyPush = Math.max(...mine.map((r) => r.at));
+    if (newReps.length) {
+      const cur = await get('replyLog', []);
+      newReps.forEach((r) => { cur.push({ at: RadarSync.ms(r.at), handle: r.handle, files: r.files || [], withLink: !!r.with_link, text: r.text || '', from: 'hp' }); seenIds.add(r.id); });
+      cur.sort((a, b) => b.at - a.at);
+      upd.replyLog = cur.slice(0, 300);
+      upd.cloudReplyIds = [...seenIds].slice(-400);
+      st.down += newReps.length;
+    }
+    await set(upd);
+
+    // 4. Status laptop dan pengaturan yang dipakai halaman web
+    const cfg = await getCfg();
+    const scanLog = await get('scanLog', []);
+    await cloud.req('radar_state?on_conflict=owner', {
+      method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+      body: [{
+        owner: uid, updated_at: iso(now),
+        cfg: { templates: cfg.templates, safety: cfg.safety, attachSamples: cfg.attachSamples },
+        scan: { last: scanLog[0] || null, paused: await get('paused', false), seconds: cfg.scanSeconds, version: chrome.runtime.getManifest().version }
+      }]
+    });
+
+    // 5. Bersih-bersih data lama, paling sering 6 jam sekali
+    if (now - (await get('cloudClean', 0)) > 6 * 3600000) {
+      await cloud.req(`radar_leads?found_at=lt.${encodeURIComponent(iso(now - 14 * 86400000))}`, { method: 'DELETE', prefer: 'return=minimal' });
+      await cloud.req(`radar_replies?at=lt.${encodeURIComponent(iso(now - 30 * 86400000))}`, { method: 'DELETE', prefer: 'return=minimal' });
+      await set({ cloudClean: now });
+    }
+  } catch (e) {
+    st.note = e.message || 'gagal';
+  }
+  await set({ cloudStatus: st });
+  return st;
+}

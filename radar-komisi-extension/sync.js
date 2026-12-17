@@ -1,0 +1,87 @@
+// Penghubung ke Supabase untuk dashboard online. Dipakai ekstensi (background.js, dashboard.js) dan halaman web.
+// Tanpa library: hanya fetch ke REST API Supabase. Password tidak pernah disimpan, hanya token sesi.
+(function (g) {
+  'use strict';
+
+  // store: { load: async () => obj|null, save: async (obj|null) => void }
+  function create(store) {
+    let s = null; // { url, key, uid, email, access, refresh, exp }
+    let refreshing = null;
+    const ready = (async () => { s = (await store.load()) || null; })();
+
+    const clean = (u) => String(u || '').trim().replace(/\/+$/, '');
+    const hdr = (extra) => Object.assign({ apikey: s.key, 'Content-Type': 'application/json' }, extra || {});
+
+    async function authCall(grant, body, url, key) {
+      const r = await fetch(`${url}/auth/v1/token?grant_type=${grant}`, {
+        method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error_description || j.msg || j.message || ('status ' + r.status));
+      return j;
+    }
+    function keep(j, url, key) {
+      s = { url, key, uid: j.user && j.user.id, email: j.user && j.user.email, access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
+      return store.save(s);
+    }
+
+    async function login(url, key, email, password) {
+      url = clean(url); key = String(key || '').trim();
+      if (!/^https:\/\/.+/.test(url)) throw new Error('Project URL harus diawali https://');
+      const j = await authCall('password', { email: String(email || '').trim(), password }, url, key);
+      await keep(j, url, key);
+      return s;
+    }
+    async function logout() { s = null; await store.save(null); }
+
+    async function token() {
+      await ready;
+      if (!s) throw new Error('belum login');
+      if (Date.now() < s.exp - 60000) return s.access;
+      if (!refreshing) {
+        refreshing = authCall('refresh_token', { refresh_token: s.refresh }, s.url, s.key)
+          .then((j) => keep(j, s.url, s.key))
+          .catch(async (e) => { if (/invalid|not found|revoked|expired/i.test(e.message)) await logout(); throw e; })
+          .finally(() => { refreshing = null; });
+      }
+      await refreshing;
+      return s.access;
+    }
+
+    // req('radar_leads?select=*', { method, body, prefer })
+    async function req(path, opt) {
+      opt = opt || {};
+      const t = await token();
+      const r = await fetch(`${s.url}/rest/v1/${path}`, {
+        method: opt.method || 'GET',
+        headers: hdr(Object.assign({ Authorization: 'Bearer ' + t }, opt.prefer ? { Prefer: opt.prefer } : {})),
+        body: opt.body === undefined ? undefined : JSON.stringify(opt.body),
+        cache: 'no-store'
+      });
+      const txt = await r.text();
+      if (!r.ok) {
+        let m = txt; try { const j = JSON.parse(txt); m = j.message || j.hint || txt; } catch (e) { /* teks biasa */ }
+        if (/relation .* does not exist|Could not find the table/i.test(m)) m = 'Tabel belum dibuat. Jalankan supabase-setup.sql di SQL Editor Supabase.';
+        throw new Error(m || ('status ' + r.status));
+      }
+      return txt ? JSON.parse(txt) : null;
+    }
+
+    return {
+      ready, login, logout, req, token,
+      info: () => (s ? { url: s.url, key: s.key, uid: s.uid, email: s.email } : null),
+      on: () => !!s
+    };
+  }
+
+  // Lead versi ringkas untuk disimpan online.
+  function packLead(l) {
+    const o = Object.assign({}, l);
+    ['seenAt', 'repliedAt', 'ignoredAt', 'remindedAt', 'syncedAt', 'dirty', 'sampleChoice'].forEach((k) => delete o[k]);
+    return o;
+  }
+  const iso = (ms) => (ms ? new Date(ms).toISOString() : null);
+  const ms = (s) => (s ? Date.parse(s) : undefined);
+
+  g.RadarSync = { create, packLead, iso, ms };
+})(typeof self !== 'undefined' ? self : this);

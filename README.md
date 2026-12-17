@@ -9,6 +9,7 @@ Fitur utama:
 - Notifikasi desktop yang menetap, pengingat, dan notifikasi HP lewat ntfy
 - Tombol balas dengan template bervariasi dan contoh karya yang cocok terlampir otomatis
 - Batas aman supaya akun tidak terlihat seperti bot promosi (jeda, batas per jam dan per hari)
+- Dashboard online untuk HP dan laptop lain lewat Supabase: https://akirayui38-dot.github.io/radar-komisi-akira-yui/web/
 
 Tombol Post di X tetap ditekan sendiri.
 

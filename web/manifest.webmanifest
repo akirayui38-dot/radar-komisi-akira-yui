@@ -1,0 +1,13 @@
+{
+  "name": "Radar Komisi Akira Yui",
+  "short_name": "Radar Yui",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eaf5fd",
+  "theme_color": "#7cc4f2",
+  "icons": [
+    { "src": "../radar-komisi-extension/icons/icon128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "../radar-komisi-extension/img/logo.png", "sizes": "160x160", "type": "image/png", "purpose": "any" }
+  ]
+}

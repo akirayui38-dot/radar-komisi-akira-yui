@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7cc4f2">
+<meta name="robots" content="noindex">
+<title>Radar Komisi Akira Yui</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../radar-komisi-extension/icons/icon48.png">
+<link rel="apple-touch-icon" href="../radar-komisi-extension/img/logo.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <img src="../radar-komisi-extension/img/logo.png" alt="" class="logo">
+  <div class="brand"><b>Akira Yui.</b><span>radar komisi</span></div>
+  <button class="icon" id="refresh" title="Muat ulang" hidden>⟳</button>
+  <button class="icon" id="menuBtn" title="Menu" hidden>⋯</button>
+</header>
+<div class="menu" id="menu" hidden>
+  <button id="logout">Keluar dari dashboard online</button>
+</div>
+
+<main id="login" class="wrap" hidden>
+  <section class="card login">
+    <img src="../radar-komisi-extension/img/chibi.png" alt="" class="chibi">
+    <h1>Masuk ke radar</h1>
+    <p class="muted">Pakai data project Supabase dan akun yang sama dengan yang kamu isi di ekstensi.</p>
+    <label>Project URL<input id="lUrl" type="url" placeholder="https://abcdxyz.supabase.co" autocomplete="off"></label>
+    <label>Publishable key (atau anon key)<input id="lKey" type="text" placeholder="sb_publishable_..." autocomplete="off"></label>
+    <label>Email<input id="lEmail" type="email" autocomplete="username"></label>
+    <label>Password<input id="lPass" type="password" autocomplete="current-password"></label>
+    <button class="btn pri wide" id="lGo">Masuk</button>
+    <p class="err" id="lErr"></p>
+  </section>
+</main>
+
+<main id="app" class="wrap" hidden>
+  <section class="status" id="status"></section>
+  <section class="safe" id="safe"></section>
+  <input class="search" id="search" type="search" placeholder="Cari nama, @handle atau isi tweet...">
+  <nav class="chips" id="chips"></nav>
+  <section id="list"></section>
+  <p class="foot muted">Lead 3 hari terakhir. Data diperbarui tiap 30 detik selama halaman terbuka.</p>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="../radar-komisi-extension/core.js"></script>
+<script src="../radar-komisi-extension/sync.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
