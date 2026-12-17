@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar Komisi Akira Yui</title>
+<link rel="icon" href="icons/icon48.png">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="frame">
+  <!-- ===== Sidebar ===== -->
+  <aside class="nav">
+    <div class="brand">
+      <img src="img/logo.png" alt="">
+      <div><b>Akira Yui.</b><small>radar komisi</small></div>
+    </div>
+    <div class="menu" id="chips"></div>
+    <div class="bell"><span class="bell-ico">🔔</span><span class="bell-tag" id="bellTag">Notifikasi</span></div>
+    <div class="safe" id="safeBox"></div>
+    <div class="tools">
+      <button class="tool" id="pauseBtn" title="Jeda atau lanjutkan pemindai">⏸</button>
+      <button class="tool" id="nextBtn" title="Pindai sekarang">⟳</button>
+      <a class="tool" id="xBtn" href="https://x.com/home" target="_blank" title="Buka X">𝕏</a>
+      <a class="tool plus" href="#setelan" title="Pengaturan">+</a>
+    </div>
+  </aside>
+
+  <!-- ===== Papan utama ===== -->
+  <main class="board">
+    <div class="topbar">
+      <div class="crumb">DASHBOARD / <b>Akira Yui.</b></div>
+      <nav class="pages">
+        <a href="#leadsTop" class="on">LEAD</a><a href="#pemindai">PEMINDAI</a><a href="#notif" class="hot">🔔 NOTIFIKASI</a><a href="#pencarian">PENCARIAN</a><a href="#template">TEMPLATE</a><a href="#setelan">SETELAN</a><a href="#data">DATA</a>
+      </nav>
+    </div>
+    <div class="row-search">
+      <input type="search" id="search" placeholder="Cari nama, @handle atau isi tweet...">
+      <div class="tags" id="tags"></div>
+    </div>
+    <div id="warn"></div>
+    <section class="stats" id="stats"></section>
+
+    <!-- baris kartu atas -->
+    <section class="hero">
+      <div class="panel today">
+        <div class="today-head"><b id="monthTxt">Desember 2026</b><small>Semoga hari ini banyak order!</small></div>
+        <div class="today-art"><img src="img/hero.jpg" alt=""></div>
+        <div class="event">
+          <div class="day"><b id="dayNum">18</b><small id="dayName">Des</small></div>
+          <div class="ev-txt"><b>Calon klien hari ini</b><span id="heroCount">Belum ada yang baru</span></div>
+        </div>
+      </div>
+
+      <div class="panel scan" id="pemindai">
+        <h4>Pemindai</h4>
+        <div class="big"><span id="bigNum">--</span><small id="bigUnit">dtk</small></div>
+        <div class="pill"><span class="dot" id="dot"></span><span id="scanTxt">Menyiapkan pemindai</span></div>
+        <div class="modes">
+          <button class="mode" id="pauseBtn2"><span>☀️</span><b>Aktif</b></button>
+          <button class="mode" id="nextBtn2"><span>🌙</span><b>Pindai sekarang</b></button>
+        </div>
+        <div class="note log" id="scanNote"></div>
+      </div>
+
+      <div class="panel album">
+        <div class="album-head"><b>01.</b><a class="mini" href="https://www.fiverr.com/akira_yui12" target="_blank" title="Buka Fiverr">↗</a></div>
+        <small>Akira Yui<br>Portofolio</small>
+        <div class="thumbs">
+          <img src="img/port1.png" alt=""><img src="img/port2.png" alt=""><img src="img/port3.png" alt="">
+          <img src="img/port4.png" alt=""><img src="img/port5.png" alt=""><a class="add" href="https://www.fiverr.com/akira_yui12" target="_blank">+</a>
+        </div>
+      </div>
+
+      <img class="mascot" src="img/mascot.png" alt="">
+    </section>
+
+    <!-- daftar lead + kolom samping -->
+    <div class="grid">
+      <section id="leadsTop">
+        <div class="sec-head"><h3 id="listTitle">Perlu dibalas</h3><span class="note">Klik menu di kiri untuk ganti filter</span></div>
+        <div class="leads" id="leads"></div>
+      </section>
+
+      <aside class="side">
+        <div class="panel box" id="pencarian">
+          <h3>Pencarian</h3>
+          <div id="queries"></div>
+          <label class="f">Tambah pencarian</label>
+          <input type="text" id="qName" placeholder="Nama, misalnya Emote">
+          <div style="height:6px"></div>
+          <input type="text" id="qText" placeholder='Kata kunci X, misalnya "need" emotes artist'>
+          <div class="row"><button class="btn sm pri" id="qAdd">Tambah</button></div>
+        </div>
+        <div class="panel box" id="template">
+          <details><summary>Template balasan</summary>
+            <p class="note">Pakai {name} untuk nama orangnya, {jenis} untuk jenis contoh karya (misalnya chibi), dan {link} untuk link Fiverr. Tulis pilihan kata seperti {Hi|Hello|Hey}, nanti dipilih acak supaya tiap balasan berbeda. Tulis dengan gaya kamu sendiri dan ganti-ganti supaya X tidak menganggapnya spam.</p>
+            <div id="tpls"></div>
+            <div class="row"><button class="btn sm" id="tplAdd">Tambah template</button><button class="btn sm pri" id="tplSave">Simpan</button></div>
+          </details>
+        </div>
+        <div class="panel box" id="notif">
+          <h3>Notifikasi</h3>
+          <div class="row" style="margin-top:0"><label><input type="checkbox" id="nSticky"> Notifikasi desktop tidak hilang sampai diklik</label></div>
+          <div class="safegrid" style="margin-top:8px">
+            <label>Bunyikan tweet yang umurnya di bawah (menit)<input type="number" id="nAge" min="5"></label>
+            <label>Ingatkan lagi kalau belum dibuka setelah (menit, 0 = mati)<input type="number" id="nRemind" min="0"></label>
+          </div>
+          <label class="f">Notifikasi ke HP (aplikasi ntfy)</label>
+          <input type="text" id="nTopic" placeholder="Nama topik rahasia, misalnya radar-yui-8k2f9q">
+          <p class="note">Pasang aplikasi <b>ntfy</b> di HP (gratis, tanpa akun), tekan +, lalu masukkan nama topik yang sama. Pakai nama yang susah ditebak, karena siapa pun yang tahu namanya bisa ikut membaca notifikasinya.</p>
+          <div class="row"><button class="btn sm" id="nGen">Buat nama acak</button><button class="btn sm pri" id="nSave">Simpan</button><button class="btn sm pink" id="nTest">Kirim tes</button></div>
+        </div>
+        <div class="panel box" id="setelan">
+          <details><summary>Pengaturan penyaring</summary>
+            <label class="f">Jeda antar pencarian (detik, minimal 30)</label><input type="number" id="sSec" min="30">
+            <label class="f">Skor lead minimal (0 sampai 100)</label><input type="number" id="sMin" min="0" max="100">
+            <div class="row"><label><input type="checkbox" id="sSnd"> Bunyi saat dashboard terbuka</label><label><input type="checkbox" id="sNtf"> Notifikasi desktop</label><label><input type="checkbox" id="sAtt"> Lampirkan contoh karya saat membalas</label></div>
+            <label class="f">Batas aman membalas</label>
+          <div class="safegrid">
+            <label>Jeda antar balasan (menit)<input type="number" id="zGap" min="1"></label>
+            <label>Maksimal per jam<input type="number" id="zHour" min="1"></label>
+            <label>Maksimal per hari<input type="number" id="zDay" min="1"></label>
+            <label>Gambar per balasan (0 sampai 4)<input type="number" id="zImg" min="0" max="4"></label>
+            <label>Link Fiverr ikut 1 dari tiap ... balasan<input type="number" id="zLink" min="1"></label>
+            <label>Orang yang sama baru boleh dibalas lagi setelah (hari)<input type="number" id="zUser" min="0"></label>
+            <label>Lewati tweet yang lebih tua dari (jam)<input type="number" id="zAge" min="1"></label>
+          </div>
+          <label class="f">Kata jasa kamu (satu per baris)</label><textarea id="sSvc" rows="5"></textarea>
+            <label class="f">Kata niat mencari</label><textarea id="sInt" rows="4"></textarea>
+            <label class="f">Kata penanda sesama artist (dibuang)</label><textarea id="sSel" rows="4"></textarea>
+            <label class="f">Jasa yang tidak kamu kerjakan (skor turun)</label><textarea id="sExc" rows="3"></textarea>
+            <div class="row"><button class="btn sm pri" id="sSave">Simpan</button><button class="btn sm" id="sReset">Kembalikan bawaan</button></div>
+          </details>
+        </div>
+        <div class="panel box" id="data">
+          <h3>Data</h3>
+          <div class="row" style="margin-top:0"><button class="btn sm" id="seenAll">Tandai semua sudah dilihat</button><button class="btn sm" id="csv">Ekspor CSV</button><button class="btn sm" id="wipe">Hapus semua</button></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="core.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

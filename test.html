@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Tes Radar</title></head>
+<body style="font:14px monospace;background:#111;color:#ddd">
+<pre id="out"></pre>
+<script src="radar-komisi-extension/core.js"></script>
+<script>
+const C = window.RadarCore;
+const cfgDefaults = {
+  serviceWords: ['vtuber','vtube','live2d','l2d','3d model','3d vtuber','vrm','vroid','rigger','rigging','rig','rigged','modeler','modeller','model maker','vtuber model','pngtuber','avatar'],
+  intentWords: ['looking for','lf','lfa','lfm','need','needs','needed','anyone know','anyone recommend','recommend','recommendations','recs','hiring','commission','commissioning','budget','paying','pay someone','who can','who makes','where can i','want to get','searching for','mencari','cari','butuh','nyari','open budget'],
+  sellerWords: ['comms open','commissions open','slots open','taking commissions','my portfolio','rt appreciated','open comm']
+};
+function tw(id, text, user, extra) {
+  return { __typename: 'Tweet', rest_id: id,
+    core: { user_results: { result: Object.assign({ __typename: 'User', rest_id: 'u' + id, is_blue_verified: false,
+      core: { screen_name: user.handle, name: user.name, created_at: user.created } ,
+      legacy: { description: user.bio, followers_count: user.followers, friends_count: user.following, statuses_count: user.statuses, default_profile_image: !!user.def } }) } },
+    legacy: Object.assign({ full_text: text, created_at: 'Thu Dec 17 14:57:00 +0000 2026', reply_count: 0, favorite_count: 0, entities: {} }, extra || {}) };
+}
+const resp = { data: { search_by_raw_query: { search_timeline: { timeline: { instructions: [{ entries: [
+  { content: { itemContent: { tweet_results: { result: tw('2133471609931301285', 'Does anyone know a good vtuber maker that models them and rigs them Iâ€™m looking for someone',
+      { handle: 'GRIIMMLINN', name: 'GRIIMMLINN', created: 'Sat Nov 22 10:00:00 +0000 2026', bio: 'sarcastic metalhead with a tomboy attitude', followers: 9, following: 40, statuses: 13 }, { reply_count: 40, favorite_count: 39 }) } } } },
+  { content: { itemContent: { tweet_results: { result: { __typename: 'TweetWithVisibilityResults', tweet: tw('2', 'LF 3D vtuber model + rigging, budget $800, VRM for Warudo. refs attached! deadline March',
+      { handle: 'mochi_streams', name: 'Mochi ðŸ¡ | VTuber', created: 'Mon Mar 04 10:00:00 +0000 2024', bio: 'Twitch streamer, cozy games', followers: 1200, following: 300, statuses: 4200 }, { reply_count: 12, extended_entities: { media: [{}] } }) } } } } },
+  { content: { itemContent: { tweet_results: { result: tw('3', 'VTUBER COMMS OPEN! Live2D models + rigging, my portfolio below, RT appreciated',
+      { handle: 'artguy', name: 'Art Guy', created: 'Mon Mar 04 10:00:00 +0023 2022', bio: 'artist', followers: 3000, following: 100, statuses: 9000 }) } } } },
+  { content: { itemContent: { tweet_results: { result: tw('4', 'need a vtuber model asap, contact me on telegram',
+      { handle: 'jessica48211932', name: 'Jessica', created: 'Wed Dec 10 10:00:00 +0000 2026', bio: '', followers: 2, following: 900, statuses: 4, def: true }) } } } },
+  { content: { itemContent: { tweet_results: { result: tw('5', 'just had pizza for lunch', { handle: 'x', name: 'x', created: 'Mon Mar 04 10:00:00 +0000 2020', bio: '', followers: 5, statuses: 50 }) } } } }
+]}]}}}}};
+const now = Date.parse('2026-12-17T20:00:00Z');
+const tweets = C.extractTweets(resp);
+let out = `Tweet terbaca: ${tweets.length}\n\n`;
+const results = {};
+for (const t of tweets) {
+  const a = C.analyze(t, cfgDefaults, now);
+  results[t.user.handle] = a;
+  out += `@${t.user.handle}  lead=${a.lead.score}  bot=${a.bot.score} (${a.bot.label})\n  - ${a.bot.reasons.concat(a.bot.good.map(g=>'+ '+g)).join('\n  - ')}\n\n`;
+}
+out += 'Template: ' + C.fillTemplate('Hi {name}! portfolio', tweets[1]) + '\n';
+const checks = [
+  ['GRIIMMLINN dinilai bot/umpan', results.GRIIMMLINN.bot.label === 'bot'],
+  ['GRIIMMLINN tetap terdeteksi sebagai lead', results.GRIIMMLINN.lead.score >= 45],
+  ['mochi dinilai asli', results.mochi_streams.bot.label === 'asli'],
+  ['mochi lead tinggi', results.mochi_streams.lead.score >= 70],
+  ['penjual dibuang', results.artguy.lead.score < 45],
+  ['akun telegram dinilai bot', results.jessica48211932.bot.label === 'bot'],
+  ['pizza bukan lead', results.x.lead.score === 0],
+  ['nama template bersih', C.fillTemplate('{name}', tweets[1]) === 'Mochi'],
+];
+out += '\n' + checks.map(([n, ok]) => (ok ? 'LULUS  ' : 'GAGAL  ') + n).join('\n');
+document.getElementById('out').textContent = out;
+window.__result = out;
+</script>
+</body></html>
+
+

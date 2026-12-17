@@ -1,0 +1,145 @@
+# Radar Komisi Akira Yui (ekstensi Chrome)
+
+Klik ikon Radar di toolbar Chrome, dashboard langsung terbuka di tab sendiri. Isinya orang yang sedang cari jasa VTuber art, PNGtuber, PFP, chibi, character design atau fursona.
+
+Pemindai jalan di latar belakang selama Chrome terbuka. Tab X dan tab dashboard tidak perlu dibuka. Kalau ada calon klien baru, muncul notifikasi desktop dan angka merah muda di ikon Radar.
+
+Setiap tweet diberi label:
+
+- Beneran cari artist (hijau)
+- Waspada (kuning). Ada tanda mencurigakan, cek dulu alasannya.
+- Cuma cari engagement (ungu). Akunnya bisa saja asli, tapi postingannya dibuat untuk mengumpulkan balasan, follow atau RT. Masuk tab terpisah.
+- Bot atau pancingan (merah). Masuk tab terpisah.
+
+Label ungu dan merah tidak muncul di "Perlu dibalas", tidak memicu notifikasi, dan tidak dihitung di angka ikon Radar.
+
+Alasannya ditulis di kartu, misalnya "Akun baru dibuat 25 hari lalu" atau "40 balasan padahal follower 18 (pola pancingan)".
+
+## Pasang (sekali saja, sekitar 2 menit)
+
+1. Simpan folder `radar-komisi-extension` di tempat yang tidak akan kamu hapus, misalnya `Documents`. Chrome membaca ekstensi langsung dari folder itu.
+2. Buka Chrome, ketik `chrome://extensions` di kolom alamat, lalu tekan Enter.
+3. Nyalakan **Developer mode** di kanan atas.
+4. Klik **Load unpacked**, lalu pilih folder `radar-komisi-extension`.
+5. Klik ikon puzzle di toolbar, lalu klik pin di sebelah "Radar Komisi Akira Yui" supaya ikonnya selalu terlihat.
+6. Pastikan kamu sudah login ke x.com di Chrome yang sama.
+7. Klik ikon Radar. Dashboard terbuka dan pindaian pertama jalan dalam beberapa detik.
+
+Kalau dulu kamu sempat memasang skrip Tampermonkey "Radar Komisi", matikan skrip itu supaya tidak dobel.
+
+## Pakai harian
+
+1. Biarkan Chrome terbuka. Pemindai membaca 7 pencarian bergantian, satu pencarian tiap 45 detik.
+2. Begitu ada notifikasi atau angka di ikon Radar, klik ikonnya.
+3. Di tab "Perlu dibalas", tekan salah satu tombol Balas. Jendela balasan X terbuka dengan teks sudah terisi. Cek sebentar, lalu tekan Post sendiri.
+4. Tweet yang tidak cocok, tekan Buang.
+
+## Yang bisa kamu atur di dashboard
+
+- Pencarian: centang atau hapus, dan tambah sendiri (misalnya emote atau maskot).
+- Template balasan: ada tiga bawaan dengan nada bio kamu dan link Fiverr. Tulis ulang dengan kata-kata kamu sendiri.
+- Pengaturan penyaring: kata jasa, kata niat mencari, kata penanda sesama artist, dan jasa yang tidak kamu kerjakan seperti model 3D.
+- Ekspor CSV untuk dibuka di Excel.
+
+## Cara menilai bot atau pancingan
+
+Skor naik kalau akun di bawah 30 hari (+30) atau di bawah 90 hari (+18), postingan di bawah 30 (+15), follower di bawah 20 (+10), follow ratusan akun tapi follower sedikit (+10), foto profil bawaan (+15), bio kosong (+10), username diakhiri 4 angka atau lebih (+10), permintaan umum tanpa budget atau referensi (+8 sampai +15), balasan lebih banyak dari follower (+15), atau menyebut Telegram, WhatsApp, link bio, crypto atau bayar di depan (+20).
+
+Skor turun kalau akun lebih dari setahun, follower di atas 500, bio menyebut VTuber, streaming atau fursona, ada angka budget, atau ada gambar referensi.
+
+Skor 55 ke atas masuk merah, 30 sampai 54 kuning. Umur akun dihitung dari ID akun X, karena hasil pencarian X tidak lagi mencantumkan tanggal pembuatan akun.
+
+## Cara menilai "cuma cari engagement"
+
+Penilaian ini terpisah dari skor bot dan melihat isi postingannya. Tanda yang menaikkan skor:
+
+- Teks yang sama persis diposting beberapa akun berbeda (+35). Ini tanda paling kuat. Di X ada banyak akun yang memakai template "Looking for a talented Live2D artist... Budget isn't an issue... please follow me or share your portfolio".
+- Ajakan pamer karya ramai-ramai, misalnya "artists drop your art", "show me your art", atau #artshare (+45).
+- Minta like, RT atau follow, misalnya "please follow me", "RTs appreciated", atau "support each other" (+25).
+- Bilang "budget isn't an issue" atau "money is no object" (+25).
+- Janji "nanti saya cek semua dan hubungi yang cocok" atau "will rate" (+20).
+- Balasan lebih banyak dari follower, padahal akunnya kecil (+20). Kalau akunnya juga baru atau budgetnya besar, ditambah lagi (+10).
+- Minta artist menaruh portofolio atau rate di balasan (+15). Bobotnya kecil karena pembeli asli juga sering menulis ini.
+- Memuji "talented artist" atau menyapa "artists" ramai-ramai tanpa detail proyek (+10).
+- Bio akun promosi, giveaway, atau follow-back (+15).
+
+Skor turun kalau postingannya menjelaskan proyek sendiri (karakter, model, debut, referensi, deadline) atau menyebut budget yang wajar.
+
+Skor engagement 45 ke atas masuk ungu, 25 sampai 44 kuning.
+
+Tweet curhat, tips, atau balasan di utas orang lain juga tidak lagi dihitung sebagai calon klien, walaupun menyebut "commission an artist".
+
+## Postingan cari art moots dibuang total
+
+Postingan yang mencari art moots, mutual, atau teman sesama artist tidak masuk dashboard sama sekali, termasuk tidak masuk tab ungu. Contohnya "looking for artmoots", "looking for more artist friends", "need more mutuals", "cari moots artist", atau tagar #artmoots, #artshare dan #artistsupport. Semua pencarian bawaan juga sudah mengecualikan kata moots, artmoots dan mutuals.
+
+## Contoh karya ikut terlampir otomatis
+
+Waktu kamu menekan tombol Balas, radar membaca jenis jasa yang dicari orang itu, lalu melampirkan contoh karya yang cocok ke jendela balasan X. Bawaannya 2 gambar per balasan, dipilih dari set berikut:
+
+- Emote: lembar 5 emote boy dan layout chibi
+- Chibi: 4 template layout chibi
+- PNGTuber: 3 template PNGTuber dan layout PNGTuber model
+- Furry: PFP furry dan layout chibi furry
+- PFP atau icon: 4 PFP
+- Character design, ref sheet, splash art, ilustrasi: 3 layout Fiverr dan layout bust up sampai full body
+- VTuber model atau Live2D: 3 template VTuber dan poster VTuber model
+
+Jenis yang dipilih radar tampil di kartu lead, lengkap dengan gambar kecilnya. Kalau tebakannya kurang pas, ganti lewat pilihan di kartu itu, atau pilih "Tanpa gambar". Teks balasan bisa memakai {jenis} supaya menyebut jenis contohnya, misalnya "Some of my chibi work is attached".
+
+Gambarnya disalin dari folder `ASET BARU` ke `radar-komisi-extension\img\samples`, sudah diperkecil supaya cepat diunggah. Folder `Order` tidak dipakai karena isinya karakter klien. Kalau kamu menambah karya baru dan mau ikut dikirim, kabari saya untuk memperbarui setnya.
+
+Tombol Post tetap kamu tekan sendiri setelah mengecek teks dan gambarnya. Fitur ini bisa dimatikan di Pengaturan penyaring.
+
+## Supaya tidak ketinggalan lead (notifikasi)
+
+Peluang dapat order paling besar di menit-menit awal, sebelum puluhan artist lain ikut membalas. Radar membantu begini:
+
+- Pemindai membaca satu pencarian tiap 45 detik. Ketujuh pencarian bawaan selesai diputar sekitar tiap 5 menit.
+- Setiap calon klien baru yang asli atau perlu dicek muncul sebagai notifikasi desktop terpisah, berjudul "Perlu dibidding: @nama". Isinya potongan tweet, umur tweet, dan dua tombol: Buka dashboard dan Buka tweet. Notifikasinya tidak hilang sendiri sampai kamu klik.
+- Hanya tweet yang umurnya di bawah 2 jam yang dibunyikan. Tweet lama yang baru ketemu tetap masuk dashboard, tapi tanpa notifikasi.
+- Kalau lead bagus belum kamu buka setelah 15 menit, muncul pengingat "⏰ N calon klien belum kamu balas".
+- Di dashboard, kartu yang tweetnya belum 30 menit diberi tanda merah berkedip "SEGERA".
+- Lead bot dan "cuma cari engagement" tidak pernah dibunyikan.
+
+### Notifikasi ke HP
+
+Supaya tetap tahu saat jauh dari laptop:
+
+1. Pasang aplikasi **ntfy** di HP (Play Store atau App Store, gratis, tanpa daftar akun).
+2. Di dashboard, buka kotak **Notifikasi**, klik **Buat nama acak**, lalu **Simpan**.
+3. Di aplikasi ntfy, tekan **+**, lalu ketik nama topik yang sama persis.
+4. Klik **Kirim tes** di dashboard. Notifikasinya harus muncul di laptop dan di HP.
+
+Nama topik berfungsi seperti kata sandi: siapa pun yang tahu namanya bisa ikut membaca notifikasinya, jadi jangan dibagikan. Isi notifikasi HP hanya potongan tweet publik dan link-nya.
+
+### Supaya notifikasi benar-benar muncul
+
+- Laptop menyala dan Chrome terbuka. Tab dashboard tidak perlu dibuka.
+- Di Windows, buka Settings, System, Notifications, lalu pastikan Google Chrome diizinkan. Matikan Do not disturb atau Focus kalau sedang menunggu order.
+- Di Chrome, buka `chrome://settings/system`, lalu nyalakan "Continue running background apps when Google Chrome is closed" supaya pemindai tetap jalan walau jendela Chrome tertutup.
+- Saat laptop sleep atau mati, pemindai berhenti dan HP juga tidak dapat notifikasi.
+
+## Pengaman supaya tidak terlihat seperti bot promosi
+
+Akun yang membalas banyak orang dalam waktu singkat dengan teks, gambar dan link yang sama gampang dibatasi X. Radar menjaga ini:
+
+- Jeda minimal 4 menit antar balasan, maksimal 6 per jam dan 20 per hari. Kalau batasnya tercapai, tombol Balas jadi abu-abu dan muncul keterangan kapan boleh membalas lagi. Statusnya tampil di kotak "Batas aman" di sidebar.
+- Orang yang sama tidak dibalas lagi dalam 7 hari.
+- Tweet yang lebih tua dari 48 jam dilewati.
+- Kalimat balasan dipilih acak dari beberapa variasi, dan tidak akan persis sama dengan 15 balasan terakhir. Di template, tulis pilihan kata seperti {Hi|Hello|Hey}.
+- Link Fiverr hanya ikut di 1 dari tiap 3 balasan. Sisanya menulis "my Fiverr (link in bio)", karena balasan yang selalu berisi link lebih cepat ditandai spam. Di template, pakai {link}.
+- Gambar yang dilampirkan bergantian. Yang paling jarang dikirim belakangan ini dipilih duluan, jadi tiap balasan memakai gambar berbeda.
+
+Semua angka bisa diubah di Pengaturan penyaring, bagian "Batas aman membalas". Satu balasan dihitung saat jendela balasan dibuka, jadi kalau kamu batal memposting, balasan itu tetap terhitung.
+
+Supaya makin aman, ubah sedikit kalimatnya sebelum menekan Post, misalnya sebut nama karakternya atau detail dari permintaannya.
+
+## Batasan
+
+- Hanya jalan di Chrome (atau Edge) di laptop atau PC. Tidak bisa dibuka dari HP.
+- Pemindai berhenti kalau Chrome ditutup, dan jalan lagi saat Chrome dibuka.
+- Semua data tersimpan di Chrome kamu sendiri, tidak dikirim ke mana pun.
+- Ekstensi tidak memposting balasan sendiri. X cepat membatasi akun yang membalas otomatis dengan teks promosi.
+- Label adalah perkiraan. Baca alasannya sebelum memutuskan.
+- Kalau dashboard menulis "Login X dulu di Chrome ini" padahal kamu sudah login, atau X mengubah formatnya lagi dan radar berhenti menangkap tweet, kabari saya untuk disesuaikan.
