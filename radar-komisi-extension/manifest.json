@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Radar Komisi Akira Yui",
   "short_name": "Radar Komisi",
-  "version": "3.8.0",
+  "version": "3.9.0",
   "description": "Mengumpulkan orang yang cari jasa VTuber art, PNGtuber, PFP, chibi dan character design di X, lalu menyaring bot dan akun pancingan.",
   "action": {
     "default_title": "Buka Radar Komisi",

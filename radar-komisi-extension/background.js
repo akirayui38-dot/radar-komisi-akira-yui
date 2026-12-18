@@ -17,7 +17,16 @@ async function setupAlarm() {
   if (cfg.remindMin) chrome.alarms.create('remind', { delayInMinutes: 5, periodInMinutes: 5 });
   updateBadge();
 }
-chrome.runtime.onInstalled.addListener(() => { setupAlarm(); handle({ type: 'rescore' }); });
+chrome.runtime.onInstalled.addListener(async () => {
+  // Pencarian baru dari versi terbaru ikut masuk walaupun kamu pernah menyimpan daftar pencarian sendiri.
+  const saved = await get('cfg', null);
+  if (saved && Array.isArray(saved.queries)) {
+    const names = new Set(saved.queries.map((q) => q.name));
+    const add = RADAR_DEFAULTS.queries.filter((q) => q.name === 'Pembeli umum' && !names.has(q.name));
+    if (add.length) { saved.queries = add.concat(saved.queries); await set({ cfg: saved }); }
+  }
+  setupAlarm(); handle({ type: 'rescore' });
+});
 chrome.runtime.onStartup.addListener(setupAlarm);
 chrome.storage.onChanged.addListener((ch, area) => {
   if (area !== 'local') return;
@@ -237,8 +246,9 @@ async function handle(m) {
     const cfg = await getCfg();
     map.forEach((l, id) => {
       const a = RadarCore.analyze(l, cfg, now);
-      l.lead = a.lead; l.bot = a.bot;
-      if (a.lead.seller.includes('moots') && !l.repliedAt) map.delete(id); // buang lead lama yang ternyata cari moots
+      l.lead = a.lead; l.bot = a.bot; l.dirty = true;
+      // Lead lama yang ternyata bukan permintaan untuk jasa kamu dibuang dari dashboard (juga di dashboard online).
+      if (a.lead.score < cfg.minLeadScore && !l.repliedAt && !l.ignoredAt) l.ignoredAt = now;
     });
   }
   await saveLeads(map);

@@ -41,6 +41,19 @@ Kalau dulu kamu sempat memasang skrip Tampermonkey "Radar Komisi", matikan skrip
 - Pengaturan penyaring: kata jasa, kata niat mencari, kata penanda sesama artist, dan jasa yang tidak kamu kerjakan seperti model 3D.
 - Ekspor CSV untuk dibuka di Excel.
 
+## Hanya yang benar-benar cari jasa kamu
+
+Tweet baru masuk dashboard kalau memenuhi tiga syarat:
+
+1. Ada kalimat permintaan yang jelas dari pembeli, misalnya "looking to commission", "looking for a ... artist", "need an artist", "#wtb", "lagi cari", "butuh artist", atau "!art".
+2. Yang dicari termasuk jasa kamu: VTuber model atau art, PNGTuber, chibi, PFP atau icon, emote, furry atau fursona, dan character design (OC, ref sheet, bust, half body, full body, yume).
+3. Tweet itu bukan iklan artist ("lf client", "Looking for a new PFP?", "open for commissions", promo, jual model), bukan balasan di utas orang, dan bukan ajakan cari teman atau moots.
+
+Permintaan yang hanya berisi jasa di luar yang kamu kerjakan langsung dibuang, misalnya model 3D, VRM, rigging, animasi, logo, poster, background, editor video, NFT, atau komik. Kalau satu tweet minta jasa kamu sekaligus jasa lain (misalnya PFP dan logo), tweet itu tetap masuk, tapi skornya turun dan kartunya diberi keterangan "Juga minta di luar jasa kamu".
+
+Setiap kartu menampilkan keterangan hijau "Cari jasa kamu: ...", jadi kamu langsung tahu jenis pesanannya.
+
+Setelah pembaruan ini, lead lama yang tidak memenuhi syarat otomatis dipindah ke tab Dibuang, kecuali yang sudah kamu balas.
 ## Cara menilai bot atau pancingan
 
 Skor naik kalau akun di bawah 30 hari (+30) atau di bawah 90 hari (+18), postingan di bawah 30 (+15), follower di bawah 20 (+10), follow ratusan akun tapi follower sedikit (+10), foto profil bawaan (+15), bio kosong (+10), username diakhiri 4 angka atau lebih (+10), permintaan umum tanpa budget atau referensi (+8 sampai +15), balasan lebih banyak dari follower (+15), atau menyebut Telegram, WhatsApp, link bio, crypto atau bayar di depan (+20).

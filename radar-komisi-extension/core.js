@@ -36,6 +36,7 @@
     ],
     // Jasa yang tidak kamu kerjakan. Tweet tetap bisa masuk tapi skornya turun.
     excludeWords: ['3d model', '3d vtuber', 'vrm', 'vroid', 'blender', 'rigger only', 'rigging only', 'video editor', 'thumbnail editor'],
+    strictService: true,   // hanya permintaan yang jelas untuk jasa kamu (VTuber, PNGTuber, chibi, PFP, emote, furry, character design)
     minLeadScore: 45,
     scanSeconds: 45,
     notify: true,
@@ -51,6 +52,7 @@
       { name: 'Chibi dan PFP', on: true, q: '("looking for" OR "need" OR lf OR lfa OR commission OR budget) (chibi OR pfp OR icon) (artist OR art) -"comms open" -"commissions open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Character design', on: true, q: '("looking for" OR "need" OR lf OR lfa OR commission OR budget) ("character design" OR "ref sheet" OR "reference sheet" OR "my oc") artist -"comms open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Furry', on: true, q: '("looking for" OR "need" OR lf OR lfa OR commission OR budget) (fursona OR furry) (artist OR art OR "ref sheet") -"comms open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
+      { name: 'Pembeli umum', on: true, q: '("looking to commission" OR "want to commission" OR "commission an artist" OR "looking for an artist" OR "need an artist" OR "lf artist" OR #wtb) -"comms open" -"commissions open" -"lf client" -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Hashtag LFA', on: true, q: '(#lfa OR #lookingforartist OR #commissionsearch OR #vtubercommission OR #lfartist) -"comms open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Bahasa Indonesia', on: true, q: '("lagi cari" OR "lg cari" OR "aku cari" OR tawarin OR "cari artist" OR "butuh artist" OR "mau commission" OR "open budget" OR "!art") (vtuber OR pngtuber OR chibi OR ilustrator OR "character design" OR oc) -"open commis" -"open comm" -moots -artmoots -mutuals -#artshare -filter:retweets' }
     ],
@@ -203,9 +205,47 @@
 
     const MOOTS_RE = /(\bart ?moots?\b|#?artmoots?\b|\bmoots?\b|\bmutuals?\b|\bmutualan\b|\bmutu?al(?:an)? art|artist (friends?|buddies|pals|community)|art (friends?|buddies|pals|fam|family)|friends? (who|that) (draw|make art)|(follow|followers?) (back|for follow)|\bf4f\b|\bifb\b|#artshare|#artistsupport|#smallartistsupport|#artistsontwitter|#artistontwitter|#artistonx|#portfolioday|#followtrain|#artcommunity|support (each other|small artists)|cari (moots|mutual|temen|teman) (artist|gambar|ngegambar))/i;
 
+    /* ---- Penilaian niat: benar-benar mencari artist untuk jasa yang Akira Yui kerjakan? ---- */
+    // Jasa yang dikerjakan. Label tampil di kartu lead.
+    const WANT_SETS = [
+      { label: 'VTuber model', re: /\b(v ?tuber|vtubing)\b[^.!?\n]{0,25}\b(model|avatar|art|design|assets?|debut|art ?work)|\blive ?2d\b(?![^.!?\n]{0,20}\brigg?(ing|er)\b)|\b(vtuber|model) art\b|\bmodel (art|design|sheet)\b/i },
+      { label: 'PNGTuber', re: /\b(png ?tubers?|gif ?tubers?|pngvtuber)\b/i },
+      { label: 'Chibi', re: /\bchibis?\b/i },
+      { label: 'PFP', re: /\b(pfps?|icons?|profile (pic|picture|art)|headshots?|avatar art)\b/i },
+      { label: 'Emote', re: /\b(emotes?|sub ?badges?|emote stickers?)\b/i },
+      { label: 'Furry', re: /\b(fursonas?|furry|anthro|kemono(mimi)?|protogen|sona)\b/i },
+      { label: 'Character design', re: /\b(character (design|art|sheet|ref)|chara design|ref(erence)? ?sheets?|model sheet|ocs?|original characters?|my (\w+ )?(characters?|charas?|sillies|silly|kids?|boys?|girls?|guys?|babies|persona|sonas?)|self ?insert|yume(ship)?|couple (art|bust|half ?body|full ?body)|bust|half ?body|full ?body|splash art|anime (art|style|illustration)|character illustration|karakter|ilustrasi karakter)\b/i }
+    ];
+    // Jasa yang tidak dikerjakan. Tanpa jasa yang cocok, tweet dibuang.
+    const OFF_RE = /\b(3d|three ?d|vrm|vroid|blender|low ?poly|rigg?(ing|er|ers)?|animators?|animation|animated|video|editors?|editing|thumbnails?|logos?|graphic design(er)?|posters?|pubmats?|infographics?|ppt|powerpoint|backgrounds?|nfts?|comics?|manga|webtoon|music|mixer|producer|songs?|beats?|tattoos?|figures?|cosplay|roblox|minecraft|game ?dev|developers?|programmers?|voice ?actors?|writers?|scripts?|academic|analy[sz]e|tower defense|ui ?\/? ?ux|web ?design|merch printing|photograph(y|er))\b/i;
+    // Kalimat permintaan yang jelas dari pembeli.
+    const ASK_RE = /(\b(looking|wanting|want(ing)?|wanna|tryna|trying|planning|hoping) to commission\b|\bcommission (an?|some|one|someone|somebody|artists?)\b|\b(looking|searching|hunting) for (an? |some |new |more |the )?([\w'-]+ ){0,4}(artists?|illustrators?|designers?)\b|\b(looking|searching|hunting) for (someone|somebody|people) (to|who|that|i can)\b|\b(looking|searching) for (an? |some |new |my next )*(pfp|icon|chibi|emotes?|ref ?sheet|vtuber (model|art)|pngtuber|character design|commission)\b|\bneed (an? |some |someone|somebody)?\s?(artists?|illustrators?|someone to draw|somebody to draw|designers?)\b|\bneed (an? |some )?(new )?(pfp|icon|chibi|emotes?|ref ?sheet|vtuber model|pngtuber( model)?|character design)\b|\bhiring (an? )?(artists?|illustrators?)\b|\bartists? (wanted|needed)\b|#?\bwtb\b|#lookingforartists?\b|#commissionsearch\b|#artsearch\b|#lfa\b|\blfa\b|\blf ?(an? )?(artists?|illustrators?|someone)\b|\b(anyone|any ?one) (know|recommend|have recs?|has recs?|open for)\b|\brecs? for (an? )?(artist|pfp|chibi|vtuber)|\b(lagi|lg|aku|mau|mo) (cari|nyari)\b|\bcari (artist|ilustrator|yang bisa)\b|\bbutuh (artist|jasa|ilustrator)\b|\bmau (komis|komisi|commission|order)\b|\bopen budget\b|!art\b)/i;
+    // Artist yang menawarkan jasa, menjual, atau pamer hasil.
+    const OFFER_RE = /(\blooking for (people|someone|anyone) (who|that) (are |is )?(want|need)|\blf ?(clients?|commissioners?|comms?|orders?)\b|\blooking (for|to get) (more |new )?(commissions?|clients?|work|projects?|customers?)\b|\blooking to be commissioned\b|\b(available|open) for (commissions?|comms?|work|orders?)\b|\b(selling|for sale|looking for a (new )?home)\b|\bpromo\b|\bget \d+ free\b|\brecent creations?\b|\bportfolio ?[:🖇]|\bdm for (any )?inquir|\bif anyone need|\bhmu if (any ?one|you)|\bfor your (own )?(fursona|oc|ocs|character|vtuber|channel|stream)\b|\b(bring|turn|give) your\b|\blet'?s (turn|give|bring|create|make)\b|#newprofilepic|\bthank(s| you)( so much)? (to )?@|\bmade my\b|^\s*(are you |)looking for (an? |some |new )?[^.?!\n]{0,70}\?)/i;
+    // Bukan permintaan jasa (cari teman, minta masukan, curhat).
+    const NOTREQ_RE = /\blooking for (some |more |new |genuine )?(feedback|friends?|buddys|buddies|moots|mutuals|people to (play|game|stream)|players?|teammates?|a team)\b|\bi wish there was\b|\bthinking about whether\b|\bconvince people\b|\bai bros\b/i;
+    function wants(text) { return WANT_SETS.filter((s) => s.re.test(text)).map((s) => s.label); }
+
     function leadScore(t, cfg) {
       const text = t.text || '';
-      const svc = hits(text, cfg.serviceWords);
+      const want = wants(text);
+      const svc = want.length ? want : hits(text, cfg.serviceWords);
+      const base = { svc, want, intent: [], seller: [], exclude: [] };
+      if (MOOTS_RE.test(text)) return Object.assign(base, { score: 0, seller: ['moots'] });
+      if (cfg.strictService !== false) {
+        const ask = ASK_RE.test(text) || hits(text, cfg.intentWords).some((w) => /commission|wtb|lfa|cari|butuh|hiring/i.test(w));
+        const offer = OFFER_RE.test(text) || SELLER_RE.test(text.replace(/#zonauang/gi, '')) || hits(text, cfg.sellerWords).length > 0;
+        const off = (text.match(OFF_RE) || [])[0];
+        const reply = t.isReply || /^\s*@\w/.test(text);
+        if (!ask || offer || reply || NOTREQ_RE.test(text) || (NONASK_RE.test(text) && !/\bwtb\b/i.test(text))) return Object.assign(base, { score: 0, seller: offer ? ['offer'] : [] });
+        if (!want.length) return Object.assign(base, { score: 0, exclude: off ? [off] : ['jenis tidak jelas'] });
+        let s = 60 + Math.min(10, (want.length - 1) * 5);
+        if (BUDGET_NUM_RE.test(text) || /\bbudget\b/i.test(text)) s += 10;
+        if (PROJECT_RE.test(text) || DETAIL_RE.test(text)) s += 10;
+        if (off) s -= 25; // ada jasa yang cocok, tapi juga minta hal di luar jasa kamu
+        if (hits(text, cfg.excludeWords).length) s -= 25;
+        return Object.assign(base, { score: Math.max(0, Math.min(100, s)), intent: ['minta'], exclude: off ? [off] : [] });
+      }
       if (!svc.length) return { score: 0, svc, intent: [], seller: [], exclude: [] };
       // Cari art moots atau teman sesama artist: dibuang total, tidak masuk dashboard.
       if (MOOTS_RE.test(text)) return { score: 0, svc, intent: [], seller: ['moots'], exclude: [] };
@@ -343,14 +383,17 @@
       if (acc.score >= 55) label = 'bot';
       else if (eng.score >= 45) label = 'engagement';
       else if (acc.score >= 30 || eng.score >= 25) label = 'waspada';
+      const lead = leadScore(t, cfg);
+      const wantNote = lead.want && lead.want.length ? [`Cari jasa kamu: ${lead.want.join(', ')}`] : [];
+      const offNote = lead.want && lead.want.length && lead.exclude && lead.exclude.length ? [`Juga minta di luar jasa kamu: ${lead.exclude.join(', ')}`] : [];
       return {
-        lead: leadScore(t, cfg),
+        lead,
         bot: {
           score: acc.score,
           engage: eng.score,
           label,
-          reasons: acc.reasons.concat(eng.reasons),
-          good: acc.good.concat(eng.good),
+          reasons: offNote.concat(acc.reasons, eng.reasons),
+          good: wantNote.concat(acc.good, eng.good),
           ageDays: acc.ageDays
         }
       };
