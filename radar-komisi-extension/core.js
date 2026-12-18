@@ -63,7 +63,8 @@
       maxPerDay: 20,       // balasan maksimal per hari
       sameUserDays: 7,     // tidak membalas orang yang sama lebih dari sekali dalam sekian hari
       imagesPerReply: 2,   // gambar per balasan (X mengizinkan sampai 4)
-      linkEvery: 3,        // link Fiverr hanya ikut di 1 dari sekian balasan, sisanya "link di bio"
+      linkEvery: 3,        // dipakai kalau linkAlways dimatikan: link Fiverr ikut di 1 dari sekian balasan
+      linkAlways: true,    // link Fiverr selalu ikut di setiap balasan
       maxTweetAgeHours: 48 // jangan membalas tweet yang sudah terlalu lama
     },
     // {a|b|c} dipilih acak setiap kali, {name} nama orangnya, {jenis} jenis contoh karya, {link} link Fiverr atau "link di bio".
@@ -469,7 +470,7 @@
         noLink: 'mon Fiverr (lien dans ma bio)',
         jenis: { Emote: 'emotes', Chibi: 'chibi', PNGTuber: 'PNGTuber', Furry: 'furry', PFP: 'PFP', 'Character design': 'character design', 'VTuber model': 'modèle VTuber' },
         t: [
-          "{Bonjour|Coucou|Salut} {name} ! {Moi c'est Yui, je fais de l'art VTuber et du character design|Ici Yui, je dessine des personnages anime et VTuber}. {J'adorerais donner vie à ton personnage|Ton idée a l'air super|Ce serait un plaisir de travailler là-dessus avec toi} {♡|^-^|:)} {Je joins quelques exemples de {jenis}|Voici quelques exemples de {jenis}}, {plus d'infos sur|tarifs et autres exemples sur} {link}",
+          "{Bonjour|Coucou|Salut} {name} ! {Moi c'est Yui, je fais de l'art VTuber et du character design|Ici Yui, je dessine des personnages anime et VTuber}. {J'adorerais donner vie à ton personnage|Ton idée a l'air super|Ce serait un plaisir de travailler là-dessus avec toi} {♡|^-^|:)} {Je joins quelques exemples de {jenis}|Voici quelques exemples de {jenis}}, {plus d'infos sur|le reste sur} {link}",
           "{Hey|Salut} {name} ! Je fais du {jenis} dans un style anime mignon {^-^|♡|✨} {Quelques exemples ci-dessous|Je joins quelques exemples}, {mes DM sont ouverts|n'hésite pas à m'écrire en DM} {pour un devis|si tu veux plus de détails} !",
           "{Bonjour|Salut} {name} ! {Chibi, PFP ou personnage en entier|PFP, chibis et illustrations de personnages}, {je fais tout ça|c'est ce que je préfère dessiner} {♡|^-^} {Voici quelques-uns de mes dessins|Je joins quelques travaux}. {Tu peux commander en toute sécurité sur|Les commandes passent par} {link}"
         ]
@@ -478,7 +479,7 @@
         noLink: 'Fiverr (Link in der Bio)',
         jenis: { Emote: 'Emotes', Chibi: 'Chibis', PNGTuber: 'PNGTuber', Furry: 'Furry-Art', PFP: 'PFPs', 'Character design': 'Charakterdesigns', 'VTuber model': 'VTuber-Modelle' },
         t: [
-          "{Hi|Hallo|Hey} {name}! {Ich bin Yui und zeichne VTuber-Art und Charakterdesigns|Yui hier, ich zeichne Anime- und VTuber-Charaktere}. {Ich würde deinen Charakter sehr gern zum Leben erwecken|Deine Idee klingt richtig toll|Ich würde sehr gern mit dir daran arbeiten} {♡|^-^|:)} {Anbei ein paar Beispiele für {jenis}|Ein paar Beispiele für {jenis} sind angehängt}, {mehr auf|Preise und mehr Beispiele auf} {link}",
+          "{Hi|Hallo|Hey} {name}! {Ich bin Yui und zeichne VTuber-Art und Charakterdesigns|Yui hier, ich zeichne Anime- und VTuber-Charaktere}. {Ich würde deinen Charakter sehr gern zum Leben erwecken|Deine Idee klingt richtig toll|Ich würde sehr gern mit dir daran arbeiten} {♡|^-^|:)} {Anbei ein paar Beispiele für {jenis}|Ein paar Beispiele für {jenis} sind angehängt}, {mehr auf|alles Weitere auf} {link}",
           "{Hey|Hi} {name}! Ich zeichne {jenis} in einem süßen Anime-Stil {^-^|♡|✨} {Ein paar Beispiele unten|Anbei ein paar Beispiele}, {meine DMs sind offen|schreib mir gern per DM} {für ein Angebot|wenn du Details möchtest}!",
           "{Hi|Hallo} {name}! {Chibis, PFPs oder ganze Charakter-Illustrationen|PFPs, Chibis und Charakter-Art}, {das alles mache ich|das zeichne ich am liebsten} {♡|^-^} {Hier ein paar meiner Arbeiten|Ein paar Arbeiten sind angehängt}. {Bestellen kannst du sicher über|Bestellungen laufen über} {link}"
         ]
@@ -497,6 +498,7 @@
     function fillTemplate(tpl, t, opts) {
       const raw = (t.user && t.user.name) || '';
       let name = raw.split(/[|•·(\[【「@#/]|comms|commissions/i)[0].replace(/[^\p{L}\p{N} '\-]/gu, '').trim();
+      name = name.split(/\s+/).slice(0, 2).join(' ').slice(0, 20).trim();
       if (!name) name = (t.user && t.user.handle) || 'there';
       // Tweet berbahasa lain (Spanyol, Portugis, Prancis, Jerman, Italia): pakai template dalam bahasa itu.
       const lang = opts && (opts.lang === 'auto' ? detectLang(t.text) : opts.lang);
@@ -510,6 +512,7 @@
         const linkTxt = opts.withLink ? FIVERR : noLink;
         out = out.replace(/\{link\}/g, linkTxt);
         if (!opts.withLink) out = out.split(FIVERR).join(noLink);
+        else if (!out.includes(FIVERR)) out += ' ' + FIVERR; // template tanpa {link}: link Fiverr ditaruh di akhir
         // {a|b|c}: pilih acak, dari dalam ke luar supaya pilihan bersarang ikut diproses
         const rnd = opts.random || Math.random;
         for (let i = 0; i < 5 && /\{[^{}]*\|[^{}]*\}/.test(out); i++) {

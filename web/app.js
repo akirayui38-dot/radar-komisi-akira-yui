@@ -250,10 +250,10 @@
     const s = SAFE();
     const set = RadarCore.samplesFor(l.text);
     const files = pickFiles(set);
-    // Di HP layout ikut sebagai kartu gambar lewat satu link portofolio. Link Fiverr ada di halaman itu,
-    // jadi teks balasan cukup menyebut "link in bio" supaya tidak ada dua link sekaligus.
+    // Di HP layout ikut sebagai kartu gambar lewat link portofolio di baris terakhir (X menampilkan kartu dari link terakhir).
+    // Link Fiverr tetap ikut di teks balasan.
     const sinceLink = replies.findIndex((x) => x.withLink);
-    const withLink = files.length ? false : (sinceLink === -1 ? replies.length === 0 || replies.length >= s.linkEvery - 1 : sinceLink >= s.linkEvery - 1);
+    const withLink = s.linkAlways !== false || (sinceLink === -1 ? replies.length === 0 || replies.length >= s.linkEvery - 1 : sinceLink >= s.linkEvery - 1);
     const recent = new Set(replies.slice(0, 15).map((x) => x.text));
     const tpl = TEMPLATES()[ti] || TEMPLATES()[0];
     const card = files.length ? `${PAGES}${set.key}-${files[0].replace(/\.jpg$/, '')}.html` : '';

@@ -294,7 +294,7 @@
       const set = cfg.attachSamples ? pickSamples(l) : null;
       const files = set ? chooseImages(set.files) : [];
       const sinceLink = replyLog.findIndex((r) => r.withLink);
-      const withLink = sinceLink === -1 ? replyLog.length === 0 || replyLog.length >= s.linkEvery - 1 : sinceLink >= s.linkEvery - 1;
+      const withLink = s.linkAlways !== false || (sinceLink === -1 ? replyLog.length === 0 || replyLog.length >= s.linkEvery - 1 : sinceLink >= s.linkEvery - 1);
       const recent = new Set(replyLog.slice(0, 15).map((r) => r.text));
       let text = '';
       for (let i = 0; i < 8; i++) { // jangan sampai teksnya persis sama dengan balasan sebelumnya
