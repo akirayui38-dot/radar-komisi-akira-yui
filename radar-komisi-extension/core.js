@@ -231,7 +231,15 @@
     // Nama atau bio akun yang jelas akun jualan jasa.
     const SELLER_PROFILE_RE = /((comms?|commissions?|komisi) (are |is )?(open|opened|buka)|\bopen (comms?|commissions?|komisi)\b|\bdrawmarket\b|\bvgen\b|\bskeb\b|\bartistree\b|\bcommissions? (info|in bio)|\bc:\s?open\b|\bcomms?:\s?open\b)/i;
     // Kalimat pembeli yang kuat: tetap lolos walau nama akunnya mirip akun jualan.
-    const STRONG_ASK_RE = /(\b(looking|wanting|want(ing)?|wanna|planning|hoping) to commission\b|\bcommission (an?|someone|somebody) (artist|to)\b|\b(looking|searching) for an? ([\w'-]+ ){0,3}artist\b|#?\bwtb\b|#lookingforartists?\b|\blfa\b)/i;
+    const STRONG_ASK_RE = /(\b(looking|wanting|want(ing)?|wanna|planning|hoping) to commission\b|\b(someone|somebody|an? artist) (i|we) (can|could) commission\b|\bsomeone to commission\b|\bcommission (an?|someone|somebody) (artist|to)\b|\b(looking|searching) for an? ([\w'-]+ ){0,3}artist\b|#?\bwtb\b|#lookingforartists?\b|\blfa\b)/i;
+    // Akun artist: bio atau nama yang menyebut dirinya artist, illustrator, akun art, atau menerima komisi.
+    const ARTIST_BIO_RE = /(\b(full[- ]?time|part[- ]?time|digital|freelance|professional|indie|hobby|furry|vtuber|anime|character|concept|pixel|chibi|2d|3d)\s+(artist|illustrator|animator|rigger)\b|\billustrator\b|\bart acc(ount)?\b|\bartist (and|&|\/|\|) ?(vtuber|streamer|designer)\b|\bcommissions?\s*(\W|$)|\bko-?fi\.com|\bart\s*[•|·,/]\s*illustrations?\b|\bi (draw|make art|do art)\b)/i;
+    const ARTIST_NAME_RE = /(\bartist\b|\bart\b|\bdraws\b|\bcomms?\b|_art\b|art$)/i;
+    // Kalimat yang ditulis artist tentang karyanya sendiri.
+    const ARTIST_TEXT_RE = /(\bi (drew|painted|sketched|doodled|finished|colored|coloured) (this|these|her|him|them|it|my|a|an|some|the)\b|\bmy clients?'?s?\b|\b(for|from) (a|my) client\b|\bcomm(ission)?(ed)? (for|of) @\w+|\bthank(s| you) for commissioning\b|\bcommission (done|complete|completed|finished)\b|\bfinished (a |another )?commission\b)/i;
+    // Bukan permintaan komisi: mencari siapa artist sebuah gambar.
+    const FINDART_RE = /(\b(artist|person|someone|account) who (drew|made|did|posted)\b|\bany(one|body) know (the|this|that|who|what) (artist|post|account)\b|\bwho (drew|made) (this|that|it)\b|\bfind (the|this|that) (artist|post)\b|\bsauce\b)/i;
+    const NFT_RE = /\b(nfts?|ethereum|web3|crypto|solana|on[- ]chain|whitelist|airdrop|mint(ing)? (soon|live|now|date))\b/i;
     // Kalimat pembeli dan jenis karakter dalam bahasa Spanyol, Portugis, Prancis, Jerman dan Italia.
     const ASK_ML_RE = /(\bbusco (a )?(un |una )?(artistas?|ilustrador(a|es)?|dibujante)|\bbuscando (a )?(un |una )?(artistas?|ilustrador)|\bquiero (comisionar|encargar)|\bcomisionar (a )?(un|una|alguien)|\bnecesito (un |una )?(artistas?|ilustrador|dibujante)|\bprocuro (um |uma )?(artistas?|ilustrador|desenhista)|\bprocurando (um |uma )?(artistas?|ilustrador)|\bquero (comissionar|encomendar)|\bpreciso de (um |uma )?(artistas?|ilustrador|desenhista)|\b(je )?(cherche|recherche) (un |une )?(artistes?|illustrat|dessinat)|\bbesoin d'?un(e)? (artiste|illustrat|dessinat)|\b(ich )?suche (einen |eine )?(künstler|kuenstler|zeichner|illustrator)|\bbrauche (einen |eine )?(künstler|kuenstler|zeichner)|\bin auftrag geben\b|\bcerco (un |una )?(artist[ai]|illustrat|disegnat)|\bvorrei commissionare|\bho bisogno di (un |una )?(artist[ai]|illustrat))/i;
     const CHAR_ML_RE = /\b(personajes?|personage(m|ns)|personnages?|charakter(e|design|s)?|personaggi?o?|dise[ñn]o de personaje|ficha de referencia|fiche de r[ée]f[ée]rence|referenzblatt|mi oc|meu oc|mon oc|mein oc|il mio oc)\b/i;
@@ -253,8 +261,13 @@
       if (cfg.strictService !== false) {
         const ask = ASK_RE.test(text) || ASK_ML_RE.test(text) || hits(text, cfg.intentWords).some((w) => /commission|wtb|lfa|cari|butuh|hiring/i.test(w));
         const prof = t.user ? `${t.user.name || ''} ${t.user.bio || ''}` : '';
+        // Artist sering memasang #lookingforartist di postingan karyanya, jadi tagar tidak dihitung sebagai permintaan kuat.
+        const strongAsk = STRONG_ASK_RE.test(text.replace(/#\w+/g, ' '));
+        const artistProfile = SELLER_PROFILE_RE.test(prof) || ARTIST_BIO_RE.test((t.user && t.user.bio) || '') || ARTIST_NAME_RE.test((t.user && t.user.name) || '');
         const offer = OFFER_RE.test(text) || OFFER2_RE.test(text) || SELLER_RE.test(text.replace(/#zonauang/gi, '')) || hits(text, cfg.sellerWords).length > 0
-          || (SELLER_PROFILE_RE.test(prof) && !STRONG_ASK_RE.test(text));
+          || ARTIST_TEXT_RE.test(text) || (artistProfile && !strongAsk);
+        if (NFT_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['NFT atau kripto'] });
+        if (FINDART_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['mencari artist sebuah gambar'] });
         const off = (text.match(OFF_RE) || [])[0];
         const reply = t.isReply || /^\s*@\w/.test(text);
         if (!ask || offer || reply || NOTREQ_RE.test(text) || (NONASK_RE.test(text) && !/\bwtb\b/i.test(text))) return Object.assign(base, { score: 0, seller: offer ? ['offer'] : [] });
