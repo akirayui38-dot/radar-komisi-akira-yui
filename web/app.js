@@ -259,7 +259,7 @@
     const card = files.length ? `${PAGES}${set.key}-${files[0].replace(/\.jpg$/, '')}.html` : '';
     let text = '';
     for (let i = 0; i < 8; i++) {
-      text = RadarCore.fillTemplate(tpl.text, l, { jenis: set.label.toLowerCase(), withLink });
+      text = RadarCore.fillTemplate(tpl.text, l, { jenis: set.label.toLowerCase(), setLabel: set.label, withLink, lang: 'auto', tplIndex: TEMPLATES().indexOf(tpl) });
       if (!recent.has(text)) break;
     }
     if (card) text += '\n' + card;

@@ -23,7 +23,12 @@ chrome.runtime.onInstalled.addListener(async () => {
   if (saved && Array.isArray(saved.queries)) {
     const names = new Set(saved.queries.map((q) => q.name));
     const add = RADAR_DEFAULTS.queries.filter((q) => q.name === 'Pembeli umum' && !names.has(q.name));
-    if (add.length) { saved.queries = add.concat(saved.queries); await set({ cfg: saved }); }
+    // Tweet berbahasa Indonesia sudah tidak dipakai, jadi pencarian Indonesia dimatikan sekali saja.
+    const idq = (await get('idQueryOff', false)) ? null : saved.queries.find((q) => q.name === 'Bahasa Indonesia' && q.on);
+    if (idq) idq.on = false;
+    if (add.length) saved.queries = add.concat(saved.queries);
+    if (add.length || idq) await set({ cfg: saved });
+    await set({ idQueryOff: true });
   }
   setupAlarm(); handle({ type: 'rescore' });
 });

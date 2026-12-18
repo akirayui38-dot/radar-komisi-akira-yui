@@ -298,7 +298,7 @@
       const recent = new Set(replyLog.slice(0, 15).map((r) => r.text));
       let text = '';
       for (let i = 0; i < 8; i++) { // jangan sampai teksnya persis sama dengan balasan sebelumnya
-        text = RadarCore.fillTemplate(tpl ? tpl.text : '', l, { jenis: set ? set.label.toLowerCase() : 'character', withLink });
+        text = RadarCore.fillTemplate(tpl ? tpl.text : '', l, { jenis: set ? set.label.toLowerCase() : 'character', setLabel: set ? set.label : '', withLink, lang: 'auto', tplIndex: ti });
         if (!recent.has(text)) break;
       }
       if (files.length) store.set({ pendingAttach: { tweetId: l.id, files, label: set.label, at: Date.now() } });

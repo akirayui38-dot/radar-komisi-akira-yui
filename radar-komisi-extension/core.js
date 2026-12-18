@@ -54,7 +54,7 @@
       { name: 'Furry', on: true, q: '("looking for" OR "need" OR lf OR lfa OR commission OR budget) (fursona OR furry) (artist OR art OR "ref sheet") -"comms open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Pembeli umum', on: true, q: '("looking to commission" OR "want to commission" OR "commission an artist" OR "looking for an artist" OR "need an artist" OR "lf artist" OR #wtb) -"comms open" -"commissions open" -"lf client" -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Hashtag LFA', on: true, q: '(#lfa OR #lookingforartist OR #commissionsearch OR #vtubercommission OR #lfartist) -"comms open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
-      { name: 'Bahasa Indonesia', on: true, q: '("lagi cari" OR "lg cari" OR "aku cari" OR tawarin OR "cari artist" OR "butuh artist" OR "mau commission" OR "open budget" OR "!art") (vtuber OR pngtuber OR chibi OR ilustrator OR "character design" OR oc) -"open commis" -"open comm" -moots -artmoots -mutuals -#artshare -filter:retweets' }
+      { name: 'Bahasa Indonesia', on: false, q: '("lagi cari" OR "lg cari" OR "aku cari" OR tawarin OR "cari artist" OR "butuh artist" OR "mau commission" OR "open budget" OR "!art") (vtuber OR pngtuber OR chibi OR ilustrator OR "character design" OR oc) -"open commis" -"open comm" -moots -artmoots -mutuals -#artshare -filter:retweets' }
     ],
     // Pengaman supaya akun tidak terlihat seperti bot promosi.
     safety: {
@@ -231,7 +231,14 @@
     const SELLER_PROFILE_RE = /((comms?|commissions?|komisi) (are |is )?(open|opened|buka)|\bopen (comms?|commissions?|komisi)\b|\bdrawmarket\b|\bvgen\b|\bskeb\b|\bartistree\b|\bcommissions? (info|in bio)|\bc:\s?open\b|\bcomms?:\s?open\b)/i;
     // Kalimat pembeli yang kuat: tetap lolos walau nama akunnya mirip akun jualan.
     const STRONG_ASK_RE = /(\b(looking|wanting|want(ing)?|wanna|planning|hoping) to commission\b|\bcommission (an?|someone|somebody) (artist|to)\b|\b(looking|searching) for an? ([\w'-]+ ){0,3}artist\b|#?\bwtb\b|#lookingforartists?\b|\blfa\b)/i;
-    function wants(text) { return WANT_SETS.filter((s) => s.re.test(text)).map((s) => s.label); }
+    // Kalimat pembeli dan jenis karakter dalam bahasa Spanyol, Portugis, Prancis, Jerman dan Italia.
+    const ASK_ML_RE = /(\bbusco (a )?(un |una )?(artistas?|ilustrador(a|es)?|dibujante)|\bbuscando (a )?(un |una )?(artistas?|ilustrador)|\bquiero (comisionar|encargar)|\bcomisionar (a )?(un|una|alguien)|\bnecesito (un |una )?(artistas?|ilustrador|dibujante)|\bprocuro (um |uma )?(artistas?|ilustrador|desenhista)|\bprocurando (um |uma )?(artistas?|ilustrador)|\bquero (comissionar|encomendar)|\bpreciso de (um |uma )?(artistas?|ilustrador|desenhista)|\b(je )?(cherche|recherche) (un |une )?(artistes?|illustrat|dessinat)|\bbesoin d'?un(e)? (artiste|illustrat|dessinat)|\b(ich )?suche (einen |eine )?(künstler|kuenstler|zeichner|illustrator)|\bbrauche (einen |eine )?(künstler|kuenstler|zeichner)|\bin auftrag geben\b|\bcerco (un |una )?(artist[ai]|illustrat|disegnat)|\bvorrei commissionare|\bho bisogno di (un |una )?(artist[ai]|illustrat))/i;
+    const CHAR_ML_RE = /\b(personajes?|personage(m|ns)|personnages?|charakter(e|design|s)?|personaggi?o?|dise[ñn]o de personaje|ficha de referencia|fiche de r[ée]f[ée]rence|referenzblatt|mi oc|meu oc|mon oc|mein oc|il mio oc)\b/i;
+    function wants(text) {
+      const w = WANT_SETS.filter((s) => s.re.test(text)).map((s) => s.label);
+      if (!w.includes('Character design') && CHAR_ML_RE.test(text)) w.push('Character design');
+      return w;
+    }
 
     function leadScore(t, cfg) {
       const text = t.text || '';
@@ -239,10 +246,11 @@
       const svc = want.length ? want : hits(text, cfg.serviceWords);
       const base = { svc, want, intent: [], seller: [], exclude: [] };
       if (MOOTS_RE.test(text)) return Object.assign(base, { score: 0, seller: ['moots'] });
-      // Tweet berbahasa Jepang atau Cina dibuang (huruf kana atau kanji di luar hashtag, mention dan link).
-      if ((text.replace(/https?:\/\/\S+|[@#][^\s]+/g, '').match(CJK_RE) || []).length >= 2) return Object.assign(base, { score: 0, exclude: ['bahasa Jepang atau Cina'] });
+      // Tweet berbahasa Jepang, Cina, Korea atau Indonesia dibuang.
+      const lang = detectLang(text);
+      if (DROP_LANGS.has(lang)) return Object.assign(base, { score: 0, lang, exclude: ['bahasa ' + LANG_NAME[lang]] });
       if (cfg.strictService !== false) {
-        const ask = ASK_RE.test(text) || hits(text, cfg.intentWords).some((w) => /commission|wtb|lfa|cari|butuh|hiring/i.test(w));
+        const ask = ASK_RE.test(text) || ASK_ML_RE.test(text) || hits(text, cfg.intentWords).some((w) => /commission|wtb|lfa|cari|butuh|hiring/i.test(w));
         const prof = t.user ? `${t.user.name || ''} ${t.user.bio || ''}` : '';
         const offer = OFFER_RE.test(text) || OFFER2_RE.test(text) || SELLER_RE.test(text.replace(/#zonauang/gi, '')) || hits(text, cfg.sellerWords).length > 0
           || (SELLER_PROFILE_RE.test(prof) && !STRONG_ASK_RE.test(text));
@@ -396,6 +404,8 @@
       else if (acc.score >= 30 || eng.score >= 25) label = 'waspada';
       const lead = leadScore(t, cfg);
       const wantNote = lead.want && lead.want.length ? [`Cari jasa kamu: ${lead.want.join(', ')}`] : [];
+      const lg = detectLang(t.text);
+      if (LANG_REPLY[lg]) wantNote.push(`Bahasa ${LANG_NAME[lg]}, balasan ikut bahasa ini`);
       const offNote = lead.want && lead.want.length && lead.exclude && lead.exclude.length ? [`Juga minta di luar jasa kamu: ${lead.exclude.join(', ')}`] : [];
       return {
         lead,
@@ -410,16 +420,96 @@
       };
     }
 
+    /* ---------- Bahasa tweet: untuk menyaring dan untuk balasan ---------- */
+    const LANG_WORDS = {
+      en: 'the for my looking to and need someone artist commission please want with of is im i an your me who can anyone would draw',
+      id: 'yang aku kak lagi cari nyari buat mau butuh bisa dong nih gak ga nggak ada kalau kalo dan untuk saya kamu sama harga gambar komisi komis jasa tolong banget udah sudah juga ini itu dengan atau bikin murah ya yg utk sih deh kok punya',
+      es: 'busco buscando artista artistas para que mi un una por con quiero alguien comisión comision comisiones dibujo hola gracias precio presupuesto el los las necesito tengo muy pero como del personaje también mis',
+      pt: 'procuro procurando artista artistas para que meu minha um uma por com quero alguém alguem comissão comissao comissões desenho olá obrigado preço orçamento os as preciso tenho muito mas você voce não nao personagem também do da',
+      fr: 'je cherche recherche artiste artistes pour mon ma mes un une avec qui des les le la dessin bonjour merci prix personnage est pas besoin quelqu',
+      de: 'ich suche künstler kuenstler künstlerin für fuer mein meine einen eine mit und der die das ist nicht zeichnung hallo danke preis auftrag charakter brauche jemand',
+      it: 'cerco artista per il mio mia un una con che di commissione disegno ciao grazie prezzo personaggio ho bisogno qualcuno'
+    };
+    const LANG_SETS = Object.fromEntries(Object.entries(LANG_WORDS).map(([k, v]) => [k, new Set(v.split(' '))]));
+    const LANG_NAME = { en: 'Inggris', id: 'Indonesia', es: 'Spanyol', pt: 'Portugis', fr: 'Prancis', de: 'Jerman', it: 'Italia', ko: 'Korea', ja: 'Jepang atau Cina' };
+    function detectLang(text) {
+      const t = String(text || '').replace(/https?:\/\/\S+|[@#][^\s]+/g, ' ');
+      if ((t.match(CJK_RE) || []).length >= 2) return 'ja';
+      if ((t.match(/[가-힯ᄀ-ᇿ㄰-㆏]/g) || []).length >= 2) return 'ko';
+      const words = t.toLowerCase().match(/[\p{L}']+/gu) || [];
+      const score = {};
+      for (const k of Object.keys(LANG_SETS)) score[k] = words.filter((w) => LANG_SETS[k].has(w)).length;
+      let best = 'en', top = score.en;
+      for (const k of Object.keys(score)) if (k !== 'en' && score[k] >= 2 && score[k] > top) { best = k; top = score[k]; }
+      return best;
+    }
+    const DROP_LANGS = new Set(['ja', 'ko', 'id']);
+
+    // Balasan dalam bahasa tweet. Urutan sama dengan template bawaan: Ramah, Singkat, Chibi dan PFP.
+    const LANG_REPLY = {
+      es: {
+        noLink: 'mi Fiverr (link en mi bio)',
+        jenis: { Emote: 'emotes', Chibi: 'chibi', PNGTuber: 'PNGTuber', Furry: 'furry', PFP: 'PFP', 'Character design': 'diseño de personajes', 'VTuber model': 'modelos VTuber' },
+        t: [
+          "{¡Hola|¡Holaa} {name}! {Soy Yui, hago arte VTuber y diseño de personajes|Yui por aquí, dibujo personajes de anime y VTuber}. {Me encantaría ayudarte con tu personaje|Tu idea suena genial|Sería un placer trabajar contigo en esto} {♡|^-^|:)} {Te adjunto algunos ejemplos de {jenis}|Aquí van unos ejemplos de {jenis}}, {más en|precios y más ejemplos en} {link}",
+          "{¡Hey|¡Hola} {name}! Hago {jenis} en estilo anime {^-^|♡|✨} {Abajo van algunos ejemplos|Te adjunto unos ejemplos}, {mis DMs están abiertos|escríbeme por DM} {para cotizar|si quieres más detalles}!",
+          "{¡Hola|¡Hey} {name}! {Chibi, PFP o personaje completo|PFPs, chibis y arte de personajes}, {puedo hacer todo eso|es lo que más me gusta dibujar} {♡|^-^} {Aquí tienes algunos trabajos míos|Te adjunto algunos trabajos}. {Puedes pedir de forma segura en|Los pedidos van por} {link}"
+        ]
+      },
+      pt: {
+        noLink: 'meu Fiverr (link na bio)',
+        jenis: { Emote: 'emotes', Chibi: 'chibi', PNGTuber: 'PNGTuber', Furry: 'furry', PFP: 'PFP', 'Character design': 'design de personagem', 'VTuber model': 'modelo VTuber' },
+        t: [
+          "{Oi|Olá} {name}! {Aqui é Yui, faço arte VTuber e design de personagens|Yui aqui, desenho personagens de anime e VTuber}. {Adoraria ajudar a dar vida ao seu personagem|Sua ideia parece muito legal|Seria um prazer trabalhar nisso com você} {♡|^-^|:)} {Anexei alguns exemplos de {jenis}|Seguem alguns exemplos de {jenis}}, {mais em|preços e mais exemplos em} {link}",
+          "{Ei|Oi} {name}! Faço {jenis} num estilo anime fofo {^-^|♡|✨} {Alguns exemplos abaixo|Anexei alguns exemplos}, {minha DM está aberta|pode me chamar na DM} {para orçamento|se quiser detalhes}!",
+          "{Oi|Olá} {name}! {Chibi, PFP ou personagem de corpo inteiro|PFPs, chibis e arte de personagem}, {faço tudo isso|é o que mais amo desenhar} {♡|^-^} {Aqui estão alguns trabalhos meus|Anexei alguns trabalhos}. {Dá para encomendar com segurança pelo|Os pedidos são feitos pelo} {link}"
+        ]
+      },
+      fr: {
+        noLink: 'mon Fiverr (lien dans ma bio)',
+        jenis: { Emote: 'emotes', Chibi: 'chibi', PNGTuber: 'PNGTuber', Furry: 'furry', PFP: 'PFP', 'Character design': 'character design', 'VTuber model': 'modèle VTuber' },
+        t: [
+          "{Bonjour|Coucou|Salut} {name} ! {Moi c'est Yui, je fais de l'art VTuber et du character design|Ici Yui, je dessine des personnages anime et VTuber}. {J'adorerais donner vie à ton personnage|Ton idée a l'air super|Ce serait un plaisir de travailler là-dessus avec toi} {♡|^-^|:)} {Je joins quelques exemples de {jenis}|Voici quelques exemples de {jenis}}, {plus d'infos sur|tarifs et autres exemples sur} {link}",
+          "{Hey|Salut} {name} ! Je fais du {jenis} dans un style anime mignon {^-^|♡|✨} {Quelques exemples ci-dessous|Je joins quelques exemples}, {mes DM sont ouverts|n'hésite pas à m'écrire en DM} {pour un devis|si tu veux plus de détails} !",
+          "{Bonjour|Salut} {name} ! {Chibi, PFP ou personnage en entier|PFP, chibis et illustrations de personnages}, {je fais tout ça|c'est ce que je préfère dessiner} {♡|^-^} {Voici quelques-uns de mes dessins|Je joins quelques travaux}. {Tu peux commander en toute sécurité sur|Les commandes passent par} {link}"
+        ]
+      },
+      de: {
+        noLink: 'Fiverr (Link in der Bio)',
+        jenis: { Emote: 'Emotes', Chibi: 'Chibis', PNGTuber: 'PNGTuber', Furry: 'Furry-Art', PFP: 'PFPs', 'Character design': 'Charakterdesigns', 'VTuber model': 'VTuber-Modelle' },
+        t: [
+          "{Hi|Hallo|Hey} {name}! {Ich bin Yui und zeichne VTuber-Art und Charakterdesigns|Yui hier, ich zeichne Anime- und VTuber-Charaktere}. {Ich würde deinen Charakter sehr gern zum Leben erwecken|Deine Idee klingt richtig toll|Ich würde sehr gern mit dir daran arbeiten} {♡|^-^|:)} {Anbei ein paar Beispiele für {jenis}|Ein paar Beispiele für {jenis} sind angehängt}, {mehr auf|Preise und mehr Beispiele auf} {link}",
+          "{Hey|Hi} {name}! Ich zeichne {jenis} in einem süßen Anime-Stil {^-^|♡|✨} {Ein paar Beispiele unten|Anbei ein paar Beispiele}, {meine DMs sind offen|schreib mir gern per DM} {für ein Angebot|wenn du Details möchtest}!",
+          "{Hi|Hallo} {name}! {Chibis, PFPs oder ganze Charakter-Illustrationen|PFPs, Chibis und Charakter-Art}, {das alles mache ich|das zeichne ich am liebsten} {♡|^-^} {Hier ein paar meiner Arbeiten|Ein paar Arbeiten sind angehängt}. {Bestellen kannst du sicher über|Bestellungen laufen über} {link}"
+        ]
+      },
+      it: {
+        noLink: 'Fiverr (link in bio)',
+        jenis: { Emote: 'emote', Chibi: 'chibi', PNGTuber: 'PNGTuber', Furry: 'furry art', PFP: 'PFP', 'Character design': 'character design', 'VTuber model': 'modelli VTuber' },
+        t: [
+          "{Ciao|Ciaoo} {name}! {Sono Yui, disegno arte VTuber e character design|Qui Yui, disegno personaggi anime e VTuber}. {Mi piacerebbe tanto dare vita al tuo personaggio|La tua idea sembra fantastica|Sarebbe un piacere lavorarci insieme} {♡|^-^|:)} {Ti allego qualche esempio di {jenis}|Ecco alcuni esempi di {jenis}}, {altro su|prezzi e altri esempi su} {link}",
+          "{Hey|Ciao} {name}! Disegno {jenis} in stile anime carino {^-^|♡|✨} {Qualche esempio qui sotto|Ti allego qualche esempio}, {i miei DM sono aperti|scrivimi pure in DM} {per un preventivo|se vuoi i dettagli}!",
+          "{Ciao|Hey} {name}! {Chibi, PFP o personaggi a figura intera|PFP, chibi e illustrazioni di personaggi}, {posso fare tutto questo|è ciò che amo disegnare di più} {♡|^-^} {Ecco alcuni miei lavori|Ti allego qualche lavoro}. {Puoi ordinare in sicurezza su|Gli ordini passano da} {link}"
+        ]
+      }
+    };
+
     function fillTemplate(tpl, t, opts) {
       const raw = (t.user && t.user.name) || '';
       let name = raw.split(/[|•·(\[【「@#/]|comms|commissions/i)[0].replace(/[^\p{L}\p{N} '\-]/gu, '').trim();
       if (!name) name = (t.user && t.user.handle) || 'there';
+      // Tweet berbahasa lain (Spanyol, Portugis, Prancis, Jerman, Italia): pakai template dalam bahasa itu.
+      const lang = opts && (opts.lang === 'auto' ? detectLang(t.text) : opts.lang);
+      const LR = lang && LANG_REPLY[lang];
+      if (LR) tpl = LR.t[(opts.tplIndex || 0) % LR.t.length];
       let out = tpl.replace(/\{name\}/g, name).replace(/\{handle\}/g, '@' + ((t.user && t.user.handle) || ''));
       if (opts) {
-        out = out.replace(/\{jenis\}/g, opts.jenis || 'character');
-        const linkTxt = opts.withLink ? FIVERR : (opts.noLinkText || 'my Fiverr (link in bio)');
+        const jenis = (LR && opts.setLabel && LR.jenis[opts.setLabel]) || opts.jenis || 'character';
+        const noLink = (LR && LR.noLink) || opts.noLinkText || 'my Fiverr (link in bio)';
+        out = out.replace(/\{jenis\}/g, jenis);
+        const linkTxt = opts.withLink ? FIVERR : noLink;
         out = out.replace(/\{link\}/g, linkTxt);
-        if (!opts.withLink) out = out.split(FIVERR).join(opts.noLinkText || 'my Fiverr (link in bio)');
+        if (!opts.withLink) out = out.split(FIVERR).join(noLink);
         // {a|b|c}: pilih acak, dari dalam ke luar supaya pilihan bersarang ikut diproses
         const rnd = opts.random || Math.random;
         for (let i = 0; i < 5 && /\{[^{}]*\|[^{}]*\}/.test(out); i++) {
@@ -464,7 +554,7 @@
       return String(text || '').toLowerCase().replace(/https?:\/\/\S+|[@#][\w_]+/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 90);
     }
 
-    return { SAMPLE_SETS, samplesFor, chooseSamples, templateKey, hits, parseTwDate, normalizeTweet, extractTweets, extractFromHtml, snowflakeTime, leadScore, botScore, engageScore, analyze, fillTemplate };
+    return { SAMPLE_SETS, samplesFor, chooseSamples, templateKey, hits, parseTwDate, normalizeTweet, extractTweets, extractFromHtml, snowflakeTime, leadScore, botScore, engageScore, analyze, fillTemplate, detectLang, LANG_NAME };
   })();
 
   g.RadarCore = RadarCore;
