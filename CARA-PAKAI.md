@@ -89,11 +89,14 @@ Layout dipakai bergantian. Yang paling jarang dikirim belakangan ini dipilih dul
 
 **Di laptop** gambar langsung terlampir di jendela balasan X.
 
-**Di HP** gambar tidak bisa dimasukkan ke X secara otomatis, jadi tombol Balas membuka lembar penawaran:
-1. Ketuk **Simpan gambar ke galeri**. Di iPhone pilih "Save Image". Di Android gambar masuk ke folder Download.
-2. Ketuk **Buka X dan balas**. Teks balasan sudah terisi.
-3. Di X, ketuk ikon gambar lalu pilih layout yang tadi disimpan.
+**Di HP** layout ikut sebagai kartu gambar. Radar menambahkan satu link portofolio di akhir teks balasan, dan X menampilkannya sebagai gambar besar di bawah balasanmu. Kamu tidak perlu menyimpan apa pun ke galeri:
+1. Ketuk **Balas** di kartu lead. Lembar penawaran menunjukkan layout yang dipilih dan teks balasannya.
+2. Ketuk **Balas di X**. Teks dan link sudah terisi.
+3. Tunggu sebentar sampai kartu gambar muncul di bawah teks, lalu tekan Post.
 
+Link itu membuka halaman portofolio berisi layout tadi, layout lain dari jenis yang sama, dan tombol order Fiverr. Karena link portofolio sudah ada, balasan dari HP selalu menulis Fiverr sebagai "link in bio". Tombol **Simpan gambar juga** tetap ada kalau kamu mau melampirkan gambarnya langsung.
+
+Halaman portofolio ada di folder `p` dan dibuat oleh `tools\buat-portofolio.ps1`. Kalau set layout berubah, skrip itu perlu dijalankan ulang.
 Gambar disalin dari folder `LAYOUT` dan `ASET BARU` ke `radar-komisi-extension\img\samples`, sudah diperkecil supaya cepat diunggah. Folder `Order` tidak dipakai karena isinya karakter klien. Kalau kamu menambah layout baru, kabari saya untuk memasukkannya ke set yang sesuai.
 Tombol Post tetap kamu tekan sendiri setelah mengecek teks dan gambarnya. Fitur ini bisa dimatikan di Pengaturan penyaring.
 

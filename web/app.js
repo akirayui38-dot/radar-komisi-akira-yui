@@ -223,20 +223,26 @@
     const s = SAFE();
     const set = RadarCore.samplesFor(l.text);
     const files = pickFiles(set);
+    // Di HP layout ikut sebagai kartu gambar lewat satu link portofolio. Link Fiverr ada di halaman itu,
+    // jadi teks balasan cukup menyebut "link in bio" supaya tidak ada dua link sekaligus.
     const sinceLink = replies.findIndex((x) => x.withLink);
-    const withLink = sinceLink === -1 ? replies.length === 0 || replies.length >= s.linkEvery - 1 : sinceLink >= s.linkEvery - 1;
+    const withLink = files.length ? false : (sinceLink === -1 ? replies.length === 0 || replies.length >= s.linkEvery - 1 : sinceLink >= s.linkEvery - 1);
     const recent = new Set(replies.slice(0, 15).map((x) => x.text));
     const tpl = TEMPLATES()[ti] || TEMPLATES()[0];
+    const card = files.length ? `${PAGES}${set.key}-${files[0].replace(/\.jpg$/, '')}.html` : '';
     let text = '';
     for (let i = 0; i < 8; i++) {
       text = RadarCore.fillTemplate(tpl.text, l, { jenis: set.label.toLowerCase(), withLink });
       if (!recent.has(text)) break;
     }
-    openSheet({ id, l, text, files, withLink, label: set.label });
+    if (card) text += '\n' + card;
+    openSheet({ id, l, text, files, withLink, label: set.label, card });
   }
 
-  /* ---------- lembar penawaran: simpan layout, lalu buka X ---------- */
-  function pickFiles(set) { return RadarCore.chooseSamples(set.files, replies, SAFE().imagesPerReply); }
+  /* ---------- lembar penawaran: layout ikut sebagai kartu gambar di balasan ---------- */
+  // Halaman portofolio dibuat oleh tools/buat-portofolio.ps1, satu per layout, dengan kartu gambar X.
+  const PAGES = new URL('../p/', location.href).href.replace(/^http:\/\/localhost:\d+\//, 'https://akirayui38-dot.github.io/radar-komisi-akira-yui/');
+  function pickFiles(set) { return RadarCore.chooseSamples(set.files, replies, 1); }
   let pending = null;
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function openSheet(p) {
@@ -244,12 +250,13 @@
     $('#shWho').textContent = '@' + ((p.l.user && p.l.user.handle) || '');
     $('#shImgs').innerHTML = p.files.map((f) => `<img src="${IMG + f}" alt="">`).join('');
     $('#shNote').textContent = p.files.length
-      ? `Simpan ${p.files.length} layout ${p.label} ini dulu, lalu lampirkan dari galeri saat membalas di X. Teks balasan sudah disiapkan.`
+      ? `Layout ${p.label} ini ikut tampil sebagai gambar besar di bawah balasanmu, lewat link portofolio di akhir teks. Tidak perlu menyimpan ke galeri.`
       : 'Teks balasan sudah disiapkan.';
+    $('#shText').textContent = p.text;
     $('#shSave').hidden = !p.files.length;
-    $('#shSave').className = 'btn org wide';
-    $('#shSave').textContent = '1. Simpan gambar ke galeri';
-    $('#shGo').textContent = p.files.length ? '2. Buka X dan balas' : 'Buka X dan balas';
+    $('#shSave').className = 'btn wide';
+    $('#shSave').textContent = 'Simpan gambar juga (tidak wajib)';
+    $('#shGo').textContent = 'Balas di X';
     $('#sheet').hidden = false;
     // Siapkan file lebih dulu supaya tombol Simpan langsung jalan saat diketuk
     p.fileObjs = null;
@@ -281,7 +288,7 @@
     const now = new Date();
     const handle = ((p.l.user && p.l.user.handle) || '').toLowerCase();
     replies.unshift({ at: now.getTime(), handle, withLink: p.withLink, text: p.text, files: p.files });
-    toast(`Jendela balasan dibuka${p.withLink ? '' : ', tanpa link'}. ${p.files.length ? 'Ketuk ikon gambar di X lalu pilih layout yang tadi disimpan. ' : ''}Ubah sedikit kalimatnya, lalu tekan Post.`);
+    toast(`Jendela balasan dibuka${p.withLink ? '' : ', tanpa link'}. ${p.files.length ? 'Kartu gambar portofolio muncul di bawah teks setelah X memuat link-nya. ' : ''}Ubah sedikit kalimatnya, lalu tekan Post.`);
     const info = cloud.info();
     try {
       await cloud.req('radar_replies', { method: 'POST', prefer: 'return=minimal', body: [{ owner: info.uid, id: `w${now.getTime()}-${handle}`, at: now.toISOString(), lead_id: p.l.id, handle, with_link: p.withLink, files: p.files, text: p.text, source: 'web' }] });
