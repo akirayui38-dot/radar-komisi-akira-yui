@@ -239,6 +239,8 @@
     const ARTIST_TEXT_RE = /(\bi (drew|painted|sketched|doodled|finished|colored|coloured) (this|these|her|him|them|it|my|a|an|some|the)\b|\bmy clients?'?s?\b|\b(for|from) (a|my) client\b|\bcomm(ission)?(ed)? (for|of) @\w+|\bthank(s| you) for commissioning\b|\bcommission (done|complete|completed|finished)\b|\bfinished (a |another )?commission\b)/i;
     // Bukan permintaan komisi: mencari siapa artist sebuah gambar.
     const FINDART_RE = /(\b(artist|person|someone|account) who (drew|made|did|posted)\b|\bany(one|body) know (the|this|that|who|what) (artist|post|account)\b|\bwho (drew|made) (this|that|it)\b|\bfind (the|this|that) (artist|post)\b|\bsauce\b)/i;
+    // Kalimat yang menyebut komisi tapi tidak sedang mencari: menolak, berandai-andai, atau curhat.
+    const NEGASK_RE = /(\b(don'?t|dont|do not|never|won'?t|will not|can'?t|cant|cannot|couldn'?t|not|no longer|refuse to|stopped)\b(?!\s+know\b)(\s+[\w']+){0,3}?\s+(commission(ing)?|hir(e|ing))\b|\bif i (ever |could |were to |had money to )?commission\b|\b(some ?day|one day|eventually) i('ll| will| wanna| want to)? commission\b|\b(instead of|rather than) (commissioning|commission|paying)\b|\bwhy would (i|anyone) commission\b|\bcuz i know (their|artists?)\b)/i;
     const NFT_RE = /\b(nfts?|ethereum|web3|crypto|solana|on[- ]chain|whitelist|airdrop|mint(ing)? (soon|live|now|date))\b/i;
     // Kalimat pembeli dan jenis karakter dalam bahasa Spanyol, Portugis, Prancis, Jerman dan Italia.
     const ASK_ML_RE = /(\bbusco (a )?(un |una )?(artistas?|ilustrador(a|es)?|dibujante)|\bbuscando (a )?(un |una )?(artistas?|ilustrador)|\bquiero (comisionar|encargar)|\bcomisionar (a )?(un|una|alguien)|\bnecesito (un |una )?(artistas?|ilustrador|dibujante)|\bprocuro (um |uma )?(artistas?|ilustrador|desenhista)|\bprocurando (um |uma )?(artistas?|ilustrador)|\bquero (comissionar|encomendar)|\bpreciso de (um |uma )?(artistas?|ilustrador|desenhista)|\b(je )?(cherche|recherche) (un |une )?(artistes?|illustrat|dessinat)|\bbesoin d'?un(e)? (artiste|illustrat|dessinat)|\b(ich )?suche (einen |eine )?(künstler|kuenstler|zeichner|illustrator)|\bbrauche (einen |eine )?(künstler|kuenstler|zeichner)|\bin auftrag geben\b|\bcerco (un |una )?(artist[ai]|illustrat|disegnat)|\bvorrei commissionare|\bho bisogno di (un |una )?(artist[ai]|illustrat))/i;
@@ -268,6 +270,7 @@
           || ARTIST_TEXT_RE.test(text) || (artistProfile && !strongAsk);
         if (NFT_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['NFT atau kripto'] });
         if (FINDART_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['mencari artist sebuah gambar'] });
+        if (NEGASK_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['tidak sedang mencari artist'] });
         const off = (text.match(OFF_RE) || [])[0];
         const reply = t.isReply || /^\s*@\w/.test(text);
         if (!ask || offer || reply || NOTREQ_RE.test(text) || (NONASK_RE.test(text) && !/\bwtb\b/i.test(text))) return Object.assign(base, { score: 0, seller: offer ? ['offer'] : [] });
