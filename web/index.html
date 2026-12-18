@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../radar-komisi-extension/icons/icon48.png">
 <link rel="apple-touch-icon" href="../radar-komisi-extension/img/logo.png">
-<link rel="stylesheet" href="app.css?v=3.8.2">
+<link rel="stylesheet" href="app.css?v=3.8.3">
 </head>
 <body>
 <header class="top">
@@ -19,6 +19,7 @@
   <button class="icon" id="menuBtn" title="Menu" hidden>⋯</button>
 </header>
 <div class="menu" id="menu" hidden>
+  <button id="pwOpen">Ganti password</button>
   <button id="logout">Keluar dari dashboard online</button>
 </div>
 
@@ -57,10 +58,24 @@
   </div>
 </div>
 
+<div class="sheet" id="pwSheet" hidden>
+  <form class="sheet-in" id="pwForm">
+    <h3>Ganti password radar</h3>
+    <p class="muted">Password baru dipakai untuk login di HP, laptop lain, dan ekstensi. Minimal 6 karakter.</p>
+    <label>Password lama<input id="pwOld" type="password" autocomplete="current-password" required></label>
+    <label>Password baru<input id="pwNew" type="password" autocomplete="new-password" minlength="6" required></label>
+    <label>Ulangi password baru<input id="pwNew2" type="password" autocomplete="new-password" minlength="6" required></label>
+    <label class="row"><input id="pwShow" type="checkbox"> Tampilkan password</label>
+    <p class="err" id="pwErr" hidden></p>
+    <button class="btn org wide" id="pwSave" type="submit">Simpan password baru</button>
+    <button class="btn wide ghost" id="pwCancel" type="button">Batal</button>
+  </form>
+</div>
+
 <div class="toast" id="toast" hidden></div>
 
-<script src="../radar-komisi-extension/core.js?v=3.8.2"></script>
-<script src="../radar-komisi-extension/sync.js?v=3.8.2"></script>
-<script src="app.js?v=3.8.2"></script>
+<script src="../radar-komisi-extension/core.js?v=3.8.3"></script>
+<script src="../radar-komisi-extension/sync.js?v=3.8.3"></script>
+<script src="app.js?v=3.8.3"></script>
 </body>
 </html>

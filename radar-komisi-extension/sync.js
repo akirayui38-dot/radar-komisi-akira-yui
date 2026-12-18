@@ -34,6 +34,24 @@
     }
     async function logout() { s = null; await store.save(null); }
 
+    // Ganti password: cek password lama dulu, lalu simpan yang baru. Password tidak disimpan di mana pun.
+    async function changePassword(oldPass, newPass) {
+      await ready;
+      if (!s) throw new Error('belum login');
+      if (String(newPass || '').length < 6) throw new Error('Password baru minimal 6 karakter.');
+      try { await keep(await authCall('password', { email: s.email, password: oldPass }, s.url, s.key), s.url, s.key); }
+      catch (e) { throw new Error('Password lama salah.'); }
+      const r = await fetch(`${s.url}/auth/v1/user`, {
+        method: 'PUT', headers: hdr({ Authorization: 'Bearer ' + s.access }), body: JSON.stringify({ password: newPass })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const m = j.msg || j.message || j.error_description || ('status ' + r.status);
+        throw new Error(/same|different/i.test(m) ? 'Password baru sama dengan yang lama.' : /weak|short|characters/i.test(m) ? 'Password baru terlalu lemah atau pendek.' : m);
+      }
+      return true;
+    }
+
     async function token() {
       await ready;
       if (!s) throw new Error('belum login');
@@ -68,7 +86,7 @@
     }
 
     return {
-      ready, login, logout, req, token,
+      ready, login, logout, changePassword, req, token,
       info: () => (s ? { url: s.url, key: s.key, uid: s.uid, email: s.email } : null),
       on: () => !!s
     };

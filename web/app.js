@@ -70,6 +70,29 @@
     b.disabled = false; b.textContent = 'Masuk';
   });
   $('#menuBtn').addEventListener('click', () => { $('#menu').hidden = !$('#menu').hidden; });
+  /* ---------- ganti password ---------- */
+  const pwFields = ['#pwOld', '#pwNew', '#pwNew2'];
+  function pwErr(m) { $('#pwErr').textContent = m || ''; $('#pwErr').hidden = !m; }
+  $('#pwOpen').addEventListener('click', () => {
+    $('#menu').hidden = true;
+    pwFields.forEach((f) => { $(f).value = ''; $(f).type = 'password'; });
+    $('#pwShow').checked = false; pwErr(''); $('#pwSheet').hidden = false; $('#pwOld').focus();
+  });
+  $('#pwCancel').addEventListener('click', () => { $('#pwSheet').hidden = true; });
+  $('#pwShow').addEventListener('change', (e) => pwFields.forEach((f) => { $(f).type = e.target.checked ? 'text' : 'password'; }));
+  $('#pwForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if ($('#pwNew').value !== $('#pwNew2').value) { pwErr('Password baru dan ulangannya tidak sama.'); return; }
+    $('#pwSave').disabled = true; $('#pwSave').textContent = 'Menyimpan...'; pwErr('');
+    try {
+      await cloud.changePassword($('#pwOld').value, $('#pwNew').value);
+      pwFields.forEach((f) => { $(f).value = ''; });
+      $('#pwSheet').hidden = true;
+      toast('Password berhasil diganti. Pakai password baru saat login berikutnya, termasuk di ekstensi.');
+    } catch (err) { pwErr(err.message); }
+    $('#pwSave').disabled = false; $('#pwSave').textContent = 'Simpan password baru';
+  });
+
   $('#logout').addEventListener('click', async () => { $('#menu').hidden = true; await cloud.logout(); leads = new Map(); since = null; showLogin('Kamu sudah keluar.'); });
   $('#refresh').addEventListener('click', () => load(true));
 
