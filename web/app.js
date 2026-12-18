@@ -363,7 +363,13 @@
 
   async function enablePush(again) {
     const st = await pushState();
-    if (st !== 'off' && !(again && st === 'on')) { localStorage.removeItem('rw_push_hide'); paintPush(); toast('Ikuti petunjuk di kotak notifikasi.'); return; }
+    if (st !== 'off' && !(again && st === 'on')) {
+      localStorage.removeItem('rw_push_hide');
+      await paintPush();
+      $('#pushBar').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast($('#pushBar').innerText.replace('🔔', '').replace('✕', '').trim());
+      return;
+    }
     try {
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') { toast('Notifikasi tidak diizinkan, jadi belum bisa dinyalakan.'); return paintPush(); }
