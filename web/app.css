@@ -86,3 +86,9 @@ button,input{font:inherit;color:inherit}
 #pwForm label input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit}
 #pwForm label.row{display:flex;gap:8px;align-items:center;font-weight:400}
 #pwForm .err{margin:10px 0 0}
+.pushbar{display:flex;gap:10px;align-items:center;background:#fff7ec;border:1px solid #ffd9a8;border-radius:16px;padding:11px 12px;margin-top:10px;font-size:13px}
+.pushbar .bell{font-size:20px;flex:none}
+.pushbar div{flex:1}
+.pushbar .btn{flex:none}
+.pushbar .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:4px;flex:none}
+.lead.flash{outline:3px solid var(--orange);outline-offset:2px;transition:outline-color .4s}

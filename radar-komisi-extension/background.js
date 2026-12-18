@@ -1,5 +1,5 @@
 // Pemindai latar belakang. Jalan selama Chrome terbuka, walau dashboard ditutup.
-importScripts('core.js', 'sync.js');
+importScripts('core.js', 'sync.js', 'webpush.js');
 
 const get = async (k, d) => { const o = await chrome.storage.local.get(k); return o[k] === undefined ? d : o[k]; };
 const set = (obj) => chrome.storage.local.set(obj);
@@ -153,12 +153,55 @@ async function notifyLeads(list, cfg) {
     }
     await chrome.storage.session.set({ notifMap: map });
   }
+  for (const l of show) await webPushAll(leadPush(l));
+  if (list.length > show.length) await webPushAll({ title: `+${list.length - show.length} calon klien lain`, body: 'Buka dashboard untuk melihat semuanya.', url: WEB_DASH, tag: 'more' });
   if (cfg.ntfyTopic) {
     for (const l of show) {
       await pushPhone(cfg.ntfyTopic, `Perlu dibidding: @${l.user.handle}`, `${l.text.slice(0, 220)}\n\n${l.createdAt ? 'Diposting ' + minsAgo(l.createdAt) : ''}`, l.url);
     }
   }
 }
+
+/* ---------- notifikasi push ke dashboard online di HP ---------- */
+const WEB_DASH = 'https://akirayui38-dot.github.io/radar-komisi-akira-yui/web/';
+async function pushKeys() {
+  let k = await get('vapid', null);
+  if (!k) { k = await RadarPush.makeKeys(); await set({ vapid: k }); }
+  return k;
+}
+async function dropSub(endpoint) {
+  try { await cloud.req(`radar_push?endpoint=eq.${encodeURIComponent(endpoint)}`, { method: 'DELETE', prefer: 'return=minimal' }); } catch (e) { /* dicoba lagi nanti */ }
+}
+// Kirim ke semua HP yang menyalakan notifikasi. Hasil: jumlah HP yang menerima.
+async function webPushAll(data) {
+  await cloud.ready;
+  if (!cloud.on()) return 0;
+  const subs = await get('pushSubs', []);
+  if (!subs.length) return 0;
+  const keys = await pushKeys();
+  let ok = 0;
+  const dead = [];
+  for (const row of subs) {
+    try {
+      const st = await RadarPush.send(row.sub, data, keys, WEB_DASH);
+      if (st >= 200 && st < 300) ok++;
+      else if (st === 404 || st === 410) dead.push(row.endpoint);
+      else await set({ pushNote: `Notifikasi ke HP ditolak (status ${st}). Matikan lalu nyalakan lagi notifikasi di HP.` });
+    } catch (e) { /* jaringan putus, dicoba di notifikasi berikutnya */ }
+  }
+  if (ok) await set({ pushNote: '' });
+  if (dead.length) {
+    await set({ pushSubs: subs.filter((r) => !dead.includes(r.endpoint)) });
+    for (const ep of dead) await dropSub(ep);
+  }
+  return ok;
+}
+const leadPush = (l) => ({
+  title: `Perlu dibidding: @${l.user.handle}`,
+  body: l.text.slice(0, 180) + (l.createdAt ? `\nDiposting ${minsAgo(l.createdAt)}` : ''),
+  url: WEB_DASH + '#lead=' + encodeURIComponent(l.id),
+  tag: 'lead-' + l.id
+});
 
 // Notifikasi ke HP lewat ntfy.sh (aplikasi gratis di Android dan iPhone, tanpa akun).
 async function pushPhone(topic, title, message, click) {
@@ -193,6 +236,7 @@ async function remind() {
   const msg = `Terbaru: @${newest.user.handle}, ${newest.createdAt ? 'diposting ' + minsAgo(newest.createdAt) : ''}. Makin cepat dibalas, makin besar peluangnya.`;
   if (cfg.notify) chrome.notifications.create('rkx-remind-' + now, { type: 'basic', iconUrl: 'icons/icon128.png', title, message: msg, requireInteraction: cfg.stickyNotify !== false, priority: 2 });
   if (cfg.ntfyTopic) await pushPhone(cfg.ntfyTopic, title, msg, newest.url);
+  await webPushAll({ title, body: msg, url: WEB_DASH + '#lead=' + encodeURIComponent(newest.id), tag: 'remind' });
   const ids = new Set(due.map((l) => l.id));
   const fresh = await get('leads', []);
   fresh.forEach((l) => { if (ids.has(l.id)) l.remindedAt = now; });
@@ -224,7 +268,8 @@ async function handle(m) {
     const cfg = await getCfg();
     chrome.notifications.create('rkx-test-' + Date.now(), { type: 'basic', iconUrl: 'icons/icon128.png', title: '🔔 Tes notifikasi Radar', message: 'Kalau ini muncul, notifikasi desktop sudah jalan.', contextMessage: 'Radar Komisi Akira Yui', buttons: [{ title: 'Buka dashboard' }], requireInteraction: cfg.stickyNotify !== false, priority: 2 });
     const phone = cfg.ntfyTopic ? await pushPhone(cfg.ntfyTopic, 'Tes notifikasi Radar', 'Kalau ini muncul di HP, notifikasi HP sudah jalan.', 'https://x.com/home') : null;
-    return { phone };
+    const web = await webPushAll({ title: 'Tes notifikasi Radar', body: 'Kalau ini muncul di HP, notifikasi dashboard online sudah jalan.', url: WEB_DASH, tag: 'test' });
+    return { phone, web, subs: (await get('pushSubs', [])).length };
   }
   const leads = await get('leads', []);
   const map = new Map(leads.map((l) => [l.id, l]));
@@ -354,6 +399,25 @@ async function doSync() {
       if (!cloud.on()) throw e; // sesi habis: langkah 4 juga pasti gagal
     }
 
+    // 3b. HP yang menyalakan notifikasi push. HP baru langsung dapat notifikasi sambutan sebagai tanda sudah jalan.
+    const vapid = await pushKeys();
+    try {
+      const subRows = await cloud.req('radar_push?select=endpoint,sub,device');
+      await set({ pushSubs: subRows });
+      const greeted = new Set(await get('pushGreeted', []));
+      for (const r of subRows.filter((x) => !greeted.has(x.endpoint))) {
+        try {
+          const code = await RadarPush.send(r.sub, { title: 'Notifikasi radar sudah aktif', body: 'Setiap ada calon klien baru, notifikasinya muncul di sini walau dashboard ditutup.', url: WEB_DASH, tag: 'welcome' }, vapid, WEB_DASH);
+          if (code >= 200 && code < 300) { greeted.add(r.endpoint); await set({ pushNote: '' }); }
+          else if (code === 404 || code === 410) { greeted.add(r.endpoint); await dropSub(r.endpoint); }
+          else await set({ pushNote: `Notifikasi ke HP ditolak (status ${code}).` });
+        } catch (e) { /* dicoba lagi di sinkron berikutnya */ }
+      }
+      await set({ pushGreeted: [...greeted].slice(-50) });
+    } catch (e) {
+      st.note = st.note || ('Notifikasi HP: ' + e.message);
+    }
+
     // 4. Status laptop dan pengaturan yang dipakai halaman web
     const cfg = await getCfg();
     const scanLog = await get('scanLog', []);
@@ -362,7 +426,7 @@ async function doSync() {
       body: [{
         owner: uid, updated_at: iso(now),
         cfg: { templates: cfg.templates, safety: cfg.safety, attachSamples: cfg.attachSamples },
-        scan: { last: scanLog[0] || null, paused: await get('paused', false), seconds: cfg.scanSeconds, version: chrome.runtime.getManifest().version, syncNote: st.note || '' }
+        scan: { last: scanLog[0] || null, paused: await get('paused', false), seconds: cfg.scanSeconds, version: chrome.runtime.getManifest().version, syncNote: st.note || '', vapid: vapid.pub, pushNote: await get('pushNote', '') }
       }]
     });
     await set({ cloudWasOn: true });

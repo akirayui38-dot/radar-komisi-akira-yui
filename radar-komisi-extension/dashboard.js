@@ -474,7 +474,8 @@
   $('#nTest').addEventListener('click', async () => {
     readNotif(); await saveCfg();
     const r = await send({ type: 'testNotify' });
-    toast(r && r.phone === true ? 'Tes terkirim ke desktop dan HP' : r && r.phone === false ? 'Desktop terkirim, tapi HP gagal. Cek nama topik dan koneksi.' : 'Tes desktop terkirim. Isi nama topik kalau mau notifikasi HP.');
+    const hp = r && r.subs ? (r.web === r.subs ? ` dan ${r.web} HP (dashboard online)` : `. HP dashboard online: ${r.web} dari ${r.subs} terkirim`) : "";
+    toast(`Tes terkirim ke desktop${hp}.` + (r && r.phone === false ? " ntfy gagal." : "") + (r && !r.subs ? " Belum ada HP yang menyalakan notifikasi di dashboard online." : ""));
   });
   $('#seenAll').addEventListener('click', () => send({ type: 'seenAll' }));
   $('#wipe').addEventListener('click', () => { if (confirm('Hapus semua lead yang tersimpan? Ini tidak bisa dibatalkan.')) send({ type: 'wipe' }); });

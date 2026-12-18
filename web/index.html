@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../radar-komisi-extension/icons/icon48.png">
 <link rel="apple-touch-icon" href="../radar-komisi-extension/img/logo.png">
-<link rel="stylesheet" href="app.css?v=3.9.1">
+<link rel="stylesheet" href="app.css?v=3.11.0">
 </head>
 <body>
 <header class="top">
@@ -19,6 +19,7 @@
   <button class="icon" id="menuBtn" title="Menu" hidden>⋯</button>
 </header>
 <div class="menu" id="menu" hidden>
+  <button id="pushMenu">Notifikasi HP</button>
   <button id="pwOpen">Ganti password</button>
   <button id="logout">Keluar dari dashboard online</button>
 </div>
@@ -40,6 +41,7 @@
 <main id="app" class="wrap" hidden>
   <section class="status" id="status"></section>
   <section class="safe" id="safe"></section>
+  <section class="pushbar" id="pushBar" hidden></section>
   <input class="search" id="search" type="search" placeholder="Cari nama, @handle atau isi tweet...">
   <nav class="chips" id="chips"></nav>
   <section id="list"></section>
@@ -74,8 +76,8 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="../radar-komisi-extension/core.js?v=3.9.1"></script>
-<script src="../radar-komisi-extension/sync.js?v=3.9.1"></script>
-<script src="app.js?v=3.9.1"></script>
+<script src="../radar-komisi-extension/core.js?v=3.11.0"></script>
+<script src="../radar-komisi-extension/sync.js?v=3.11.0"></script>
+<script src="app.js?v=3.11.0"></script>
 </body>
 </html>

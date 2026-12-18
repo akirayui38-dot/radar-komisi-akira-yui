@@ -52,3 +52,18 @@ drop policy if exists "pemilik saja" on public.radar_state;
 create policy "pemilik saja" on public.radar_leads for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
 create policy "pemilik saja" on public.radar_replies for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
 create policy "pemilik saja" on public.radar_state for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+
+-- Notifikasi push di HP (versi 3.11). Aman dijalankan ulang.
+create table if not exists public.radar_push (
+  owner uuid not null default auth.uid() references auth.users on delete cascade,
+  endpoint text not null,
+  sub jsonb not null,
+  device text,
+  created_at timestamptz not null default now(),
+  primary key (owner, endpoint)
+);
+revoke all on public.radar_push from anon;
+grant select, insert, update, delete on public.radar_push to authenticated;
+alter table public.radar_push enable row level security;
+drop policy if exists "pemilik saja" on public.radar_push;
+create policy "pemilik saja" on public.radar_push for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());

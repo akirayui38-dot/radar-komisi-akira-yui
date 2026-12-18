@@ -113,6 +113,8 @@
       replies = reps.map((r) => ({ at: ms(r.at), handle: (r.handle || '').toLowerCase(), withLink: !!r.with_link, text: r.text || '', files: r.files || [] }));
       state = st[0] || null;
       render();
+      paintPush();
+      focusLead();
     } catch (e) {
       if (/belum login|invalid|JWT/i.test(e.message)) return showLogin('Sesi habis, silakan masuk lagi.');
       toast('Gagal memuat: ' + e.message);
@@ -319,6 +321,98 @@
       await cloud.req('radar_replies', { method: 'POST', prefer: 'return=minimal', body: [{ owner: info.uid, id: `w${now.getTime()}-${handle}`, at: now.toISOString(), lead_id: p.l.id, handle, with_link: p.withLink, files: p.files, text: p.text, source: 'web' }] });
     } catch (e) { toast('Balasan belum tercatat: ' + e.message); }
     await patch(p.id, { replied_at: now.toISOString() });
+  });
+
+  /* ---------- notifikasi push di HP ---------- */
+  const unb64u = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const swReady = ('serviceWorker' in navigator) ? navigator.serviceWorker.register('sw.js?v=3.11.0').then(() => navigator.serviceWorker.ready).catch(() => null) : Promise.resolve(null);
+  let pushOn = false;
+
+  async function pushState() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return isIOS && !standalone ? 'ios-install' : 'unsupported';
+    if (Notification.permission === 'denied') return 'denied';
+    const reg = await swReady;
+    const sub = reg && await reg.pushManager.getSubscription();
+    const vapid = state && state.scan && state.scan.vapid;
+    if (sub && vapid && localStorage.getItem('rw_push_key') === vapid) return 'on';
+    return vapid ? 'off' : 'no-key';
+  }
+  async function paintPush() {
+    const st = await pushState();
+    pushOn = st === 'on';
+    $('#pushMenu').textContent = pushOn ? 'Matikan notifikasi di perangkat ini' : 'Nyalakan notifikasi di perangkat ini';
+    const bar = $('#pushBar');
+    const note = state && state.scan && state.scan.pushNote;
+    if (st === 'on' && !note) { bar.hidden = true; return; }
+    if (localStorage.getItem('rw_push_hide') === '1' && st !== 'on') { bar.hidden = true; return; }
+    const msg = {
+      on: `<b>Notifikasi HP bermasalah:</b> ${esc(note)}`,
+      off: '<b>Nyalakan notifikasi</b> supaya HP berbunyi setiap ada yang perlu dibidding, walau dashboard ditutup.',
+      'no-key': '<b>Notifikasi HP belum siap.</b> Di laptop, reload ekstensi Radar ke versi 3.11.0, tunggu 1 menit, lalu muat ulang halaman ini.',
+      'ios-install': '<b>Di iPhone, notifikasi hanya jalan dari ikon di layar utama.</b> Ketuk tombol Bagikan di Safari, pilih Add to Home Screen, lalu buka dashboard dari ikon itu.',
+      denied: '<b>Notifikasi diblokir di browser ini.</b> Buka pengaturan situs di browser, izinkan Notifikasi untuk halaman ini, lalu muat ulang.',
+      unsupported: '<b>Browser ini tidak mendukung notifikasi push.</b> Di Android pakai Chrome. Di iPhone pakai Safari lalu Add to Home Screen.'
+    }[st];
+    const btn = st === 'off' ? '<button class="btn org" id="pushGo">Nyalakan</button>' : st === 'on' ? '<button class="btn" id="pushGo">Nyalakan ulang</button>' : '';
+    bar.innerHTML = `<span class="bell">🔔</span><div>${msg}</div>${btn}<button class="x" id="pushHide" title="Tutup">✕</button>`;
+    bar.hidden = false;
+    const go = $('#pushGo'); if (go) go.addEventListener('click', () => enablePush(st === 'on'));
+    $('#pushHide').addEventListener('click', () => { localStorage.setItem('rw_push_hide', '1'); bar.hidden = true; });
+  }
+
+  async function enablePush(again) {
+    const st = await pushState();
+    if (st !== 'off' && !(again && st === 'on')) { localStorage.removeItem('rw_push_hide'); paintPush(); toast('Ikuti petunjuk di kotak notifikasi.'); return; }
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { toast('Notifikasi tidak diizinkan, jadi belum bisa dinyalakan.'); return paintPush(); }
+      const reg = await swReady;
+      if (!reg) throw new Error('service worker tidak jalan');
+      const vapid = state.scan.vapid;
+      const old = await reg.pushManager.getSubscription();
+      if (old) { await dropPush(old.endpoint); await old.unsubscribe(); }
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(vapid) });
+      const j = sub.toJSON();
+      const device = (isIOS ? 'iPhone' : /android/i.test(navigator.userAgent) ? 'Android' : 'Komputer') + (standalone ? ' (ikon layar utama)' : '');
+      await cloud.req('radar_push?on_conflict=owner,endpoint', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: [{ owner: cloud.info().uid, endpoint: j.endpoint, sub: { endpoint: j.endpoint, keys: j.keys }, device }] });
+      localStorage.setItem('rw_push_key', vapid);
+      localStorage.removeItem('rw_push_hide');
+      toast('Notifikasi dinyalakan. Dalam 1 sampai 2 menit, laptop mengirim notifikasi sambutan ke perangkat ini sebagai tanda sudah jalan.');
+    } catch (e) {
+      toast('Gagal menyalakan notifikasi: ' + e.message);
+    }
+    paintPush();
+  }
+  async function dropPush(endpoint) {
+    try { await cloud.req(`radar_push?endpoint=eq.${enc(endpoint)}`, { method: 'DELETE', prefer: 'return=minimal' }); } catch (e) { /* tidak apa-apa */ }
+  }
+  async function disablePush() {
+    const reg = await swReady;
+    const sub = reg && await reg.pushManager.getSubscription();
+    if (sub) { await dropPush(sub.endpoint); await sub.unsubscribe(); }
+    localStorage.removeItem('rw_push_key');
+    toast('Notifikasi di perangkat ini dimatikan.');
+    paintPush();
+  }
+  $('#pushMenu').addEventListener('click', () => { $('#menu').hidden = true; pushOn ? disablePush() : enablePush(); });
+
+  // Notifikasi diketuk: buka kartu lead yang dimaksud.
+  let focusId = hp.get('lead');
+  if (focusId) history.replaceState(null, '', location.pathname + location.search);
+  function focusLead() {
+    if (!focusId || !leads.has(focusId)) return;
+    let el = document.querySelector(`[data-id="${CSS.escape(focusId)}"]`);
+    if (!el) { filter = 'all'; query = ''; $('#search').value = ''; render(); el = document.querySelector(`[data-id="${CSS.escape(focusId)}"]`); }
+    focusId = null;
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 4000);
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => {
+    if (!e.data || e.data.type !== 'open') return;
+    try { focusId = new URLSearchParams(new URL(e.data.url).hash.slice(1)).get('lead'); } catch (err) { focusId = null; }
+    if (cloud.on()) load(false);
   });
 
   /* ---------- mulai ---------- */
