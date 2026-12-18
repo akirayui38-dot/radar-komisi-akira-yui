@@ -51,8 +51,8 @@
   function showLogin(msg) {
     $('#app').hidden = true; $('#login').hidden = false;
     $('#refresh').hidden = true; $('#menuBtn').hidden = true;
-    $('#lUrl').value = localStorage.getItem('rw_url') || '';
-    $('#lKey').value = localStorage.getItem('rw_key') || '';
+    $('#lUrl').value = localStorage.getItem('rw_url') || RadarSync.PROJECT.url;
+    $('#lKey').value = localStorage.getItem('rw_key') || RadarSync.PROJECT.key;
     $('#lErr').textContent = msg || '';
     clearInterval(timer);
   }

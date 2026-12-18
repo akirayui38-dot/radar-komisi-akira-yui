@@ -38,6 +38,10 @@ create table if not exists public.radar_state (
   updated_at timestamptz not null default now()
 );
 
+-- Hanya user yang login yang boleh memakai tabel lewat API. Pengunjung tanpa login tidak diberi akses.
+revoke all on public.radar_leads, public.radar_replies, public.radar_state from anon;
+grant select, insert, update, delete on public.radar_leads, public.radar_replies, public.radar_state to authenticated;
+
 alter table public.radar_leads enable row level security;
 alter table public.radar_replies enable row level security;
 alter table public.radar_state enable row level security;

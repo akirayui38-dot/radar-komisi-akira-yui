@@ -83,5 +83,8 @@
   const iso = (ms) => (ms ? new Date(ms).toISOString() : null);
   const ms = (s) => (s ? Date.parse(s) : undefined);
 
-  g.RadarSync = { create, packLead, iso, ms };
+  // Project Supabase milik Akira Yui. URL dan publishable key memang boleh publik: tabel hanya bisa dibuka setelah login.
+  const PROJECT = { url: 'https://pzaxbjbazcdcpkglfqkn.supabase.co', key: 'sb_publishable_-AwGX-BDtBOwg89G5fdFBQ_pxLeoOCj' };
+
+  g.RadarSync = { create, packLead, iso, ms, PROJECT };
 })(typeof self !== 'undefined' ? self : this);

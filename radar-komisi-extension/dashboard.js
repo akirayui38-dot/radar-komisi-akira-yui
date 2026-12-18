@@ -445,6 +445,7 @@
   async function paintCloud() {
     const c = await get('cloud', null);
     const st = await get('cloudStatus', null);
+    if (!$('#cUrl').value) { $('#cUrl').value = RadarSync.PROJECT.url; $('#cKey').value = RadarSync.PROJECT.key; }
     $('#cloudOut').hidden = !!c;
     $('#cloudIn').hidden = !c;
     if (!c) return;

@@ -176,3 +176,4 @@ input:focus,textarea:focus{border-color:var(--sky2)}
 @keyframes blink{50%{opacity:.6}}
 .pages a.hot{color:#fff;background:linear-gradient(90deg,var(--orange),var(--orange2));padding:3px 10px;border-radius:9px}
 #notif:target,#notif.flash{outline:3px solid var(--orange);outline-offset:3px}
+#online .adv{margin:8px 0;font-size:12px;color:#7a8ca1}#online .adv summary{cursor:pointer}
