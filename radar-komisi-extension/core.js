@@ -224,6 +224,12 @@
     const OFFER_RE = /(\blooking for (people|someone|anyone) (who|that) (are |is )?(want|need)|\blf ?(clients?|commissioners?|comms?|orders?)\b|\blooking (for|to get) (more |new )?(commissions?|clients?|work|projects?|customers?)\b|\blooking to be commissioned\b|\b(available|open) for (commissions?|comms?|work|orders?)\b|\b(selling|for sale|looking for a (new )?home)\b|\bpromo\b|\bget \d+ free\b|\brecent creations?\b|\bportfolio ?[:🖇]|\bdm for (any )?inquir|\bif anyone need|\bhmu if (any ?one|you)|\bfor your (own )?(fursona|oc|ocs|character|vtuber|channel|stream)\b|\b(bring|turn|give) your\b|\blet'?s (turn|give|bring|create|make)\b|#newprofilepic|\bthank(s| you)( so much)? (to )?@|\bmade my\b|^\s*(are you |)looking for (an? |some |new )?[^.?!\n]{0,70}\?)/i;
     // Bukan permintaan jasa (cari teman, minta masukan, curhat).
     const NOTREQ_RE = /\blooking for (some |more |new |genuine )?(feedback|friends?|buddys|buddies|moots|mutuals|people to (play|game|stream)|players?|teammates?|a team)\b|\bi wish there was\b|\bthinking about whether\b|\bconvince people\b|\bai bros\b/i;
+    // Artist yang menawarkan jasa dengan kalimat "kalau kamu butuh ..., aku bisa". Dibuang walau ada kata "need emotes".
+    const OFFER2_RE = /(\bif (you|u|ya|y'?all|anyone|any ?one|someone|somebody|people)( guys| all)? (ever )?(need|needs|want|wants|are looking for|r looking for|looking for) (an? |some |any |new |cute )?(custom )?(emotes?|chibis?|art|artwork|pfps?|icons?|vtuber|pngtuber|refs?|ref sheets?|characters?|designs?|commissions?|illustrations?|drawings?|sub badges?|stickers?)\b|\bi (got ?(chu|cha|you|u))\b|\bi gotchu\b|\b(lowering|lowered|lower|raising|raised|new|updated|cheap|cheaper|discounted|reduced?) (my |the )?(prices?|rates?|commission prices?)\b|\bmy (prices?|rates?|price ?list|pricelist|price ?sheet|tos|menu|shop|store|slots?|queue|waitlist)\b|\b(verified|reviews?|rating|shop|store|profile) on (drawmarket|vgen|ko-?fi|fiverr|skeb|artistree|etsy)\b|\b(taking|accepting|doing) (commissions?|comms?|orders?|requests?)\b|\bmy commissions? (info|sheet)\b|\bcommissions? (info )?(in|on) (my )?(bio|pinned)\b|\bcheck (out )?my (pinned|portfolio|work|art|shop|carrd)\b|\bkalau (kamu|kalian|ada yang) (butuh|mau|perlu)\b|\bharga (murah|terjangkau|promo|turun)\b)/i;
+    // Nama atau bio akun yang jelas akun jualan jasa.
+    const SELLER_PROFILE_RE = /((comms?|commissions?|komisi) (are |is )?(open|opened|buka)|\bopen (comms?|commissions?|komisi)\b|\bdrawmarket\b|\bvgen\b|\bskeb\b|\bartistree\b|\bcommissions? (info|in bio)|\bc:\s?open\b|\bcomms?:\s?open\b)/i;
+    // Kalimat pembeli yang kuat: tetap lolos walau nama akunnya mirip akun jualan.
+    const STRONG_ASK_RE = /(\b(looking|wanting|want(ing)?|wanna|planning|hoping) to commission\b|\bcommission (an?|someone|somebody) (artist|to)\b|\b(looking|searching) for an? ([\w'-]+ ){0,3}artist\b|#?\bwtb\b|#lookingforartists?\b|\blfa\b)/i;
     function wants(text) { return WANT_SETS.filter((s) => s.re.test(text)).map((s) => s.label); }
 
     function leadScore(t, cfg) {
@@ -234,7 +240,9 @@
       if (MOOTS_RE.test(text)) return Object.assign(base, { score: 0, seller: ['moots'] });
       if (cfg.strictService !== false) {
         const ask = ASK_RE.test(text) || hits(text, cfg.intentWords).some((w) => /commission|wtb|lfa|cari|butuh|hiring/i.test(w));
-        const offer = OFFER_RE.test(text) || SELLER_RE.test(text.replace(/#zonauang/gi, '')) || hits(text, cfg.sellerWords).length > 0;
+        const prof = t.user ? `${t.user.name || ''} ${t.user.bio || ''}` : '';
+        const offer = OFFER_RE.test(text) || OFFER2_RE.test(text) || SELLER_RE.test(text.replace(/#zonauang/gi, '')) || hits(text, cfg.sellerWords).length > 0
+          || (SELLER_PROFILE_RE.test(prof) && !STRONG_ASK_RE.test(text));
         const off = (text.match(OFF_RE) || [])[0];
         const reply = t.isReply || /^\s*@\w/.test(text);
         if (!ask || offer || reply || NOTREQ_RE.test(text) || (NONASK_RE.test(text) && !/\bwtb\b/i.test(text))) return Object.assign(base, { score: 0, seller: offer ? ['offer'] : [] });
