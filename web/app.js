@@ -82,12 +82,12 @@
         : `radar_leads?select=*&updated_at=gt.${enc(since)}&order=updated_at.asc&limit=400`;
       const [rows, reps, st] = await Promise.all([
         cloud.req(path),
-        cloud.req(`radar_replies?select=at,handle,with_link,text&at=gt.${enc(new Date(Date.now() - 8 * 86400000).toISOString())}&order=at.desc&limit=300`),
+        cloud.req(`radar_replies?select=at,handle,with_link,text,files&at=gt.${enc(new Date(Date.now() - 8 * 86400000).toISOString())}&order=at.desc&limit=300`),
         cloud.req('radar_state?select=*')
       ]);
       if (full) leads = new Map();
       rows.forEach((r) => { leads.set(r.id, r); if (!since || ms(r.updated_at) > ms(since)) since = r.updated_at; });
-      replies = reps.map((r) => ({ at: ms(r.at), handle: (r.handle || '').toLowerCase(), withLink: !!r.with_link, text: r.text || '' }));
+      replies = reps.map((r) => ({ at: ms(r.at), handle: (r.handle || '').toLowerCase(), withLink: !!r.with_link, text: r.text || '', files: r.files || [] }));
       state = st[0] || null;
       render();
     } catch (e) {
@@ -171,7 +171,7 @@
       <div class="meta"><span>${l.createdAt ? ago(l.createdAt) : 'waktu tidak diketahui'}</span><span>${fmt(u.followers)} follower</span><span>${fmt(l.replyCount)} balasan</span>${r.replied_at ? `<span>dibalas ${ago(ms(r.replied_at))}</span>` : ''}</div>
       <p class="txt">${esc(l.text)}</p>
       ${reasons ? `<div class="why">${reasons}</div>` : ''}
-      ${!SKIP(r.label) && !r.replied_at ? `<div class="samp"><div class="t">Contoh ${esc(set.label)} yang cocok. Di HP gambar tidak ikut otomatis, tahan gambar untuk menyimpan lalu lampirkan di X.</div><div class="th">${set.files.map((f) => `<a href="${IMG + f}" target="_blank"><img src="${IMG + f}" alt="" loading="lazy"></a>`).join('')}</div></div>` : ''}
+      ${!SKIP(r.label) && !r.replied_at ? `<div class="samp"><div class="t">Layout ${esc(set.label)} yang ikut ditawarkan</div><div class="th">${pickFiles(set).map((f) => `<img src="${IMG + f}" alt="" loading="lazy">`).join('')}</div></div>` : ''}
       <div class="acts">
         ${r.replied_at ? '' : `<select data-tpl>${tpls.map((t, i) => `<option value="${i}">${esc(t.name || 'Template ' + (i + 1))}</option>`).join('')}</select>
         <button class="btn org ${chk.ok ? '' : 'blocked'}" data-a="reply" title="${esc(chk.ok ? '' : chk.why)}">Balas</button>`}
@@ -222,6 +222,7 @@
     if (!chk.ok) { toast(chk.why); return; }
     const s = SAFE();
     const set = RadarCore.samplesFor(l.text);
+    const files = pickFiles(set);
     const sinceLink = replies.findIndex((x) => x.withLink);
     const withLink = sinceLink === -1 ? replies.length === 0 || replies.length >= s.linkEvery - 1 : sinceLink >= s.linkEvery - 1;
     const recent = new Set(replies.slice(0, 15).map((x) => x.text));
@@ -231,19 +232,62 @@
       text = RadarCore.fillTemplate(tpl.text, l, { jenis: set.label.toLowerCase(), withLink });
       if (!recent.has(text)) break;
     }
-    // Buka X dulu (harus langsung dari klik, kalau tidak browser HP memblokirnya)
-    window.open(`https://x.com/intent/post?in_reply_to=${enc(l.id)}&text=${enc(text)}`, '_blank');
-    try { navigator.clipboard.writeText(text); } catch (e) { /* tidak apa */ }
+    openSheet({ id, l, text, files, withLink, label: set.label });
+  }
+
+  /* ---------- lembar penawaran: simpan layout, lalu buka X ---------- */
+  function pickFiles(set) { return RadarCore.chooseSamples(set.files, replies, SAFE().imagesPerReply); }
+  let pending = null;
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function openSheet(p) {
+    pending = p;
+    $('#shWho').textContent = '@' + ((p.l.user && p.l.user.handle) || '');
+    $('#shImgs').innerHTML = p.files.map((f) => `<img src="${IMG + f}" alt="">`).join('');
+    $('#shNote').textContent = p.files.length
+      ? `Simpan ${p.files.length} layout ${p.label} ini dulu, lalu lampirkan dari galeri saat membalas di X. Teks balasan sudah disiapkan.`
+      : 'Teks balasan sudah disiapkan.';
+    $('#shSave').hidden = !p.files.length;
+    $('#shSave').className = 'btn org wide';
+    $('#shSave').textContent = '1. Simpan gambar ke galeri';
+    $('#shGo').textContent = p.files.length ? '2. Buka X dan balas' : 'Buka X dan balas';
+    $('#sheet').hidden = false;
+    // Siapkan file lebih dulu supaya tombol Simpan langsung jalan saat diketuk
+    p.fileObjs = null;
+    Promise.all(p.files.map((f) => fetch(IMG + f).then((x) => x.blob()).then((b) => new File([b], 'akira-yui-' + f, { type: 'image/jpeg' }))))
+      .then((arr) => { if (pending === p) p.fileObjs = arr; }).catch(() => {});
+  }
+  $('#shCancel').addEventListener('click', () => { $('#sheet').hidden = true; pending = null; });
+  $('#shSave').addEventListener('click', async () => {
+    const p = pending; if (!p) return;
+    try {
+      if (isIOS && p.fileObjs && navigator.canShare && navigator.canShare({ files: p.fileObjs })) {
+        await navigator.share({ files: p.fileObjs }); // iPhone: pilih "Save Image"
+      } else {
+        p.files.forEach((f, i) => setTimeout(() => {
+          const a = document.createElement('a'); a.href = IMG + f; a.download = 'akira-yui-' + f;
+          document.body.appendChild(a); a.click(); a.remove();
+        }, i * 400));
+      }
+      $('#shSave').className = 'btn done wide';
+      $('#shSave').textContent = '✓ Gambar disimpan';
+    } catch (e) { /* dibatalkan */ }
+  });
+  $('#shGo').addEventListener('click', async () => {
+    const p = pending; if (!p) return;
+    // Buka X dulu (harus langsung dari ketukan, kalau tidak browser HP memblokirnya)
+    window.open(`https://x.com/intent/post?in_reply_to=${enc(p.l.id)}&text=${enc(p.text)}`, '_blank');
+    try { navigator.clipboard.writeText(p.text); } catch (e) { /* tidak apa */ }
+    $('#sheet').hidden = true; pending = null;
     const now = new Date();
-    const handle = (l.user && l.user.handle || '').toLowerCase();
-    replies.unshift({ at: now.getTime(), handle, withLink, text });
-    toast(`Jendela balasan dibuka${withLink ? '' : ', tanpa link'}. Teksnya juga sudah disalin. Ubah sedikit kalimatnya, lampirkan contoh kalau mau, lalu tekan Post.`);
+    const handle = ((p.l.user && p.l.user.handle) || '').toLowerCase();
+    replies.unshift({ at: now.getTime(), handle, withLink: p.withLink, text: p.text, files: p.files });
+    toast(`Jendela balasan dibuka${p.withLink ? '' : ', tanpa link'}. ${p.files.length ? 'Ketuk ikon gambar di X lalu pilih layout yang tadi disimpan. ' : ''}Ubah sedikit kalimatnya, lalu tekan Post.`);
     const info = cloud.info();
     try {
-      await cloud.req('radar_replies', { method: 'POST', prefer: 'return=minimal', body: [{ owner: info.uid, id: `w${now.getTime()}-${handle}`, at: now.toISOString(), lead_id: l.id, handle, with_link: withLink, files: [], text, source: 'web' }] });
+      await cloud.req('radar_replies', { method: 'POST', prefer: 'return=minimal', body: [{ owner: info.uid, id: `w${now.getTime()}-${handle}`, at: now.toISOString(), lead_id: p.l.id, handle, with_link: p.withLink, files: p.files, text: p.text, source: 'web' }] });
     } catch (e) { toast('Balasan belum tercatat: ' + e.message); }
-    await patch(id, { replied_at: now.toISOString() });
-  }
+    await patch(p.id, { replied_at: now.toISOString() });
+  });
 
   /* ---------- mulai ---------- */
   cloud.ready.then(() => (cloud.on() ? start() : showLogin()));

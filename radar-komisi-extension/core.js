@@ -376,25 +376,34 @@
     }
 
     /* ---------- Contoh karya yang dilampirkan sesuai jenis jasa ---------- */
+    // Layout promosi (folder LAYOUT) didahulukan, lalu karya lain sebagai cadangan.
+    const L = (...n) => n.map((x) => `layout-${x}.jpg`);
     const SAMPLE_SETS = [
-      { key: 'emote', label: 'Emote', re: /\b(emotes?|sub ?badges?|stickers?)\b/i, files: ['emote-1.jpg', 'chibi-1.jpg'] },
-      { key: 'chibi', label: 'Chibi', re: /\bchibi\b/i, files: ['chibi-1.jpg', 'chibi-2.jpg', 'chibi-3.jpg', 'chibi-4.jpg'] },
-      { key: 'pngtuber', label: 'PNGTuber', re: /\b(png ?tuber|gif ?tuber)s?\b/i, files: ['pngtuber-1.jpg', 'pngtuber-2.jpg', 'pngtuber-3.jpg', 'pngtuber-4.jpg'] },
-      { key: 'furry', label: 'Furry', re: /\b(furry|fursona|kemono|anthro)\b/i, files: ['furry-1.jpg', 'furry-2.jpg'] },
-      { key: 'pfp', label: 'PFP', re: /\b(pfp|icons?|profile (pic|picture)|avatar art)\b/i, files: ['pfp-1.jpg', 'pfp-2.jpg', 'pfp-3.jpg', 'pfp-4.jpg'] },
-      { key: 'design', label: 'Character design', re: /\b(ref(erence)? ?sheet|character design|chara design|splash art|illustration|ilustrasi|fan ?art|full ?body art|key ?visual)\b/i, files: ['design-1.jpg', 'design-2.jpg', 'design-3.jpg', 'design-4.jpg'] },
-      { key: 'vtuber', label: 'VTuber model', re: /\b(v ?tuber|live ?2d|model|rig(ged|ging)?)\b/i, files: ['vtuber-1.jpg', 'vtuber-2.jpg', 'vtuber-3.jpg', 'vtuber-4.jpg'] },
-      { key: 'design', label: 'Character design', re: /\b(ref(erence)? ?sheet|character design|chara design|oc|ocs|design|splash art|illustration|ilustrasi|karakter)\b/i, files: ['design-1.jpg', 'design-2.jpg', 'design-3.jpg', 'design-4.jpg'] }
+      { key: 'emote', label: 'Emote', re: /\b(emotes?|sub ?badges?|stickers?)\b/i, files: [...L(11), 'emote-1.jpg', ...L(9, 5), 'chibi-1.jpg'] },
+      { key: 'chibi', label: 'Chibi', re: /\bchibi\b/i, files: [...L(5, 9, 6, 10, 7, 11, 8), 'chibi-1.jpg', 'chibi-2.jpg', 'chibi-3.jpg', 'chibi-4.jpg'] },
+      { key: 'pngtuber', label: 'PNGTuber', re: /\b(png ?tuber|gif ?tuber)s?\b/i, files: [...L(16, 17, 18), 'pngtuber-1.jpg', 'pngtuber-2.jpg', 'pngtuber-3.jpg', 'pngtuber-4.jpg'] },
+      { key: 'furry', label: 'Furry', re: /\b(furry|fursona|kemono|anthro|kemonomimi|cat ?girl|cat ?boy|wolf ?(girl|boy)|neko)\b/i, files: [...L(7, 5, 6, 10), 'furry-1.jpg', 'furry-2.jpg'] },
+      { key: 'pfp', label: 'PFP', re: /\b(pfp|icons?|profile (pic|picture)|avatar art)\b/i, files: [...L(12, 13, 14, 15), 'pfp-1.jpg', 'pfp-2.jpg', 'pfp-3.jpg', 'pfp-4.jpg'] },
+      { key: 'design', label: 'Character design', re: /\b(ref(erence)? ?sheet|character design|chara design|splash art|illustration|ilustrasi|fan ?art|full ?body art|key ?visual)\b/i, files: ['design-1.jpg', 'design-2.jpg', ...L(1, 3), 'design-3.jpg', 'design-4.jpg'] },
+      { key: 'vtuber', label: 'VTuber model', re: /\b(v ?tuber|live ?2d|model|rig(ged|ging)?)\b/i, files: [...L(1, 2, 3, 4), 'vtuber-1.jpg', 'vtuber-2.jpg', 'vtuber-3.jpg', 'vtuber-4.jpg'] },
+      { key: 'design', label: 'Character design', re: /\b(ref(erence)? ?sheet|character design|chara design|oc|ocs|design|splash art|illustration|ilustrasi|karakter)\b/i, files: ['design-1.jpg', 'design-2.jpg', ...L(1, 3), 'design-3.jpg', 'design-4.jpg'] }
     ];
     function samplesFor(text) {
       const set = SAMPLE_SETS.find((x) => x.re.test(text || '')) || SAMPLE_SETS[SAMPLE_SETS.length - 1];
-      return { key: set.key, label: set.label, files: set.files.slice(0, 4) };
+      return { key: set.key, label: set.label, files: set.files.slice() };
     }
-    function templateKey(text) {
+    // Pilih n gambar: yang paling jarang dikirim belakangan ini, layout di urutan depan didahulukan.
+    // Hasilnya pasti (tanpa acak), jadi gambar yang tampil di kartu sama dengan yang dikirim.
+    function chooseSamples(files, replyLog, n) {
+      const used = {};
+      (replyLog || []).slice(0, 40).forEach((r) => (r.files || []).forEach((f) => { used[f] = (used[f] || 0) + 1; }));
+      return files.map((f, i) => ({ f, k: (used[f] || 0) + i / (files.length + 1) }))
+        .sort((x, y) => x.k - y.k).slice(0, Math.max(0, Math.min(4, n))).map((x) => x.f);
+    }    function templateKey(text) {
       return String(text || '').toLowerCase().replace(/https?:\/\/\S+|[@#][\w_]+/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 90);
     }
 
-    return { SAMPLE_SETS, samplesFor, templateKey, hits, parseTwDate, normalizeTweet, extractTweets, extractFromHtml, snowflakeTime, leadScore, botScore, engageScore, analyze, fillTemplate };
+    return { SAMPLE_SETS, samplesFor, chooseSamples, templateKey, hits, parseTwDate, normalizeTweet, extractTweets, extractFromHtml, snowflakeTime, leadScore, botScore, engageScore, analyze, fillTemplate };
   })();
 
   g.RadarCore = RadarCore;

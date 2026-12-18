@@ -75,20 +75,26 @@ Postingan yang mencari art moots, mutual, atau teman sesama artist tidak masuk d
 
 ## Contoh karya ikut terlampir otomatis
 
-Waktu kamu menekan tombol Balas, radar membaca jenis jasa yang dicari orang itu, lalu melampirkan contoh karya yang cocok ke jendela balasan X. Bawaannya 2 gambar per balasan, dipilih dari set berikut:
+Waktu kamu menekan tombol Balas, radar membaca jenis jasa yang dicari orang itu, lalu memilih 2 layout yang cocok. Layout dari folder `LAYOUT` didahulukan:
 
-- Emote: lembar 5 emote boy dan layout chibi
-- Chibi: 4 template layout chibi
-- PNGTuber: 3 template PNGTuber dan layout PNGTuber model
-- Furry: PFP furry dan layout chibi furry
-- PFP atau icon: 4 PFP
-- Character design, ref sheet, splash art, ilustrasi: 3 layout Fiverr dan layout bust up sampai full body
-- VTuber model atau Live2D: 3 template VTuber dan poster VTuber model
+- VTuber model atau Live2D: layout 1 sampai 4 (VTuber Model), lalu template VTuber lama
+- Chibi atau chibi VTuber: layout 5 sampai 11 (Chibi VTuber), lalu template layout chibi
+- Furry, fursona, kemonomimi, catgirl: layout 7, 5, 6 dan 10, lalu PFP furry
+- PFP atau icon: layout 12 sampai 15 (PFP Commission), lalu PFP lama
+- PNGTuber: layout 16 sampai 18 (PNGTuber Model), lalu template PNGTuber
+- Emote: layout 11 dan lembar emote
+- Character design, ref sheet, ilustrasi: layout Fiverr, lalu layout 1 dan 3
 
-Jenis yang dipilih radar tampil di kartu lead, lengkap dengan gambar kecilnya. Kalau tebakannya kurang pas, ganti lewat pilihan di kartu itu, atau pilih "Tanpa gambar". Teks balasan bisa memakai {jenis} supaya menyebut jenis contohnya, misalnya "Some of my chibi work is attached".
+Layout dipakai bergantian. Yang paling jarang dikirim belakangan ini dipilih duluan, jadi dua orang berturut-turut tidak menerima gambar yang sama. Gambar kecil di kartu lead adalah gambar yang benar-benar akan dikirim. Kalau jenisnya kurang pas, ganti lewat pilihan di kartu itu, atau pilih "Tanpa gambar".
 
-Gambarnya disalin dari folder `ASET BARU` ke `radar-komisi-extension\img\samples`, sudah diperkecil supaya cepat diunggah. Folder `Order` tidak dipakai karena isinya karakter klien. Kalau kamu menambah karya baru dan mau ikut dikirim, kabari saya untuk memperbarui setnya.
+**Di laptop** gambar langsung terlampir di jendela balasan X.
 
+**Di HP** gambar tidak bisa dimasukkan ke X secara otomatis, jadi tombol Balas membuka lembar penawaran:
+1. Ketuk **Simpan gambar ke galeri**. Di iPhone pilih "Save Image". Di Android gambar masuk ke folder Download.
+2. Ketuk **Buka X dan balas**. Teks balasan sudah terisi.
+3. Di X, ketuk ikon gambar lalu pilih layout yang tadi disimpan.
+
+Gambar disalin dari folder `LAYOUT` dan `ASET BARU` ke `radar-komisi-extension\img\samples`, sudah diperkecil supaya cepat diunggah. Folder `Order` tidak dipakai karena isinya karakter klien. Kalau kamu menambah layout baru, kabari saya untuk memasukkannya ke set yang sesuai.
 Tombol Post tetap kamu tekan sendiri setelah mengecek teks dan gambarnya. Fitur ini bisa dimatikan di Pengaturan penyaring.
 
 ## Supaya tidak ketinggalan lead (notifikasi)

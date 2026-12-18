@@ -76,7 +76,7 @@
     if (ch.scanLog) { scanLog = ch.scanLog.newValue || []; paintScanLog(); paintStatus(); }
     if (ch.scanning) { scanning = ch.scanning.newValue; paintStatus(); }
     if (ch.paused) { paused = !!ch.paused.newValue; paintStatus(); }
-    if (ch.replyLog) { replyLog = ch.replyLog.newValue || []; paintSafety(); }
+    if (ch.replyLog) { replyLog = ch.replyLog.newValue || []; paintSafety(); paintLeads(); }
     if (ch.cloud || ch.cloudStatus) paintCloud();
   });
   window.addEventListener('focus', () => { unseenTitle = 0; updateTitle(); });
@@ -234,7 +234,7 @@
   function pickSamples(l) {
     const c = sampleChoice[l.id];
     if (c === 'none') return null;
-    if (c) { const s = RadarCore.SAMPLE_SETS.find((x) => x.key === c); if (s) return { key: s.key, label: s.label, files: s.files.slice(0, 4) }; }
+    if (c) { const s = RadarCore.SAMPLE_SETS.find((x) => x.key === c); if (s) return { key: s.key, label: s.label, files: s.files.slice() }; }
     return RadarCore.samplesFor(l.text);
   }
   function sampleStrip(l) {
@@ -242,7 +242,7 @@
     const opts = RadarCore.SAMPLE_SETS.map((s) => `<option value="${s.key}" ${p && p.key === s.key ? 'selected' : ''}>${esc(s.label)}</option>`).join('')
       + `<option value="none" ${p ? '' : 'selected'}>Tanpa gambar</option>`;
     return `<div class="samples"><span class="note">Contoh karya yang ikut dikirim</span><select data-s>${opts}</select>
-      <div class="sthumbs">${p ? p.files.map((f) => `<img src="img/samples/${esc(f)}" alt="">`).join('') : '<span class="note">Balasan dikirim tanpa gambar</span>'}</div></div>`;
+      <div class="sthumbs">${p ? chooseImages(p.files).map((f) => `<img src="img/samples/${esc(f)}" alt="">`).join('') : '<span class="note">Balasan dikirim tanpa gambar</span>'}</div></div>`;
   }
 
   /* ---------- pengaman: supaya akun tidak terlihat seperti bot promosi ---------- */
@@ -281,12 +281,7 @@
   }
 
   // Pilih gambar yang paling jarang dikirim belakangan ini, supaya tiap balasan tidak sama.
-  function chooseImages(files) {
-    const n = Math.max(0, Math.min(4, SAFE().imagesPerReply));
-    const used = {};
-    replyLog.slice(0, 40).forEach((r) => (r.files || []).forEach((f) => { used[f] = (used[f] || 0) + 1; }));
-    return files.map((f) => ({ f, k: (used[f] || 0) + Math.random() * 0.9 })).sort((x, y) => x.k - y.k).slice(0, n).map((x) => x.f);
-  }
+  function chooseImages(files) { return RadarCore.chooseSamples(files, replyLog, SAFE().imagesPerReply); }
 
   function act(id, a, ti) {
     const l = leads.find((x) => x.id === id);
