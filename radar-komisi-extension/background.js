@@ -271,12 +271,21 @@ function cloudSync(force) {
 }
 async function doSync() {
   await cloud.ready;
-  if (!cloud.on()) return null;
+  if (!cloud.on()) {
+    // Sesi online habis (misalnya password diganti). Beri tahu sekali, jangan diam-diam berhenti.
+    if (await get('cloudWasOn', false)) {
+      await set({ cloudWasOn: false, cloudStatus: { at: Date.now(), note: 'Terputus dari dashboard online. Klik ONLINE lalu login lagi.', up: 0, down: 0 } });
+      chrome.notifications.create('rkx-cloud-off-' + Date.now(), { type: 'basic', iconUrl: 'icons/icon128.png', title: 'Dashboard online terputus', message: 'Buka dashboard Radar, klik ONLINE, lalu login lagi dengan password terbaru.', requireInteraction: true, priority: 2 });
+    }
+    return null;
+  }
   const st = { at: Date.now(), note: '', up: 0, down: 0 };
   try {
     const uid = cloud.info().uid;
     const now = Date.now();
     let leads = await get('leads', []);
+    // Langkah 1 sampai 3 boleh gagal tanpa menghentikan kabar status laptop di langkah 4.
+    try {
 
     // 1. Lead baru atau yang statusnya berubah di laptop
     const push = leads.filter((l) => !l.syncedAt || l.dirty).slice(0, 80);
@@ -340,6 +349,11 @@ async function doSync() {
     }
     await set(upd);
 
+    } catch (e) {
+      st.note = e.message || 'gagal';
+      if (!cloud.on()) throw e; // sesi habis: langkah 4 juga pasti gagal
+    }
+
     // 4. Status laptop dan pengaturan yang dipakai halaman web
     const cfg = await getCfg();
     const scanLog = await get('scanLog', []);
@@ -348,9 +362,10 @@ async function doSync() {
       body: [{
         owner: uid, updated_at: iso(now),
         cfg: { templates: cfg.templates, safety: cfg.safety, attachSamples: cfg.attachSamples },
-        scan: { last: scanLog[0] || null, paused: await get('paused', false), seconds: cfg.scanSeconds, version: chrome.runtime.getManifest().version }
+        scan: { last: scanLog[0] || null, paused: await get('paused', false), seconds: cfg.scanSeconds, version: chrome.runtime.getManifest().version, syncNote: st.note || '' }
       }]
     });
+    await set({ cloudWasOn: true });
 
     // 5. Bersih-bersih data lama, paling sering 6 jam sekali
     if (now - (await get('cloudClean', 0)) > 6 * 3600000) {

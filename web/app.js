@@ -158,9 +158,11 @@
     const sc = (state.scan && state.scan.last) || null;
     const paused = state.scan && state.scan.paused;
     const off = age > 6 * 60000;
-    el.className = 'status' + (off || paused ? ' warn' : '');
+    const syncErr = state.scan && state.scan.syncNote;
+    el.className = 'status' + (off || paused || syncErr ? ' warn' : '');
     el.innerHTML = `<span class="dot"></span><div>${off
-      ? `<b>Laptop tidak memberi kabar sejak ${ago(ms(state.updated_at))}.</b> Pemindaian berhenti kalau laptop sleep atau Chrome tertutup.`
+      ? `<b>Laptop tidak memberi kabar sejak ${ago(ms(state.updated_at))}.</b> Kemungkinan laptop sleep, Chrome tertutup, atau ekstensi terputus dari dashboard online. Di laptop, buka dashboard Radar lalu cek kotak ONLINE.`
+      : syncErr ? `<b>Laptop aktif, tapi lead gagal terkirim:</b> ${esc(syncErr)}`
       : paused ? '<b>Pemindai sedang dijeda</b> di laptop.'
       : `<b>Laptop aktif.</b> ${sc ? `Pindaian terakhir ${esc(sc.name)}, ${ago(sc.at)}${sc.note ? `, ${esc(sc.note)}` : ''}.` : ''}`}</div>`;
   }
