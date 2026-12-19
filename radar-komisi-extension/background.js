@@ -8,10 +8,25 @@ const DASH = () => chrome.runtime.getURL('dashboard.html');
 const cloud = RadarSync.create({ load: () => get('cloud', null), save: (v) => set({ cloud: v }) });
 const iso = RadarSync.iso;
 
+// Pencarian yang ditambahkan belakangan, supaya ikut masuk ke daftar pencarian yang sudah tersimpan.
+const NEW_QUERIES = ['Pembeli umum', 'Minta digambar', 'Ref sheet commission', 'Hashtag komisi', 'Bahasa Spanyol', 'Bahasa Portugis'];
+
+// Jeda pindai mengikuti jam ramai pembeli Amerika (21.00 sampai 09.00 WIB). Di jam sepi jedanya lebih longgar.
+// Kalau X membatasi (429), jedanya dilipatgandakan selama 20 menit.
+async function scanGapSec(cfg) {
+  const base = Math.max(30, cfg.scanSeconds || 45);
+  const wib = (new Date().getUTCHours() + 7) % 24;
+  const peak = wib >= 21 || wib < 9;
+  let gap = peak ? Math.max(30, Math.round(base * 0.67)) : Math.round(base * 1.6);
+  if (Date.now() < (await get('backoffUntil', 0))) gap *= 3;
+  return { gap, peak };
+}
+
 async function setupAlarm() {
   const cfg = await getCfg();
   await chrome.alarms.clear('scan');
-  chrome.alarms.create('scan', { delayInMinutes: 0.1, periodInMinutes: Math.max(0.5, cfg.scanSeconds / 60) });
+  // Alarm berdetak tiap 30 detik, lalu scan() sendiri yang memutuskan apakah jedanya sudah cukup.
+  chrome.alarms.create('scan', { delayInMinutes: 0.1, periodInMinutes: 0.5 });
   if (!(await chrome.alarms.get('sync'))) chrome.alarms.create('sync', { delayInMinutes: 0.2, periodInMinutes: 1 });
   await chrome.alarms.clear('remind');
   if (cfg.remindMin) chrome.alarms.create('remind', { delayInMinutes: 5, periodInMinutes: 5 });
@@ -22,7 +37,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   const saved = await get('cfg', null);
   if (saved && Array.isArray(saved.queries)) {
     const names = new Set(saved.queries.map((q) => q.name));
-    const add = RADAR_DEFAULTS.queries.filter((q) => q.name === 'Pembeli umum' && !names.has(q.name));
+    const add = RADAR_DEFAULTS.queries.filter((q) => NEW_QUERIES.includes(q.name) && !names.has(q.name));
     // Tweet berbahasa Indonesia sudah tidak dipakai, jadi pencarian Indonesia dimatikan sekali saja.
     const idq = (await get('idQueryOff', false)) ? null : saved.queries.find((q) => q.name === 'Bahasa Indonesia' && q.on);
     if (idq) idq.on = false;
@@ -66,7 +81,12 @@ async function scan(force) {
   const cfg = await getCfg();
   const qs = cfg.queries.filter((q) => q.on && q.q.trim());
   if (!qs.length) return { skipped: 'tidak ada pencarian' };
+  if (!force) {
+    const { gap } = await scanGapSec(cfg);
+    if (Date.now() - (await get('lastScanAt', 0)) < gap * 1000 - 3000) return { skipped: 'menunggu jeda' };
+  }
   busy = true;
+  await set({ lastScanAt: Date.now() });
   const qi = ((await get('qi', -1)) + 1) % qs.length;
   const q = qs[qi];
   const entry = { name: q.name, at: Date.now(), read: 0, added: 0, note: '' };
@@ -78,8 +98,8 @@ async function scan(force) {
     const loggedIn = /\\?"viewerScreenName\\?":\\?"[^"\\]+/.test(html);
     const tweets = RadarCore.extractFromHtml(html);
     entry.read = tweets.length;
-    if (!loggedIn && !tweets.length) entry.note = 'belum login X';
-    else if (r.status === 429) entry.note = 'dibatasi X (429)';
+    if (r.status === 429) { entry.note = 'dibatasi X (429), pindai diperlambat 20 menit'; await set({ backoffUntil: Date.now() + 20 * 60000 }); }
+    else if (!loggedIn && !tweets.length) entry.note = 'belum login X';
     else if (!r.ok) entry.note = 'status ' + r.status;
     else entry.added = (await ingest(tweets, cfg)).length;
   } catch (e) {
@@ -434,7 +454,7 @@ async function doSync() {
       body: [{
         owner: uid, updated_at: iso(now),
         cfg: { templates: cfg.templates, safety: cfg.safety, attachSamples: cfg.attachSamples },
-        scan: { last: scanLog[0] || null, paused: await get('paused', false), seconds: cfg.scanSeconds, version: chrome.runtime.getManifest().version, syncNote: st.note || '', vapid: vapid.pub, pushNote: await get('pushNote', '') }
+        scan: { last: scanLog[0] || null, paused: await get('paused', false), seconds: (await scanGapSec(cfg)).gap, version: chrome.runtime.getManifest().version, syncNote: st.note || '', vapid: vapid.pub, pushNote: await get('pushNote', '') }
       }]
     });
     await set({ cloudWasOn: true });
