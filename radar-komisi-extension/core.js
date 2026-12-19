@@ -53,7 +53,7 @@
       { name: 'Character design', on: true, q: '("looking for" OR "need" OR lf OR lfa OR commission OR budget) ("character design" OR "ref sheet" OR "reference sheet" OR "my oc") artist -"comms open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Furry', on: true, q: '("looking for" OR "need" OR lf OR lfa OR commission OR budget) (fursona OR furry) (artist OR art OR "ref sheet") -"comms open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Pembeli umum', on: true, q: '("looking to commission" OR "want to commission" OR "commission an artist" OR "looking for an artist" OR "need an artist" OR "lf artist" OR #wtb) -"comms open" -"commissions open" -"lf client" -moots -artmoots -mutuals -#artshare -filter:retweets' },
-      { name: 'Hashtag LFA', on: true, q: '(#lfa OR #lookingforartist OR #commissionsearch OR #vtubercommission OR #lfartist) -"comms open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
+      { name: 'Hashtag LFA', on: true, q: '(#lookingforartist OR #commissionsearch OR #vtubercommission OR #lfartist) -"comms open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Bahasa Indonesia', on: false, q: '("lagi cari" OR "lg cari" OR "aku cari" OR tawarin OR "cari artist" OR "butuh artist" OR "mau commission" OR "open budget" OR "!art") (vtuber OR pngtuber OR chibi OR ilustrator OR "character design" OR oc) -"open commis" -"open comm" -moots -artmoots -mutuals -#artshare -filter:retweets' }
     ],
     // Pengaman supaya akun tidak terlihat seperti bot promosi.
@@ -241,6 +241,8 @@
     const FINDART_RE = /(\b(artist|person|someone|account) who (drew|made|did|posted)\b|\bany(one|body) know (the|this|that|who|what) (artist|post|account)\b|\bwho (drew|made) (this|that|it)\b|\bfind (the|this|that) (artist|post)\b|\bsauce\b)/i;
     // Kalimat yang menyebut komisi tapi tidak sedang mencari: menolak, berandai-andai, atau curhat.
     const NEGASK_RE = /(\b(don'?t|dont|do not|never|won'?t|will not|can'?t|cant|cannot|couldn'?t|not|no longer|refuse to|stopped)\b(?!\s+know\b)(\s+[\w']+){0,3}?\s+(commission(ing)?|hir(e|ing))\b|\bif i (ever |could |were to |had money to )?commission\b|\b(some ?day|one day|eventually) i('ll| will| wanna| want to)? commission\b|\b(instead of|rather than) (commissioning|commission|paying)\b|\bwhy would (i|anyone) commission\b|\bcuz i know (their|artists?)\b)/i;
+    // LFA juga singkatan liga MMA (Legacy Fighting Alliance), jadi tweet olahraga tarung dibuang.
+    const SPORT_RE = /\b(mma|ufc|bellator|pfl|tko|octagon|boxing|kickboxing|jiu[- ]?jitsu|bjj|legacy fighting)\b|#lfa\d+/i;
     const NFT_RE = /\b(nfts?|ethereum|web3|crypto|solana|on[- ]chain|whitelist|airdrop|mint(ing)? (soon|live|now|date))\b/i;
     // Kalimat pembeli dan jenis karakter dalam bahasa Spanyol, Portugis, Prancis, Jerman dan Italia.
     const ASK_ML_RE = /(\bbusco (a )?(un |una )?(artistas?|ilustrador(a|es)?|dibujante)|\bbuscando (a )?(un |una )?(artistas?|ilustrador)|\bquiero (comisionar|encargar)|\bcomisionar (a )?(un|una|alguien)|\bnecesito (un |una )?(artistas?|ilustrador|dibujante)|\bprocuro (um |uma )?(artistas?|ilustrador|desenhista)|\bprocurando (um |uma )?(artistas?|ilustrador)|\bquero (comissionar|encomendar)|\bpreciso de (um |uma )?(artistas?|ilustrador|desenhista)|\b(je )?(cherche|recherche) (un |une )?(artistes?|illustrat|dessinat)|\bbesoin d'?un(e)? (artiste|illustrat|dessinat)|\b(ich )?suche (einen |eine )?(künstler|kuenstler|zeichner|illustrator)|\bbrauche (einen |eine )?(künstler|kuenstler|zeichner)|\bin auftrag geben\b|\bcerco (un |una )?(artist[ai]|illustrat|disegnat)|\bvorrei commissionare|\bho bisogno di (un |una )?(artist[ai]|illustrat))/i;
@@ -261,7 +263,9 @@
       const lang = detectLang(text);
       if (DROP_LANGS.has(lang)) return Object.assign(base, { score: 0, lang, exclude: ['bahasa ' + LANG_NAME[lang]] });
       if (cfg.strictService !== false) {
-        const ask = ASK_RE.test(text) || ASK_ML_RE.test(text) || hits(text, cfg.intentWords).some((w) => /commission|wtb|lfa|cari|butuh|hiring/i.test(w));
+        let ask = ASK_RE.test(text) || ASK_ML_RE.test(text) || hits(text, cfg.intentWords).some((w) => /commission|wtb|lfa|cari|butuh|hiring/i.test(w));
+        // "LFA" saja belum cukup: harus ada kata soal gambar, karena #LFA juga dipakai untuk liga MMA.
+        if (ask && !ASK_RE.test(text.replace(/#?\blfa\b/gi, ' ')) && !ASK_ML_RE.test(text) && !/\b(art|artists?|draw(ing)?|commissions?|pfp|icon|vtuber|pngtuber|emotes?|chibi|ref ?sheet|ocs?|fursona|illustrat\w*)\b/i.test(text)) ask = false;
         const prof = t.user ? `${t.user.name || ''} ${t.user.bio || ''}` : '';
         // Artist sering memasang #lookingforartist di postingan karyanya, jadi tagar tidak dihitung sebagai permintaan kuat.
         const strongAsk = STRONG_ASK_RE.test(text.replace(/#\w+/g, ' '));
@@ -269,6 +273,7 @@
         const offer = OFFER_RE.test(text) || OFFER2_RE.test(text) || SELLER_RE.test(text.replace(/#zonauang/gi, '')) || hits(text, cfg.sellerWords).length > 0
           || ARTIST_TEXT_RE.test(text) || (artistProfile && !strongAsk);
         if (NFT_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['NFT atau kripto'] });
+        if (SPORT_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['tweet olahraga'] });
         if (FINDART_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['mencari artist sebuah gambar'] });
         if (NEGASK_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['tidak sedang mencari artist'] });
         const off = (text.match(OFF_RE) || [])[0];

@@ -26,8 +26,11 @@ chrome.runtime.onInstalled.addListener(async () => {
     // Tweet berbahasa Indonesia sudah tidak dipakai, jadi pencarian Indonesia dimatikan sekali saja.
     const idq = (await get('idQueryOff', false)) ? null : saved.queries.find((q) => q.name === 'Bahasa Indonesia' && q.on);
     if (idq) idq.on = false;
+    // #LFA ternyata kebanyakan tweet MMA, jadi dihapus dari pencarian hashtag yang tersimpan.
+    let lfaFixed = false;
+    saved.queries.forEach((q) => { if (/#lfa OR /i.test(q.q || '')) { q.q = q.q.replace(/#lfa OR /i, ''); lfaFixed = true; } });
     if (add.length) saved.queries = add.concat(saved.queries);
-    if (add.length || idq) await set({ cfg: saved });
+    if (add.length || idq || lfaFixed) await set({ cfg: saved });
     await set({ idQueryOff: true });
   }
   setupAlarm(); handle({ type: 'rescore' });
