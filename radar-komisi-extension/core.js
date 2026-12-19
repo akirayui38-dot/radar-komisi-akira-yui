@@ -243,6 +243,9 @@
     const NEGASK_RE = /(\b(don'?t|dont|do not|never|won'?t|will not|can'?t|cant|cannot|couldn'?t|not|no longer|refuse to|stopped)\b(?!\s+know\b)(\s+[\w']+){0,3}?\s+(commission(ing)?|hir(e|ing))\b|\bif i (ever |could |were to |had money to )?commission\b|\b(some ?day|one day|eventually) i('ll| will| wanna| want to)? commission\b|\b(instead of|rather than) (commissioning|commission|paying)\b|\bwhy would (i|anyone) commission\b|\bcuz i know (their|artists?)\b)/i;
     // LFA juga singkatan liga MMA (Legacy Fighting Alliance), jadi tweet olahraga tarung dibuang.
     const SPORT_RE = /\b(mma|ufc|bellator|pfl|tko|octagon|boxing|kickboxing|jiu[- ]?jitsu|bjj|legacy fighting)\b|#lfa\d+/i;
+    // WTB juga dipakai untuk beli barang (doll, merch, photocard), bukan cuma beli art.
+    const MERCH_RE = /\b(dolls?|plush(ies)?|merch|figures?|figurines?|nendoroids?|photocards?|acrylics?|keychains?|standees?|preloved|bnib|condi|ongkir)\b/i;
+    const ARTWORD_RE = /\b(commissions?|comms?|artists?|draw(ing)?|art|ych|adopts?|slots?|illustrations?|pfp|icon|emotes?|ref ?sheet|vtuber model|pngtuber|chibi|character design|ocs?|fursona|vtuber)\b/i;
     const NFT_RE = /\b(nfts?|ethereum|web3|crypto|solana|on[- ]chain|whitelist|airdrop|mint(ing)? (soon|live|now|date))\b/i;
     // Kalimat pembeli dan jenis karakter dalam bahasa Spanyol, Portugis, Prancis, Jerman dan Italia.
     const ASK_ML_RE = /(\bbusco (a )?(un |una )?(artistas?|ilustrador(a|es)?|dibujante)|\bbuscando (a )?(un |una )?(artistas?|ilustrador)|\bquiero (comisionar|encargar)|\bcomisionar (a )?(un|una|alguien)|\bnecesito (un |una )?(artistas?|ilustrador|dibujante)|\bprocuro (um |uma )?(artistas?|ilustrador|desenhista)|\bprocurando (um |uma )?(artistas?|ilustrador)|\bquero (comissionar|encomendar)|\bpreciso de (um |uma )?(artistas?|ilustrador|desenhista)|\b(je )?(cherche|recherche) (un |une )?(artistes?|illustrat|dessinat)|\bbesoin d'?un(e)? (artiste|illustrat|dessinat)|\b(ich )?suche (einen |eine )?(künstler|kuenstler|zeichner|illustrator)|\bbrauche (einen |eine )?(künstler|kuenstler|zeichner)|\bin auftrag geben\b|\bcerco (un |una )?(artist[ai]|illustrat|disegnat)|\bvorrei commissionare|\bho bisogno di (un |una )?(artist[ai]|illustrat))/i;
@@ -274,6 +277,7 @@
           || ARTIST_TEXT_RE.test(text) || (artistProfile && !strongAsk);
         if (NFT_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['NFT atau kripto'] });
         if (SPORT_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['tweet olahraga'] });
+        if (MERCH_RE.test(text) && !ARTWORD_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['beli barang, bukan art'] });
         if (FINDART_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['mencari artist sebuah gambar'] });
         if (NEGASK_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['tidak sedang mencari artist'] });
         const off = (text.match(OFF_RE) || [])[0];
@@ -445,7 +449,7 @@
     /* ---------- Bahasa tweet: untuk menyaring dan untuk balasan ---------- */
     const LANG_WORDS = {
       en: 'the for my looking to and need someone artist commission please want with of is im i an your me who can anyone would draw',
-      id: 'yang aku kak lagi cari nyari buat mau butuh bisa dong nih gak ga nggak ada kalau kalo dan untuk saya kamu sama harga gambar komisi komis jasa tolong banget udah sudah juga ini itu dengan atau bikin murah ya yg utk sih deh kok punya',
+      id: 'yang aku kak lagi cari nyari buat mau butuh bisa dong nih gak ga nggak ada kalau kalo dan untuk saya kamu sama harga gambar komisi komis jasa tolong banget udah sudah juga ini itu dengan atau bikin murah ya yg utk sih deh kok punya aja gini gitu gapapa gpp siapa kaya kayak bebas asal karakter dulu mana apa kakak sis gan jual beli',
       es: 'busco buscando artista artistas para que mi un una por con quiero alguien comisión comision comisiones dibujo hola gracias precio presupuesto el los las necesito tengo muy pero como del personaje también mis',
       pt: 'procuro procurando artista artistas para que meu minha um uma por com quero alguém alguem comissão comissao comissões desenho olá obrigado preço orçamento os as preciso tenho muito mas você voce não nao personagem também do da',
       fr: 'je cherche recherche artiste artistes pour mon ma mes un une avec qui des les le la dessin bonjour merci prix personnage est pas besoin quelqu',
