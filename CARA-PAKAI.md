@@ -193,11 +193,12 @@ Supaya makin aman, ubah sedikit kalimatnya sebelum menekan Post, misalnya sebut 
 
 ## Radar Reddit (calon klien dari Reddit)
 
-Buka lewat tombol REDDIT di bagian atas dashboard. Radar ini mencari orang di Reddit yang sedang cari artist untuk lima jasa saja: anime art (termasuk chibi), VTuber, PNGTuber, PFP, dan character sheet atau ref sheet.
+Buka lewat tombol REDDIT di bagian atas dashboard. Radar ini mencari orang di Reddit yang sedang cari artist untuk enam jasa: anime art (termasuk chibi), furry (fursona, anthro, protogen, dan sejenisnya), VTuber, PNGTuber, PFP, dan character sheet atau ref sheet.
 
-Yang digambar harus karakter bergaya anime:
+Yang digambar harus karakter bergaya anime atau karakter furry:
 
-- Postingan yang menyebut gaya lain dibuang, misalnya realistic, semi-realistic, potret dari foto, hewan peliharaan, furry atau fursona, pixel art, gaya Disney atau kartun Barat, dan logo. Pengecualiannya kalau postingan itu juga jelas menyebut anime, misalnya "semi-realistic anime". Postingan seperti itu tetap masuk, dengan catatan supaya kamu cek gayanya.
+- Postingan yang menyebut gaya lain dibuang, misalnya realistic, semi-realistic, potret dari foto, hewan peliharaan, pixel art, gaya Disney atau kartun Barat, dan logo. Pengecualiannya kalau postingan itu juga menyebut anime atau furry, misalnya "semi-realistic anime" atau "realistic furry portrait". Postingan seperti itu tetap masuk, dengan catatan supaya kamu cek gayanya.
+- Semua permintaan furry ikut masuk, termasuk furry VTuber, furry PNGTuber, fursona ref sheet, dan art full body untuk sona. Kartunya diberi keterangan "Karakter furry". Subreddit furrycommissions juga ikut dibaca.
 - VTuber dan PNGTuber boleh masuk tanpa kata "anime", karena hampir semuanya bergaya anime.
 - PFP atau character sheet yang tidak menyebut gaya tetap masuk kalau jelas soal karakter (OC, karakter, persona). Kartunya diberi tanda "Gaya belum disebut, cek dulu apakah anime", dan skornya sedikit lebih rendah.
 - PFP yang tidak menyebut karakter sama sekali, misalnya "Need a new PFP", dibuang.

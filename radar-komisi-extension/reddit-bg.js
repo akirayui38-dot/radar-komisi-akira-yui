@@ -304,6 +304,9 @@
         // Nilai ulang semua lead dengan pengaturan baru
         v.leads.forEach((l) => { l.a = R.analyze(l, v.cfg, v.authors[l.author]); });
       } else if (m.type === 'redditRescore') {
+        // Subreddit komisi furry ditambahkan ke sumber "Subreddit cari artist" yang sudah tersimpan.
+        const hs = v.cfg.sources.find((s) => s.name === 'Subreddit cari artist' && /^\/r\/HungryArtists\+/i.test(s.path || ''));
+        if (hs && !/furrycommissions/i.test(hs.path)) hs.path = hs.path.replace(/\/new\s*$/, '+furrycommissions/new');
         // Aturan berubah: nilai ulang, dan buang lead yang tidak lolos lagi (kecuali yang sudah kamu balas).
         v.leads.forEach((l) => { l.a = R.analyze(l, v.cfg, v.authors[l.author]); });
         v.leads = v.leads.filter((l) => l.repliedAt || l.a.score >= v.cfg.minScore);
