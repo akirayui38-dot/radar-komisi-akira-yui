@@ -144,3 +144,12 @@ button,input{font:inherit;color:inherit}
 .kw-more{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
 .kw-more p{margin:0 0 6px}
 .kw-more .btn{display:inline-block;margin-top:10px;text-decoration:none}
+.port{background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(74,168,232,.1);padding:11px 14px;margin-top:10px}
+.port summary{cursor:pointer;font-weight:700;font-size:14px}
+.port .btn{display:inline-block;margin-top:10px;text-decoration:none}
+.port-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.port-row span{flex:1;display:flex;flex-direction:column;min-width:0}
+.port-row small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.portlink{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12px;background:#f6fbff;border-radius:10px;padding:7px 10px}
+.portlink span{color:var(--muted);font-weight:700}
+.portlink a{color:var(--sky2);font-weight:700;word-break:break-all}

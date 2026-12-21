@@ -305,6 +305,7 @@
       ${body ? `<p class="txt ${long && !rdOpen.has(r.id) ? 'clip' : ''}">${esc(body)}</p>${long ? `<button class="more" data-a="more">${rdOpen.has(r.id) ? 'Ringkas' : 'Baca semua'}</button>` : ''}` : ''}
       ${l.image ? `<img class="thumb" src="${esc(l.image)}" alt="Gambar di postingan" loading="lazy" referrerpolicy="no-referrer">` : ''}
       ${why ? `<div class="why">${why}</div>` : ''}
+      <div class="portlink"><span>🔗 Link portofolio</span><a href="${esc(rdLink(l) || R.portfolioUrl(a.want))}" target="_blank" rel="noopener">${esc((rdLink(l) || R.portfolioUrl(a.want)).replace(/^https?:\/\//, ''))}</a></div>
       ${lv === 'ketat' ? `<div class="subnote">r/${esc(l.sub)} ketat${RCFG().altPortfolio ? ', komentar memakai link portofolio pengganti.' : '. Baca aturannya dulu sebelum menaruh link.'}</div>` : ''}
       <div class="acts">
         <button class="btn org" data-a="comment">Salin komentar, buka post</button>
@@ -333,6 +334,17 @@
     $('#rdList').querySelectorAll('[data-a]').forEach((btn) => btn.addEventListener('click', (e) => { e.preventDefault(); rdAct(btn.closest('[data-id]').dataset.id, btn.dataset.a); }));
   }
   $('#rdSearch').addEventListener('input', (e) => { rdQuery = e.target.value; render(); });
+  // Daftar link portofolio, sama seperti di radar Reddit ekstensi: satu per bagian, masing-masing bisa disalin.
+  const PORT_PARTS = [['', 'Semua karya'], ['vtuber', 'VTuber'], ['pngtuber', 'PNGTuber'], ['pfp', 'PFP dan furry'], ['chibi', 'Chibi dan emote'], ['prices', 'Daftar harga']];
+  $('#rdPortList').innerHTML = PORT_PARTS.map(([h, name]) => {
+    const url = R.PORTFOLIO + (h ? '#' + h : '');
+    return `<div class="port-row"><span><b>${name}</b><small>${esc(url.replace('https://', ''))}</small></span><button class="btn" data-url="${esc(url)}">Salin</button></div>`;
+  }).join('');
+  $('#rdPortOpen').href = R.PORTFOLIO;
+  $('#rdPortList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-url]'); if (!b) return;
+    copy(b.dataset.url).then(() => toast('Link disalin.'), () => toast('Gagal menyalin.'));
+  });
   function copy(text) { try { return navigator.clipboard.writeText(text); } catch (e) { return Promise.reject(e); } }
   function rdAct(id, a) {
     const r = rdLeads.get(id); if (!r) return;
