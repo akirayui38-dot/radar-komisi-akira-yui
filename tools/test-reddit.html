@@ -103,7 +103,7 @@ const extra = [
       ['aturan ringan = aman', easySub.level === 'aman' && easySub.tags.length === 0],
       ['larangan promosi saja = sedang', midSub.level === 'sedang'],
       ['balasan AutoModerator yang menghapus terbaca, yang lain tidak', rem.length === 1 && rem[0].sub === 'SomeArtSub' && /not to a valid portfolio/.test(rem[0].reason)],
-      ['r/HungryArtists bawaan ketat, pilihan sendiri menang', RedditCore.subLevel(RedditCore.SUB_SEED.hungryartists) === 'ketat' && RedditCore.subLevel(Object.assign({}, RedditCore.SUB_SEED.hungryartists, { manual: 'aman' })) === 'aman'],
+      ['r/HungryArtists bawaan aman sejak Carrd, tanpa pilihan jadi ketat', RedditCore.subLevel(RedditCore.SUB_SEED.hungryartists) === 'aman' && RedditCore.subLevel(Object.assign({}, RedditCore.SUB_SEED.hungryartists, { manual: '' })) === 'ketat'],
       ['link dengan parameter', RedditCore.sourceUrl('/message/comments?mark=false') === 'https://www.reddit.com/message/comments.json?mark=false&limit=60&raw_json=1'],
       ['link pengganti dipakai di template', RedditCore.fill('{link}', { author: 'a' }, ['pfp'], 'https://akira.carrd.co') === 'https://akira.carrd.co'],
     ];

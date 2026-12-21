@@ -262,8 +262,9 @@
   }
 
   // Bawaan dari bukti nyata: komentar u/AkiraYui_12 di r/HungryArtists dihapus AutoModerator karena link bukan situs portofolio.
+  // Sejak portofolio pindah ke Carrd (situs yang disarankan r/HungryArtists), subreddit ini ditandai Aman.
   const SUB_SEED = {
-    hungryartists: { name: 'HungryArtists', removed: { at: Date.parse('2026-12-21T00:00:00Z'), n: 1, reason: 'Your comment has been removed because your link is not to a valid portfolio website.' } }
+    hungryartists: { name: 'HungryArtists', manual: 'aman', removed: { at: Date.parse('2026-12-21T00:00:00Z'), n: 1, reason: 'Your comment has been removed because your link is not to a valid portfolio website.' } }
   };
   // Tingkat akhir: pilihanmu sendiri > pernah dihapus AutoMod > aturan resmi > belum dicek.
   function subLevel(info) {

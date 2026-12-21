@@ -251,7 +251,11 @@
           if (!k) continue;
           const info = v.subs[k] || (v.subs[k] = { name: x.sub });
           const prev = info.removed || { n: 0, at: 0 };
-          if (x.at > prev.at) info.removed = { n: prev.n + 1, at: x.at, reason: x.reason };
+          if (x.at > prev.at) {
+            info.removed = { n: prev.n + 1, at: x.at, reason: x.reason };
+            // Penghapusan baru lebih kuat dari tanda Aman: subreddit kembali ketat.
+            if (info.manual === 'aman') info.manual = '';
+          }
         }
       }
       await save(v);
@@ -355,6 +359,12 @@
         // Subreddit komisi furry ditambahkan ke sumber "Subreddit cari artist" yang sudah tersimpan.
         const hs = v.cfg.sources.find((s) => s.name === 'Subreddit cari artist' && /^\/r\/HungryArtists\+/i.test(s.path || ''));
         if (hs && !/furrycommissions/i.test(hs.path)) hs.path = hs.path.replace(/\/new\s*$/, '+furrycommissions/new');
+        // Portofolio sudah pindah ke Carrd, yang diterima r/HungryArtists: tandai Aman sekali saja. Pilihanmu sesudahnya tidak ditimpa.
+        if (!v.haCarrd) {
+          v.haCarrd = true;
+          const ha = v.subs.hungryartists;
+          if (ha && !ha.manual) ha.manual = 'aman';
+        }
         // Aturan berubah: nilai ulang, dan buang lead yang tidak lolos lagi (kecuali yang sudah kamu balas).
         v.leads.forEach((l) => { l.a = R.analyze(l, v.cfg, v.authors[l.author]); });
         v.leads = v.leads.filter((l) => l.repliedAt || l.a.score >= v.cfg.minScore);

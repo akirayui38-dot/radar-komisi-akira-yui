@@ -267,7 +267,7 @@ Label ini diambil dari tiga sumber:
 2. Balasan AutoModerator ke komentarmu, dicek tiap 10 menit. Kalau AutoModerator menghapus komentarmu, subreddit itu langsung jadi ketat, dan alasannya ditulis di kartu. Radar membaca kotak balasan tanpa menandainya sudah dibaca, jadi notifikasi Reddit-mu tetap ada.
 3. Pilihanmu sendiri. Di kotak "Subreddit", ganti "Otomatis" menjadi Aman, Sedang, Ketat atau Sembunyikan. Pilihanmu selalu menang.
 
-r/HungryArtists sudah ditandai ketat dari awal, karena AutoModerator di sana pernah menghapus komentarmu.
+r/HungryArtists dulu ditandai ketat karena AutoModerator di sana pernah menghapus komentarmu. Sejak portofolio pindah ke Carrd, situs yang disarankan subreddit itu, radar menandainya Aman, jadi lead-nya tampil dan dibunyikan lagi. Kalau AutoModerator ternyata masih menghapus komentar dengan link Carrd, subreddit itu otomatis kembali Ketat. Kamu juga bisa mengubahnya sendiri di kotak Subreddit, dan pilihanmu tidak ditimpa radar.
 
 Subreddit ketat disembunyikan dan tidak dibunyikan. Untuk melihat lead-nya, matikan "Sembunyikan subreddit ketat" di atas daftar lead. Subreddit yang kamu pilih "Sembunyikan" tidak disimpan sama sekali.
 
