@@ -195,7 +195,18 @@ Supaya makin aman, ubah sedikit kalimatnya sebelum menekan Post, misalnya sebut 
 
 Buka lewat tombol REDDIT di bagian atas dashboard. Radar ini mencari orang di Reddit yang sedang cari artist untuk lima jasa saja: anime art (termasuk chibi), VTuber, PNGTuber, PFP, dan character sheet atau ref sheet.
 
+Yang digambar harus karakter bergaya anime:
+
+- Postingan yang menyebut gaya lain dibuang, misalnya realistic, semi-realistic, potret dari foto, hewan peliharaan, furry atau fursona, pixel art, gaya Disney atau kartun Barat, dan logo. Pengecualiannya kalau postingan itu juga jelas menyebut anime, misalnya "semi-realistic anime". Postingan seperti itu tetap masuk, dengan catatan supaya kamu cek gayanya.
+- VTuber dan PNGTuber boleh masuk tanpa kata "anime", karena hampir semuanya bergaya anime.
+- PFP atau character sheet yang tidak menyebut gaya tetap masuk kalau jelas soal karakter (OC, karakter, persona). Kartunya diberi tanda "Gaya belum disebut, cek dulu apakah anime", dan skornya sedikit lebih rendah.
+- PFP yang tidak menyebut karakter sama sekali, misalnya "Need a new PFP", dibuang.
+
+Lead lama yang tidak lolos aturan ini otomatis hilang setelah ekstensi dimuat ulang, kecuali yang sudah kamu balas.
+
 Syaratnya cuma satu: kamu sudah login di reddit.com di Chrome yang sama. Radar membaca Reddit memakai login itu, satu permintaan per menit, jadi aman dari batas Reddit.
+
+Reddit sering menolak permintaan yang datang langsung dari ekstensi. Kalau itu terjadi, radar membaca Reddit dari dalam tab reddit.com. Tab reddit.com yang sedang kamu buka dipakai kalau ada. Kalau tidak ada, radar membuka satu jendela old.reddit.com yang diminimalkan. Biarkan jendela itu terbuka. Kalau ditutup, radar membukanya lagi di pindai berikutnya. Kalau Reddit masih menolak, radar membaca halaman old.reddit.com biasa. Cara terakhir ini hanya mendapat judul postingan tanpa isinya, jadi lebih sedikit postingan yang lolos. Catatan pindai menunjukkan cara mana yang sedang dipakai.
 
 Yang dibaca radar:
 

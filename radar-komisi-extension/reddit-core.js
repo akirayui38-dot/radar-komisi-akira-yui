@@ -44,6 +44,26 @@
     { key: 'anime', label: 'Anime art', re: /\b(anime|manga[- ]style|chibis?|waifu|husbando|genshin|honkai|hoyoverse|blue archive|jjk|my hero academia|mha)\b(?![^.!?\n]{0,15}\b(review|episode|season|recommend)\b)/i }
   ];
   function wants(text) { return WANT.filter((w) => w.re.test(text)).map((w) => w.key); }
+
+  /* ---------- harus karakter bergaya anime ---------- */
+  // Kata yang jelas menunjuk gaya anime. Hanya kata ini yang bisa mengalahkan tanda gaya lain.
+  const ANIME_RE = /\b(anime|animu|manga|chibis?|kawaii|waifu|husbando|bishounen|bishonen|moe|cel[- ]?shad(ed|ing)|japanese (art )?style|jp style|genshin|honkai|hoyoverse|zenless|blue archive|arknights|nikke|hololive|nijisanji|jjk|jujutsu|naruto|one piece|demon slayer|my hero academia|mha|pokemon gijinka|gijinka|ghibli)\b/i;
+  // Gaya atau objek di luar karakter anime. Tanpa kata anime yang jelas, postingan dibuang.
+  const NONANIME_RE = /\b((photo|hyper|ultra)?[- ]?realis(tic|m)|semi[- ]?realis(tic|m)|painterly|oil painting|portrait of (me|my|us|our)|(pet|dog|cat|family|couple|wedding) portraits?|of my (dog|cat|pet|puppy|kitten|horse|wife|husband|girlfriend|boyfriend|son|daughter|baby|family|parents?)|from (a |my |our )?(photos?|pictures?|selfies?)|caricatures?|furry|fursonas?|anthro|protogen|feral|pixel ?art|western (cartoon|style|comic)|cartoon ?(style|ish)|disney|pixar|simpsons|rick and morty|gravity falls|south park|comic book style|marvel|dc comics|minimalist|line icon|lineart only|vector (art|logo|illustration)|tattoo|logo|mascot logo|emblem|book cover|album cover|map|landscape|building|architecture|car|product)\b/i;
+  // Tanda bahwa yang digambar memang sebuah karakter.
+  const CHAR_RE = /\b(characters?|chara|ocs?|original characters?|persona|my (girl|boy|guy|son|daughter|kid|baby|babies|sona|self[- ]?insert)|self[- ]?insert|vtuber|pngtuber|avatar|model|waifu|husbando|girl|boy)\b/i;
+  function animeCheck(text, want) {
+    const anime = ANIME_RE.test(text);
+    const non = (text.match(NONANIME_RE) || [])[0];
+    const streamer = want.includes('vtuber') || want.includes('pngtuber');
+    if (non && !anime) return { drop: 'bukan gaya anime: ' + non.trim() };
+    if (anime) return { anime: true, flag: non ? 'Juga menyebut ' + non.trim() + ', cek gayanya' : '' };
+    // VTuber dan PNGTuber hampir selalu bergaya anime, jadi boleh lolos tanpa kata "anime".
+    if (streamer) return { anime: true };
+    // PFP dan character sheet tanpa kata anime: harus jelas karakter, dan diberi tanda untuk dicek.
+    if (CHAR_RE.test(text)) return { anime: false, flag: 'Gaya belum disebut, cek dulu apakah anime' };
+    return { drop: 'bukan karakter anime' };
+  }
   const labelOf = (k) => (WANT.find((w) => w.key === k) || { label: k }).label;
 
   /* ---------- pola penyaring ---------- */
@@ -120,8 +140,13 @@
 
     res.want = wants(text);
     if (!res.want.length) return drop((text.match(OFF_RE) || ['jenis tidak cocok'])[0]);
+    const ac = animeCheck(text, res.want);
+    if (ac.drop) return drop(ac.drop);
 
     let s = tagged ? 65 : 55;
+    if (ac.anime) { s += 5; res.good.push('Karakter bergaya anime'); }
+    else s -= 8;
+    if (ac.flag) res.flags.push(ac.flag);
     if (tagged) res.good.push(flair ? `Flair "${flair}"` : 'Judul bertanda [Hiring]');
     s += Math.min(10, (res.want.length - 1) * 5);
 

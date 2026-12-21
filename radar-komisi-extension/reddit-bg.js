@@ -23,12 +23,20 @@
   const locked = (fn) => { const p = chain.then(fn, fn); chain = p.catch(() => {}); return p; };
   const pushLog = (v, e) => { v.log = [Object.assign({ at: Date.now() }, e)].concat(v.log || []).slice(0, 30); };
 
-  async function getJson(path) {
-    // www.reddit.com dulu; kalau ditolak, coba old.reddit.com yang lebih longgar.
+  /* ---------- membaca Reddit ---------- */
+  // Cara 1: langsung dari ekstensi. Reddit sering menolaknya (403), jadi kalau ditolak, cara ini
+  // dilewati selama 1 jam dan radar langsung pakai cara 2.
+  // Cara 2: dari dalam tab reddit.com (tab kamu sendiri kalau ada, kalau tidak jendela kecil yang
+  // diminimalkan). Reddit melihatnya sama seperti kamu membuka halaman itu sendiri.
+  // Cara 3: kalau .json tetap ditolak, baca halaman HTML old.reddit.com (tanpa isi postingan, hanya judul).
+  let directOffUntil = 0;
+  let lastWay = '';
+
+  async function direct(path) {
     let last = { status: 0 };
     for (const host of ['www.reddit.com', 'old.reddit.com']) {
       try {
-        const r = await fetch(R.sourceUrl(path, host), { credentials: 'include', cache: 'no-store', headers: { Accept: 'application/json' } });
+        const r = await fetch(R.sourceUrl(path, host), { credentials: 'include', cache: 'no-store' });
         if (r.status === 429) return { status: 429 };
         const type = r.headers.get('content-type') || '';
         if (r.ok && type.includes('json')) return { status: r.status, json: await r.json() };
@@ -38,10 +46,95 @@
     return last;
   }
 
+  async function waitLoaded(tabId) {
+    for (let i = 0; i < 40; i++) {
+      try { const t = await chrome.tabs.get(tabId); if (t.status === 'complete' && /^https:\/\/(www|old)\.reddit\.com\//.test(t.url || '')) return true; } catch (e) { return false; }
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    return false;
+  }
+  // Tab reddit.com yang dipakai. needOld: cara 3 butuh old.reddit.com.
+  async function redditTab(needOld) {
+    const own = (await chrome.storage.session.get('rdTab')).rdTab;
+    if (own) { try { const t = await chrome.tabs.get(own); if (/^https:\/\/old\.reddit\.com\//.test(t.url || '') && !t.discarded) return t.id; } catch (e) { /* sudah ditutup */ } }
+    const tabs = await chrome.tabs.query({ url: needOld ? ['https://old.reddit.com/*'] : ['https://old.reddit.com/*', 'https://www.reddit.com/*'] });
+    const ok = tabs.filter((t) => t.status === 'complete' && !t.discarded);
+    if (ok.length) return (ok.find((t) => /old\.reddit/.test(t.url)) || ok[0]).id;
+    let tabId;
+    try {
+      const w = await chrome.windows.create({ url: 'https://old.reddit.com/', focused: false, state: 'minimized' });
+      tabId = w.tabs[0].id;
+    } catch (e) {
+      tabId = (await chrome.tabs.create({ url: 'https://old.reddit.com/', active: false })).id;
+    }
+    await chrome.storage.session.set({ rdTab: tabId });
+    return (await waitLoaded(tabId)) ? tabId : null;
+  }
+
+  // Dijalankan di dalam tab Reddit. Harus berdiri sendiri (tidak boleh memakai variabel dari luar).
+  async function inTab(rel, wantHtml) {
+    try {
+      if (!wantHtml) {
+        const r = await fetch(location.origin + rel, { credentials: 'include', cache: 'no-store' });
+        const type = r.headers.get('content-type') || '';
+        if (r.ok && type.includes('json')) return { status: r.status, json: await r.json() };
+        return { status: r.status };
+      }
+      if (location.host !== 'old.reddit.com') return { status: 0 };
+      const r = await fetch(location.origin + rel, { credentials: 'include', cache: 'no-store' });
+      if (!r.ok) return { status: r.status };
+      const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+      const txt = (el) => (el ? el.textContent.trim() : '');
+      const kids = [];
+      doc.querySelectorAll('div.thing[data-fullname^="t3_"]').forEach((el) => {
+        if (el.classList.contains('stickied') || el.classList.contains('promoted')) return;
+        const d = el.dataset;
+        kids.push({ kind: 't3', data: { name: d.fullname, subreddit: d.subreddit || '', title: txt(el.querySelector('a.title')), selftext: '', author: d.author || '', link_flair_text: txt(el.querySelector('.linkflairlabel')), created_utc: (+d.timestamp || 0) / 1000, permalink: d.permalink || '', num_comments: +d.commentsCount || 0, score: +d.score || 0, over_18: d.nsfw === 'true' } });
+      });
+      doc.querySelectorAll('div.search-result-link[data-fullname^="t3_"]').forEach((el) => {
+        const a = el.querySelector('a.search-title');
+        const t = el.querySelector('time[datetime]');
+        let link = a ? a.getAttribute('href') || '' : '';
+        try { link = new URL(link, location.origin).pathname; } catch (e) { /* biarkan */ }
+        kids.push({ kind: 't3', data: { name: el.dataset.fullname, subreddit: txt(el.querySelector('a.search-subreddit-link')).replace(/^\/?r\//, ''), title: txt(a), selftext: txt(el.querySelector('.search-result-body')), author: txt(el.querySelector('a.author')), link_flair_text: txt(el.querySelector('.linkflairlabel')), created_utc: t ? Date.parse(t.getAttribute('datetime')) / 1000 : 0, permalink: link, num_comments: parseInt(txt(el.querySelector('.search-comments')), 10) || 0, score: 0, over_18: !!el.querySelector('.nsfw-stamp') } });
+      });
+      return { status: r.status, json: { data: { children: kids } }, html: true };
+    } catch (e) { return { status: 0, error: String(e && e.message || e) }; }
+  }
+  async function viaTab(rel, wantHtml) {
+    const tabId = await redditTab(wantHtml);
+    if (!tabId) return { status: 0, error: 'tab Reddit tidak terbuka' };
+    try {
+      const [res] = await chrome.scripting.executeScript({ target: { tabId }, func: inTab, args: [rel, !!wantHtml] });
+      return (res && res.result) || { status: 0 };
+    } catch (e) { return { status: 0, error: String(e && e.message || e) }; }
+  }
+
+  // path seperti /r/a+b/new, /search?q=... atau /user/nama/about
+  async function getJson(path, opts) {
+    const htmlOk = !(opts && opts.noHtml);
+    if (Date.now() > directOffUntil) {
+      const r = await direct(path);
+      if (r.json || r.status === 429 || r.status === 404) { lastWay = 'langsung'; return r; }
+      directOffUntil = Date.now() + 60 * 60000;
+    }
+    const rel = R.sourceUrl(path, 'x').replace(/^https:\/\/x/, '');
+    const t = await viaTab(rel);
+    if (t.json || t.status === 429 || t.status === 404) { lastWay = 'tab'; return t; }
+    if (htmlOk) {
+      const p = String(path).trim();
+      const relHtml = /^\/search/.test(p) ? p + (p.includes('?') ? '&' : '?') + 'sort=new&t=week' : p;
+      const h = await viaTab(relHtml, true);
+      if (h.json) { lastWay = 'html'; return h; }
+      return { status: h.status || t.status, error: h.error || t.error };
+    }
+    return t;
+  }
+
   async function author(name, v) {
     const c = v.authors[name];
     if (c && Date.now() - c.at < AUTHOR_TTL) return c;
-    const r = await getJson(`/user/${encodeURIComponent(name)}/about`);
+    const r = await getJson(`/user/${encodeURIComponent(name)}/about`, { noHtml: true });
     const a = r.json ? R.parseAbout(r.json) : null;
     if (a) v.authors[name] = a;
     return a;
@@ -76,10 +169,13 @@
         v.last[src.name] = Date.now();
         const entry = { name: src.name, read: 0, added: 0, note: '' };
         if (r.status === 429) { entry.note = 'dibatasi Reddit (429), radar istirahat 15 menit'; v.backoffUntil = Date.now() + 15 * 60000; }
-        else if (!r.json) entry.note = r.status === 403 ? 'ditolak Reddit (403). Buka reddit.com dan login dulu' : r.status === 404 ? 'subreddit tidak ditemukan' : r.status ? 'status ' + r.status : 'gagal terhubung';
+        else if (!r.json) entry.note = r.status === 403 ? 'ditolak Reddit (403), juga lewat tab reddit.com. Buka old.reddit.com, cek kamu sudah login, lalu klik Pindai sekarang lagi'
+          : r.status === 404 ? 'subreddit tidak ditemukan' : r.status ? 'status ' + r.status : 'gagal terhubung' + (r.error ? ` (${r.error})` : '');
         else {
           const posts = R.parseListing(r.json);
           entry.read = posts.length;
+          entry.way = lastWay;
+          if (r.html) entry.info = 'dibaca dari halaman old.reddit.com (judul saja)';
           const fresh = await ingest(v, posts);
           entry.added = fresh.length;
           if (fresh.length) await notify(v, fresh);
@@ -122,7 +218,7 @@
   // Postingan yang sudah kamu komentari otomatis ditandai "sudah dibalas".
   async function checkMine() {
     const v0 = await load();
-    const r = await getJson(`/user/${encodeURIComponent(v0.cfg.me)}/comments`);
+    const r = await getJson(`/user/${encodeURIComponent(v0.cfg.me)}/comments`, { noHtml: true });
     await locked(async () => {
       const v = await load();
       v.mineAt = Date.now();
@@ -207,6 +303,10 @@
         v.cfg = Object.assign({}, v.cfg, m.cfg || {});
         // Nilai ulang semua lead dengan pengaturan baru
         v.leads.forEach((l) => { l.a = R.analyze(l, v.cfg, v.authors[l.author]); });
+      } else if (m.type === 'redditRescore') {
+        // Aturan berubah: nilai ulang, dan buang lead yang tidak lolos lagi (kecuali yang sudah kamu balas).
+        v.leads.forEach((l) => { l.a = R.analyze(l, v.cfg, v.authors[l.author]); });
+        v.leads = v.leads.filter((l) => l.repliedAt || l.a.score >= v.cfg.minScore);
       } else if (m.type === 'redditResetSources') {
         v.cfg.sources = JSON.parse(JSON.stringify(R.SOURCES));
       } else if (m.type === 'redditWipe') {
@@ -221,7 +321,7 @@
     if (!(await chrome.alarms.get('reddit'))) chrome.alarms.create('reddit', { delayInMinutes: 0.3, periodInMinutes: 1 });
   }
   chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'reddit') tick(false); });
-  chrome.runtime.onInstalled.addListener(setup);
+  chrome.runtime.onInstalled.addListener(() => { setup(); handle({ type: 'redditRescore' }); });
   chrome.runtime.onStartup.addListener(setup);
 
   self.RedditBg = { handle, tick, load };

@@ -111,8 +111,9 @@
     $('#leads').innerHTML = list.length ? list.map(card).join('')
       : `<div class="empty">${v.leads.length ? 'Tidak ada lead di pilihan ini.' : 'Belum ada calon klien dari Reddit. Pastikan kamu sudah login di reddit.com di Chrome ini, lalu klik "Pindai sekarang".'}</div>`;
   }
+  const WAY = { langsung: 'dibaca langsung', tab: 'dibaca lewat tab reddit.com', html: 'dibaca dari halaman old.reddit.com' };
   function paintLog() {
-    $('#log').innerHTML = (v.log || []).map((e) => `<div><b>${esc(e.name)}</b> · ${ago(e.at)}<br>${e.note ? `<span style="color:var(--red)">${esc(e.note)}</span>` : `${e.read} dibaca, ${e.added} masuk`}</div>`).join('') || 'Belum ada pindai.';
+    $('#log').innerHTML = (v.log || []).map((e) => `<div><b>${esc(e.name)}</b> · ${ago(e.at)}<br>${e.note ? `<span style="color:var(--red)">${esc(e.note)}</span>` : `${e.read} dibaca, ${e.added} masuk${WAY[e.way] ? ', ' + WAY[e.way] : ''}`}${e.info ? `<br><span>${esc(e.info)}</span>` : ''}</div>`).join('') || 'Belum ada pindai.';
   }
 
   /* ---------- pengaturan ---------- */
