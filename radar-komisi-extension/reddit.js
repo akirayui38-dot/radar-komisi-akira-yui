@@ -125,6 +125,7 @@
     $('#cMin').value = c.minScore;
     $('#cNotifyAge').value = c.notifyMaxAgeMin;
     $('#cMaxAge').value = c.maxAgeHours;
+    $('#cMaxCom').value = c.maxComments;
     $('#cNsfw').checked = !!c.hideNsfw;
     $('#cNotify').checked = !!c.notify;
     $('#tComment').value = c.comment;
@@ -208,6 +209,7 @@
       minScore: Math.max(0, Math.min(100, +$('#cMin').value || 55)),
       notifyMaxAgeMin: Math.max(10, +$('#cNotifyAge').value || 180),
       maxAgeHours: Math.max(6, +$('#cMaxAge').value || 72),
+      maxComments: Math.max(0, Math.round(+$('#cMaxCom').value || 0)),
       hideNsfw: $('#cNsfw').checked,
       notify: $('#cNotify').checked,
       sources: readSources()

@@ -41,6 +41,7 @@
     notify: true,
     notifyMaxAgeMin: 180,  // hanya bunyikan postingan yang umurnya di bawah ini
     maxAgeHours: 72,       // postingan lebih tua dari ini tidak dimasukkan
+    maxComments: 20,       // postingan dengan komentar lebih dari ini sudah diserbu artist lain, dibuang
     sources: SOURCES,
     // {a|b} dipilih acak, {name} username Reddit klien, {jenis} jenis jasa yang dicari,
     // {link} halaman portofolio (langsung ke bagian jasa yang dicari), {fiverr} link Fiverr.
@@ -193,7 +194,11 @@
         else if (author.karma > 500) res.good.push(`Karma ${author.karma}`);
       }
     }
-    if (p.comments >= 40) { s -= 5; res.flags.push(`${p.comments} komentar, sudah ramai artist`); }
+    // Makin banyak komentar, makin banyak artist yang sudah menawarkan diri.
+    const maxC = +cfg.maxComments || 0;
+    if (maxC && p.comments > maxC) return drop(`sudah ${p.comments} komentar, terlalu ramai`);
+    if (maxC && p.comments >= Math.ceil(maxC / 2)) { s -= 8; res.flags.push(`${p.comments} komentar, mulai ramai artist`); }
+    else if (p.comments <= 3) res.good.push(p.comments ? `Baru ${p.comments} komentar` : 'Belum ada komentar');
 
     // Cara klien ingin dihubungi
     if (/\b(comment|reply) (below|here|with)|\b(post|drop|leave) (your )?(portfolio|samples?|links?) (below|in the comments)|\bin the comments\b/i.test(text)) res.contact = 'komentar';

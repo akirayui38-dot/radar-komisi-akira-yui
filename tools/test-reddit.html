@@ -72,6 +72,18 @@ const extra = [
   ['sourceUrl subreddit', RedditCore.sourceUrl('/r/HungryArtists/new') === 'https://www.reddit.com/r/HungryArtists/new.json?limit=60&raw_json=1'],
   ['sourceUrl pencarian', RedditCore.sourceUrl('/search?q=pfp', 'old.reddit.com') === 'https://old.reddit.com/search.json?q=pfp&sort=new&t=week&limit=50&raw_json=1'],
   ['template terisi tanpa kurung kurawal', !/[{}]/.test(RedditCore.fill(RedditCore.DEFAULTS.comment, { author: 'bob', sub: 'x' }, ['pfp', 'sheet']))],
+  ...(function () {
+    // Postingan bagus yang sudah ramai komentar
+    const base = { id: 'c', sub: 'HungryArtists', flair: 'Hiring', title: '[Hiring] Anime PFP of my OC', body: 'Budget $40', author: 'bob', createdAt: Date.now(), nsfw: false, image: '' };
+    const au = { createdAt: Date.now() - 900 * 864e5, karma: 1200 };
+    const at = (n, cfg) => RedditCore.analyze(Object.assign({}, base, { comments: n }), cfg || {}, au);
+    return [
+      ['122 komentar dibuang', at(122).score === 0 && /122 komentar/.test(at(122).drop)],
+      ['21 komentar dibuang, 20 masih masuk', at(21).score === 0 && at(20).score >= RedditCore.DEFAULTS.minScore],
+      ['10 komentar diberi tanda mulai ramai', at(10).flags.some((f) => /mulai ramai/.test(f))],
+      ['batas 0 berarti tanpa batas', at(500, { maxComments: 0 }).score >= RedditCore.DEFAULTS.minScore],
+    ];
+  })(),
   ['link portofolio mengikuti jasa', RedditCore.portfolioUrl(['vtuber', 'furry']).endsWith('/portfolio/#furry') && RedditCore.portfolioUrl(['anime']).endsWith('#chibi') && RedditCore.portfolioUrl([]).endsWith('/portfolio/')],
   ['template memakai link portofolio, tanpa Fiverr', (function () { const t = RedditCore.fill(RedditCore.DEFAULTS.comment + ' ' + RedditCore.DEFAULTS.dm, { author: 'bob', sub: 'x' }, ['pngtuber']); return t.includes('/portfolio/#pngtuber') && !/fiverr/i.test(t); })()],
   ['commentedPostIds', RedditCore.commentedPostIds({ data: { children: [{ kind: 't1', data: { link_id: 't3_abc', created_utc: 1 } }] } })[0].id === 't3_abc'],

@@ -195,7 +195,13 @@
     let lookups = 0;
     for (const p of posts) {
       const ex = map.get(p.id);
-      if (ex) { ex.comments = p.comments; ex.score = p.score; continue; }
+      if (ex) {
+        // Jumlah komentar diperbarui setiap pindai. Lead yang jadi terlalu ramai dibuang, kecuali yang sudah kamu balas.
+        ex.comments = p.comments; ex.score = p.score;
+        ex.a = R.analyze(ex, cfg, v.authors[ex.author]);
+        if (!ex.repliedAt && ex.a.score < cfg.minScore) map.delete(ex.id);
+        continue;
+      }
       if (p.createdAt && now - p.createdAt > cfg.maxAgeHours * 36e5) continue;
       let a = R.analyze(p, cfg, v.authors[p.author]);
       // Cek akun pemosting hanya untuk yang lolos saringan awal (paling banyak 4 per putaran).
@@ -301,8 +307,9 @@
         v.leads.forEach((l) => { l.seenAt = l.seenAt || now; });
       } else if (m.type === 'redditCfg') {
         v.cfg = Object.assign({}, v.cfg, m.cfg || {});
-        // Nilai ulang semua lead dengan pengaturan baru
+        // Nilai ulang semua lead dengan pengaturan baru. Yang tidak lolos lagi dibuang, kecuali yang sudah kamu balas.
         v.leads.forEach((l) => { l.a = R.analyze(l, v.cfg, v.authors[l.author]); });
+        v.leads = v.leads.filter((l) => l.repliedAt || l.a.score >= v.cfg.minScore);
       } else if (m.type === 'redditRescore') {
         // Template bawaan lama diganti yang memakai link portofolio. Template yang sudah kamu ubah tidak disentuh.
         ['comment', 'dm'].forEach((k) => { if (v.cfg[k] === R.OLD_TEMPLATES[k]) v.cfg[k] = R.DEFAULTS[k]; });

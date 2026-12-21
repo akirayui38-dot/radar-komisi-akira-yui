@@ -225,6 +225,7 @@ Postingan yang dibuang:
 - Permintaan di luar jasa kamu, misalnya model 3D, VRM, logo, tattoo, atau web.
 - Postingan pamer karya, diskusi, dan NSFW (NSFW bisa dinyalakan di Pengaturan).
 - Postingan yang lebih tua dari 72 jam.
+- Postingan yang komentarnya sudah lebih dari 20. Klien seperti itu sudah dibanjiri tawaran artist lain. Jumlah komentar dicek ulang setiap pindai, jadi lead yang tadinya sepi lalu jadi ramai juga ikut hilang, kecuali yang sudah kamu balas. Postingan dengan 10 sampai 20 komentar tetap masuk, tapi skornya turun dan kartunya diberi tanda "mulai ramai artist". Batas 20 bisa diubah di Pengaturan. Isi 0 kalau tidak mau ada batas.
 
 Setiap kartu menunjukkan jasa yang dicari, budget kalau disebut, cara klien ingin dihubungi (komentar atau DM), umur dan karma akun pemosting, dan jumlah komentar. Akun yang baru dibuat beberapa hari, karma sangat kecil, atau yang menyebut Telegram, WhatsApp, kripto atau cek turun skornya, karena itu pola penipu yang sering muncul di Reddit.
 
