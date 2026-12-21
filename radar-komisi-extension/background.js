@@ -1,5 +1,5 @@
 // Pemindai latar belakang. Jalan selama Chrome terbuka, walau dashboard ditutup.
-importScripts('core.js', 'sync.js', 'webpush.js');
+importScripts('core.js', 'sync.js', 'webpush.js', 'fiverr-core.js', 'fiverr-bg.js', 'reddit-core.js', 'reddit-bg.js');
 
 const get = async (k, d) => { const o = await chrome.storage.local.get(k); return o[k] === undefined ? d : o[k]; };
 const set = (obj) => chrome.storage.local.set(obj);
@@ -54,7 +54,7 @@ chrome.runtime.onStartup.addListener(setupAlarm);
 chrome.storage.onChanged.addListener((ch, area) => {
   if (area !== 'local') return;
   if (ch.cfg) setupAlarm();
-  if (ch.leads) updateBadge(ch.leads.newValue || []);
+  if (ch.leads || ch.rd) updateBadge();
 });
 chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'scan') scan(false); if (a.name === 'remind') remind(); if (a.name === 'sync') cloudSync(); });
 
@@ -71,7 +71,7 @@ async function openDash() {
   chrome.tabs.create({ url });
 }
 chrome.action.onClicked.addListener(openDash);
-chrome.notifications.onClicked.addListener((id) => { chrome.notifications.clear(id); openDash(); });
+chrome.notifications.onClicked.addListener((id) => { if (id.startsWith('fv-') || id.startsWith('rd-')) return; chrome.notifications.clear(id); openDash(); });
 
 /* ---------- memindai ---------- */
 let busy = false;
@@ -243,6 +243,7 @@ async function pushPhone(topic, title, message, click) {
 }
 
 chrome.notifications.onButtonClicked.addListener(async (id, btn) => {
+  if (id.startsWith('rd-')) return; // ditangani reddit-bg.js
   const map = (await chrome.storage.session.get('notifMap')).notifMap || {};
   chrome.notifications.clear(id);
   if (btn === 1 && map[id]) chrome.tabs.create({ url: map[id] });
@@ -278,7 +279,8 @@ function saveLeads(map) {
 
 async function updateBadge(leads) {
   if (!leads) leads = await get('leads', []);
-  const n = leads.filter((l) => !l.seenAt && !l.ignoredAt && l.bot && l.bot.label !== 'bot' && l.bot.label !== 'engagement').length;
+  const n = leads.filter((l) => !l.seenAt && !l.ignoredAt && l.bot && l.bot.label !== 'bot' && l.bot.label !== 'engagement').length
+    + ((await get('rd', {})).leads || []).filter((l) => !l.seenAt && !l.ignoredAt && !l.repliedAt).length; // lead Reddit ikut dihitung
   chrome.action.setBadgeBackgroundColor({ color: '#ff8fc8' });
   chrome.action.setBadgeText({ text: n ? String(n > 99 ? '99+' : n) : '' });
 }
@@ -328,7 +330,12 @@ async function handle(m) {
   if (m.type === 'act') setTimeout(cloudSync, 300);
   return true;
 }
-chrome.runtime.onMessage.addListener((m, sender, send) => { handle(m).then(send, () => send(null)); return true; });
+chrome.runtime.onMessage.addListener((m, sender, send) => {
+  const t = m && typeof m.type === 'string' ? m.type : '';
+  const run = t.startsWith('fiverr') ? FiverrBg.handle(m, sender) : t.startsWith('reddit') ? RedditBg.handle(m) : handle(m);
+  run.then(send, () => send(null));
+  return true;
+});
 
 /* ---------- dashboard online (Supabase) ---------- */
 async function clearSynced() {

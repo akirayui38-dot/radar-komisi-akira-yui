@@ -1,0 +1,205 @@
+// Radar Reddit: logika inti. Membaca daftar postingan Reddit (format .json), lalu memilih yang benar-benar
+// mencari artist untuk anime art, VTuber, PNGTuber, PFP atau character sheet.
+// Dipakai oleh reddit-bg.js (pemindai), reddit.js (halaman) dan tools/test-reddit.js (uji).
+(function (g) {
+  'use strict';
+
+  const ME = 'AkiraYui_12';
+  const FIVERR_LINK = 'fiverr.com/akira_yui12';
+
+  /* ---------- sumber yang dipindai ---------- */
+  // Satu sumber = satu permintaan ke Reddit. Beberapa subreddit digabung dengan "+" supaya hemat permintaan.
+  // everyMin: jeda minimal sebelum sumber itu dibaca lagi.
+  const SOURCES = [
+    { name: 'Subreddit cari artist', on: true, everyMin: 2, path: '/r/HungryArtists+commissions+hireanartist+artcommissions+Artistsforhire+commissionart/new' },
+    { name: 'Subreddit VTuber dan PNGTuber', on: true, everyMin: 5, path: '/r/vtubers+VirtualYoutubers+PNGTuber+VtuberCommissions+vtuberhelp+NewTubers/new' },
+    { name: 'Subreddit karakter dan anime', on: true, everyMin: 6, path: '/r/characterdrawing+DrawForMe+OCs+animeartists+forhire/new' },
+    { name: 'Cari: VTuber artist', on: true, everyMin: 15, path: '/search?q=' + encodeURIComponent('(vtuber OR "vtuber model") (artist OR commission) (hiring OR "looking for" OR budget OR paid)') },
+    { name: 'Cari: PNGTuber', on: true, everyMin: 15, path: '/search?q=' + encodeURIComponent('pngtuber (hiring OR "looking for" OR commission OR budget OR paid)') },
+    { name: 'Cari: PFP dan anime', on: true, everyMin: 15, path: '/search?q=' + encodeURIComponent('(pfp OR "profile picture" OR "anime art" OR "anime style") (hiring OR "looking for an artist" OR budget OR paid)') },
+    { name: 'Cari: character sheet', on: true, everyMin: 15, path: '/search?q=' + encodeURIComponent('("character sheet" OR "ref sheet" OR "reference sheet" OR "character design") (hiring OR "looking for" OR budget OR paid)') }
+  ];
+
+  const DEFAULTS = {
+    on: true,
+    me: ME,
+    minScore: 55,
+    hideNsfw: true,
+    notify: true,
+    notifyMaxAgeMin: 180,  // hanya bunyikan postingan yang umurnya di bawah ini
+    maxAgeHours: 72,       // postingan lebih tua dari ini tidak dimasukkan
+    sources: SOURCES,
+    // {a|b} dipilih acak, {name} username Reddit klien, {jenis} jenis jasa yang dicari, {link} link Fiverr.
+    comment: "{Hi|Hello|Hey} u/{name}! {I'm Yui, an anime-style artist|Yui here, I draw anime-style characters} and {I'd love to work on this|this sounds like a really fun project} {♡|^-^|:)} I do {jenis}. {Portfolio and prices|Samples and prices}: {link} {Happy to talk details in DM!|Feel free to DM me for details!}",
+    dm: "{Hi|Hello} {name}! I saw your post on r/{sub} about {jenis}. I'm Yui, I draw anime-style VTuber, PNGTuber, PFP and character sheet art. You can see my work and prices here: {link}\n\nIf you share your references and budget, I can tell you what fits and how long it takes. {Thank you!|Have a nice day!}"
+  };
+
+  /* ---------- jenis jasa yang dicari ---------- */
+  // Hanya lima jasa ini. Postingan tanpa salah satunya tidak dianggap calon klien.
+  const WANT = [
+    { key: 'vtuber', label: 'VTuber', re: /\b(v ?tubers?|vtubing|live ?2d)\b(?![^.!?\n]{0,25}\b(3d|vrm|vroid)\b)/i },
+    { key: 'pngtuber', label: 'PNGTuber', re: /\b(png ?tubers?|gif ?tubers?|pngvtuber|png model|png avatar)\b/i },
+    { key: 'pfp', label: 'PFP', re: /\b(pfps?|profile (pic|picture|art|image)s?|icons? art|discord (icon|avatar|pfp)|headshots?|avatar art|twitch (icon|avatar))\b/i },
+    { key: 'sheet', label: 'Character sheet', re: /\b(character (sheet|design|ref(erence)?)s?|ref(erence)? ?sheets?|model sheets?|turn ?arounds?|chara(cter)? design|oc (sheet|design|ref)|design (for|of) my (oc|character))\b/i },
+    { key: 'anime', label: 'Anime art', re: /\b(anime|manga[- ]style|chibis?|waifu|husbando|genshin|honkai|hoyoverse|blue archive|jjk|my hero academia|mha)\b(?![^.!?\n]{0,15}\b(review|episode|season|recommend)\b)/i }
+  ];
+  function wants(text) { return WANT.filter((w) => w.re.test(text)).map((w) => w.key); }
+  const labelOf = (k) => (WANT.find((w) => w.key === k) || { label: k }).label;
+
+  /* ---------- pola penyaring ---------- */
+  // Tanda postingan cari artist (judul bertagar [Hiring] adalah aturan baku r/HungryArtists, r/commissions, dll).
+  const HIRING_TAG_RE = /^\s*[\[(]\s*(hiring|lf|lfa|looking for( an?)? artists?|paid|paying|paid request|commission request|buying|wtb|task|job)\s*[\])]/i;
+  const HIRING_FLAIR_RE = /\b(hiring|looking for (an )?artists?|lf artist|(?<!un)paid|paid request|commission request|buyer|job)\b/i;
+  // Penjual yang menawarkan jasa: dibuang.
+  const SELLER_TAG_RE = /^\s*[\[(]\s*(for hire|fh|fhire|forhire|offer(ing)?|selling|open|comms? open|commissions? open|artist|portfolio|ych|adopts?|sale)\s*[\])]/i;
+  const SELLER_FLAIR_RE = /\b(for hire|offering|selling|artist|portfolio|commissions open|art share|oc art|fan ?art|my art|artwork|showcase|meme|discussion|humor)\b/i;
+  const ASK_RE = /(\b(looking|wanting|want(ing)?|wanna|planning|hoping|trying) to (commission|hire|get)\b|\bcommission (an?|some|one|someone|somebody|artists?)\b|\bhir(e|ing) (an? |some )?(artists?|illustrators?|someone|designers?)\b|\b(looking|searching|hunting) for (an? |some |new |the |a good |an affordable )?([\w'-]+ ){0,4}(artists?|illustrators?|designers?|commission)\b|\b(looking|searching) for (someone|somebody|people) (to|who|that)\b|\bneed (an? |some )?(artists?|illustrators?|designers?|someone to (draw|design|make))\b|\bneed (an? |some |my )?(new )?(pfp|icon|vtuber model|pngtuber|ref ?sheet|character (sheet|design)|model art)\b|\b(where|how) (can|do|should) i (find|get|commission|hire)\b[^.?!\n]{0,40}\b(artists?|vtuber|pngtuber|pfp|model|art)\b|\b(anyone|any ?one|any artists?) (know|recommend|open|available|interested|willing|able)\b|\brecommend (me )?(an? |some )?artists?\b|\bcan (someone|somebody|anyone) (draw|make|design)\b|\bmy budget (is|for)\b|\bbudget\s*[:=]|\bpaying \$?\d|\bwilling to pay\b|\bartists? (wanted|needed)\b|\btaking offers\b|#?\bwtb\b|\blfa\b|\blf (an? )?artists?\b)/i;
+  // Bukan permintaan bayaran atau bukan mencari artist.
+  const UNPAID_RE = /\b(unpaid|for free|free of charge|no budget|can'?t pay|cannot pay|exposure|rev(enue)? share|profit share|royalt(y|ies) only|paid in (exposure|credit)|collab(oration)? only|volunteer|for fun only|art trade|trade only)\b/i;
+  const NONASK_RE = /(\bi (just )?(finished|made|drew|commissioned|got)\b(?![^.?!\n]{0,30}\b(looking|need|want)\b)|\bcheck out my\b|\bwhat do you (guys )?think\b|\brate my\b|\bscam(med|mer|s)?\b|\bpsa\b|\brant\b|\bhow much (should|do|would) (i|you) charge\b|\bpricing advice\b|\bam i (charging|overcharging)\b|\bas an artist\b|\bdebut(ed)? (today|tonight|last)\b|\bthank(s| you) (to|for)\b)/i;
+  const OFFER_RE = /(\b(my |our )?(comms|commissions) (are )?(open|now open)\b|\bopen (for )?(comms|commissions)\b|\btaking commissions\b|\bslots? (open|left|available)\b|\bportfolio in (bio|comments)\b|\bi can (draw|make|do)\b|\bi'?m (an? )?([\w-]+ ){0,2}(artist|illustrator|designer|rigger)\b(?![^.?!\n]{0,40}\b(looking|need)\b)|\bprices? (start|from)\b|\bdm me (for|to order)\b|\bcommission me\b)/i;
+  const OFF_RE = /\b(3d (model|vtuber|avatar)|vrm|vroid|blender|rigg?(ing|er) only|only (need|want|looking for) (a )?rigg?(ing|er)|logo|tattoo|comic pages?|webtoon|music|song|video edit(or|ing)?|thumbnails?|web ?design|ui ?\/? ?ux|game dev(eloper)?|programmer|voice actor|writer|merch printing|photograph(y|er)|nfts?|crypto|web3|minecraft skin|roblox)\b/i;
+  // Pola penipu di Reddit: bayar di luar, minta email atau nomor, cek palsu, NFT.
+  const SCAM_RE = /\b(telegram|t\.me\/|whatsapp|wa\.me|signal app|send (me )?your (email|number|phone)|text me at|google chat|hangouts?|gift ?cards?|cheque|check (payment|deposit)|overpay|zelle|cash ?app|crypto|usdt|btc|bitcoin|ethereum|nfts?|web3|mint)\b/i;
+  const N = '\\d+(?:[.,]\\d+)*k?';
+  const BUDGET_RE = new RegExp(`([$£€]\\s?${N}(?:\\s?(?:-|–|to)\\s?[$£€]?\\s?${N})?(?:\\s?(?:usd|eur|gbp))?|${N}(?:\\s?(?:-|–|to)\\s?${N})?\\s?(?:usd|dollars?|eur|euros?|gbp|[$£€]))`, 'i');
+  const BUDGET_WORD_RE = /\b(budget|paying|pay|willing to pay|offer(ing)?|price range|flexible budget|negotiable)\b/i;
+  const DETAIL_RE = /\b(refs?|references?|deadline|by (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|half ?body|full ?body|bust|expressions?|toggles?|outfits?|layers?|layered|psd|for (my|our) (debut|channel|stream|twitch|youtube|server|oc|character)|style (like|similar)|my oc|my character)\b/i;
+
+  /* ---------- membaca .json Reddit ---------- */
+  function parseListing(json) {
+    const kids = (json && json.data && json.data.children) || [];
+    const out = [];
+    for (const k of kids) {
+      if (!k || k.kind !== 't3' || !k.data) continue;
+      const d = k.data;
+      if (d.stickied || d.removed_by_category || d.author === '[deleted]') continue;
+      const preview = d.preview && d.preview.images && d.preview.images[0] && d.preview.images[0].source && d.preview.images[0].source.url;
+      out.push({
+        id: d.name || ('t3_' + d.id),
+        sub: d.subreddit || '',
+        title: d.title || '',
+        body: d.selftext || '',
+        flair: d.link_flair_text || '',
+        author: d.author || '',
+        authorFlair: d.author_flair_text || '',
+        createdAt: Math.round((d.created_utc || 0) * 1000),
+        url: 'https://www.reddit.com' + (d.permalink || ''),
+        comments: d.num_comments || 0,
+        score: d.score || 0,
+        nsfw: !!d.over_18,
+        image: preview ? String(preview).replace(/&amp;/g, '&') : ''
+      });
+    }
+    return out;
+  }
+
+  /* ---------- menilai satu postingan ---------- */
+  // Hasil: { score, want, budget, flags (alasan waspada), good (alasan bagus), drop (alasan dibuang), contact }
+  function analyze(p, cfg, author) {
+    cfg = Object.assign({}, DEFAULTS, cfg || {});
+    const title = p.title || '';
+    const body = p.body || '';
+    const text = title + '\n' + body;
+    const flair = p.flair || '';
+    const res = { score: 0, want: [], budget: '', flags: [], good: [], drop: '', contact: '' };
+    const drop = (why) => Object.assign(res, { score: 0, drop: why });
+
+    if (cfg.me && p.author && p.author.toLowerCase() === String(cfg.me).toLowerCase()) return drop('postingan kamu sendiri');
+    if (p.nsfw && cfg.hideNsfw) return drop('NSFW');
+    if (SELLER_TAG_RE.test(title)) return drop('artist yang menawarkan jasa');
+    if (SELLER_FLAIR_RE.test(flair) && !HIRING_FLAIR_RE.test(flair)) return drop(`flair "${flair}", bukan cari artist`);
+
+    if (/\b(unpaid|free|no pay|not paid)\b/i.test(flair) || /^\s*[\[(]\s*(unpaid|free)\b/i.test(title)) return drop('permintaan gratis');
+    const tagged = HIRING_TAG_RE.test(title) || HIRING_FLAIR_RE.test(flair);
+    const ask = tagged || ASK_RE.test(text);
+    if (!ask) return drop('bukan mencari artist');
+    if (!tagged && OFFER_RE.test(text)) return drop('artist yang menawarkan jasa');
+    if (!tagged && NONASK_RE.test(text)) return drop('cerita atau diskusi, bukan mencari');
+    if (UNPAID_RE.test(text) && !BUDGET_RE.test(text)) return drop('tidak dibayar');
+
+    res.want = wants(text);
+    if (!res.want.length) return drop((text.match(OFF_RE) || ['jenis tidak cocok'])[0]);
+
+    let s = tagged ? 65 : 55;
+    if (tagged) res.good.push(flair ? `Flair "${flair}"` : 'Judul bertanda [Hiring]');
+    s += Math.min(10, (res.want.length - 1) * 5);
+
+    const bm = text.match(BUDGET_RE);
+    if (bm) { res.budget = bm[0].trim(); s += 12; res.good.push('Menyebut budget ' + res.budget); }
+    else if (/\bbudget\b[^.\n]{0,20}\b(open|flexible|negotiable)\b/i.test(text)) { res.budget = 'fleksibel'; s += 6; res.good.push('Budget fleksibel'); }
+    else if (BUDGET_WORD_RE.test(text)) s += 3;
+    if (DETAIL_RE.test(text) || p.image) { s += 8; res.good.push(p.image ? 'Melampirkan gambar referensi' : 'Menjelaskan detail proyek'); }
+
+    const off = (text.match(OFF_RE) || [])[0];
+    if (off) { s -= 20; res.flags.push('Juga minta di luar jasa kamu: ' + off); }
+    if (SCAM_RE.test(text)) { s -= 30; res.flags.push('Menyebut Telegram, WhatsApp, kripto, cek atau email (pola penipu)'); }
+    if (UNPAID_RE.test(text)) { s -= 15; res.flags.push('Menyebut kata seperti exposure atau revenue share'); }
+
+    // Akun pemosting (dibaca dari /user/<nama>/about.json)
+    if (author) {
+      const days = author.createdAt ? Math.floor((Date.now() - author.createdAt) / 864e5) : undefined;
+      if (author.suspended) { s -= 40; res.flags.push('Akun disuspend'); }
+      if (days !== undefined) {
+        if (days < 7) { s -= 25; res.flags.push(`Akun baru dibuat ${days} hari lalu`); }
+        else if (days < 30) { s -= 10; res.flags.push(`Akun masih muda (${days} hari)`); }
+        else if (days > 365) res.good.push(`Akun Reddit sudah ${Math.floor(days / 365)} tahun`);
+      }
+      if (author.karma !== undefined) {
+        if (author.karma < 10) { s -= 15; res.flags.push(`Karma cuma ${author.karma}`); }
+        else if (author.karma > 500) res.good.push(`Karma ${author.karma}`);
+      }
+    }
+    if (p.comments >= 40) { s -= 5; res.flags.push(`${p.comments} komentar, sudah ramai artist`); }
+
+    // Cara klien ingin dihubungi
+    if (/\b(comment|reply) (below|here|with)|\b(post|drop|leave) (your )?(portfolio|samples?|links?) (below|in the comments)|\bin the comments\b/i.test(text)) res.contact = 'komentar';
+    else if (/\b(dm|pm|message|chat) me\b|\bsend (me )?(a )?(dm|pm|message|chat)\b|\bdms? (are )?open\b/i.test(text)) res.contact = 'dm';
+    else if (/\bdiscord\b/i.test(text)) res.contact = 'discord';
+
+    res.score = Math.max(0, Math.min(100, s));
+    return res;
+  }
+
+  /* ---------- akun pemosting ---------- */
+  function parseAbout(json) {
+    const d = json && json.data;
+    if (!d) return null;
+    return {
+      createdAt: d.created_utc ? Math.round(d.created_utc * 1000) : 0,
+      karma: typeof d.total_karma === 'number' ? d.total_karma : (d.link_karma || 0) + (d.comment_karma || 0),
+      suspended: !!d.is_suspended,
+      at: Date.now()
+    };
+  }
+
+  // Komentar kamu sendiri: dipakai untuk menandai postingan yang sudah kamu balas.
+  function commentedPostIds(json) {
+    const kids = (json && json.data && json.data.children) || [];
+    return kids.filter((k) => k && k.kind === 't1' && k.data && k.data.link_id).map((k) => ({ id: k.data.link_id, at: Math.round((k.data.created_utc || 0) * 1000) }));
+  }
+
+  /* ---------- isi template ---------- */
+  function spin(s) { return s.replace(/\{([^{}]*\|[^{}]*)\}/g, (_, a) => { const o = a.split('|'); return o[Math.floor(Math.random() * o.length)]; }); }
+  function fill(tpl, p, want) {
+    const list = (want && want.length ? want : ['anime art']).map(labelOf);
+    const jenis = list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0];
+    return spin(String(tpl || ''))
+      .replace(/\{name\}/g, p.author || 'there')
+      .replace(/\{sub\}/g, p.sub || '')
+      .replace(/\{jenis\}/g, jenis)
+      .replace(/\{link\}/g, FIVERR_LINK);
+  }
+
+  // Ubah path sumber menjadi URL .json lengkap.
+  function sourceUrl(path, host) {
+    const base = 'https://' + (host || 'www.reddit.com');
+    const p = String(path || '').trim();
+    if (/^\/search/.test(p)) return base + p.replace(/^\/search(\.json)?/, '/search.json') + (p.includes('?') ? '&' : '?') + 'sort=new&t=week&limit=50&raw_json=1';
+    return base + p.replace(/\/?$/, '') + '.json?limit=60&raw_json=1';
+  }
+
+  const RedditCore = { ME, FIVERR_LINK, SOURCES, DEFAULTS, WANT, wants, labelOf, parseListing, analyze, parseAbout, commentedPostIds, fill, sourceUrl };
+  g.RedditCore = RedditCore;
+  if (typeof module !== 'undefined' && module.exports) module.exports = RedditCore;
+})(typeof self !== 'undefined' ? self : this);

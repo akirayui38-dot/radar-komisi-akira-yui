@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Uji saringan Radar Reddit</title>
+<style>body{font:13px system-ui;padding:16px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}.bad{background:#ffd9df}.ok{background:#dff7ea}</style>
+</head>
+<body>
+<h2>Uji saringan Radar Reddit</h2>
+<p id="sum"></p>
+<table id="t"><tr><th>Harus</th><th>Hasil</th><th>Skor</th><th>Jasa</th><th>Budget</th><th>Alasan</th><th>Judul</th></tr></table>
+<script src="../radar-komisi-extension/reddit-core.js"></script>
+<script>
+// [harus masuk?, subreddit, flair, judul, isi]
+const CASES = [
+  [1, 'HungryArtists', 'Hiring', '[Hiring] Looking for an artist for my VTuber model art (Live2D ready, layered PSD)', 'Budget is $400-600. I have refs for my OC. Rigging is handled separately. Please DM me your portfolio!'],
+  [1, 'commissions', '', '[HIRING] Need a PNGTuber with 4 expressions', 'Looking for a cute anime style pngtuber. Budget $80. Comment your portfolio below.'],
+  [1, 'HungryArtists', 'Hiring', '[Hiring] Anime style PFP for my Discord', 'Want a headshot of my character, anime style. Paying $30-50.'],
+  [1, 'HungryArtists', 'Hiring', '[Hiring] Character reference sheet for my OC', 'Front and back turnaround plus 3 expressions. Budget flexible.'],
+  [1, 'vtubers', 'Question', 'Where can I find an artist for my vtuber model?', 'I want to debut next year and need model art. Budget around 300 USD. Any recommendations?'],
+  [1, 'commissions', '', '[Hiring] chibi version of my genshin OC', 'Paying $25, simple chibi, transparent background.'],
+  [0, 'HungryArtists', 'For Hire', '[For Hire] Anime VTuber model art, PNGTuber, PFP! Slots open', 'Prices start at $50. DM me to order.'],
+  [0, 'commissions', '', '[FH] Character sheets $40', 'My commissions are open!'],
+  [0, 'HungryArtists', 'Hiring', '[Hiring] 3D VRM model for VRChat', 'Need a Blender artist. $300.'],
+  [0, 'HungryArtists', 'Hiring', '[Hiring] Logo for my bakery', 'Budget $100.'],
+  [0, 'DrawForMe', 'Unpaid', 'Can someone draw my OC in anime style?', 'I can not pay sorry, just for fun!'],
+  [0, 'vtubers', 'Discussion', 'My vtuber debut went great!', 'Thanks to everyone who came. My model art was commissioned from an amazing artist.'],
+  [0, 'PNGTuber', 'Art', 'I finished my new PNGTuber model!', 'What do you guys think?'],
+  [0, 'HungryArtists', 'Hiring', '[Hiring] Anime PFP, revenue share only', 'Looking for artist to draw pfp for exposure, will credit you.'],
+  [1, 'HungryArtists', 'Hiring', '[Hiring] anime pfp quick job', 'Paying $40, contact me on telegram for details'],
+  [0, 'forhire', 'Hiring', '[Hiring] Web developer for Shopify store', 'Budget $500.'],
+  [0, 'AkiraYui', '', '[Hiring] test', 'pfp $20', 'AkiraYui_12'],
+  [1, 'characterdrawing', 'Paid', 'Looking to commission a ref sheet for my character', 'Budget is 60 EUR, refs attached in comments.'],
+];
+const t = document.getElementById('t');
+let pass = 0;
+CASES.forEach(([want, sub, flair, title, body, author]) => {
+  const p = { id: Math.random().toString(36), sub, flair, title, body, author: author || 'someone', createdAt: Date.now(), comments: 2, nsfw: false, image: '' };
+  // Akun dengan umur dan karma wajar, kecuali kasus telegram (akun baru)
+  const au = /telegram/.test(body) ? { createdAt: Date.now() - 2 * 864e5, karma: 1 } : { createdAt: Date.now() - 900 * 864e5, karma: 1200 };
+  const a = RedditCore.analyze(p, {}, au);
+  const keep = a.score >= RedditCore.DEFAULTS.minScore;
+  // Kasus telegram harus MASUK atau DIBUANG? Diharapkan dibuang karena skor jatuh di bawah batas.
+  const expect = /telegram/.test(body) ? 0 : want;
+  const ok = keep === !!expect;
+  if (ok) pass++;
+  const tr = document.createElement('tr');
+  tr.className = ok ? 'ok' : 'bad';
+  tr.innerHTML = `<td>${expect ? 'masuk' : 'buang'}</td><td>${keep ? 'masuk' : 'buang'}</td><td>${a.score}</td><td>${a.want.join(', ')}</td><td>${a.budget}</td><td>${a.drop || a.flags.concat(a.good).join(' · ')}</td><td>${title}</td>`;
+  t.appendChild(tr);
+});
+// Uji pembaca .json dan template
+const listing = { data: { children: [
+  { kind: 't3', data: { name: 't3_abc', id: 'abc', subreddit: 'HungryArtists', title: '[Hiring] PFP', selftext: 'x', author: 'bob', created_utc: 1766300000, permalink: '/r/HungryArtists/comments/abc/hiring_pfp/', num_comments: 3, score: 5, over_18: false, link_flair_text: 'Hiring' } },
+  { kind: 't3', data: { name: 't3_pin', stickied: true, title: 'Rules', author: 'mod' } }
+] } };
+const parsed = RedditCore.parseListing(listing);
+const extra = [
+  ['parseListing membaca 1 postingan dan melewati yang disematkan', parsed.length === 1 && parsed[0].id === 't3_abc' && parsed[0].url.endsWith('/hiring_pfp/') && parsed[0].createdAt === 1766300000000],
+  ['sourceUrl subreddit', RedditCore.sourceUrl('/r/HungryArtists/new') === 'https://www.reddit.com/r/HungryArtists/new.json?limit=60&raw_json=1'],
+  ['sourceUrl pencarian', RedditCore.sourceUrl('/search?q=pfp', 'old.reddit.com') === 'https://old.reddit.com/search.json?q=pfp&sort=new&t=week&limit=50&raw_json=1'],
+  ['template terisi tanpa kurung kurawal', !/[{}]/.test(RedditCore.fill(RedditCore.DEFAULTS.comment, { author: 'bob', sub: 'x' }, ['pfp', 'sheet']))],
+  ['commentedPostIds', RedditCore.commentedPostIds({ data: { children: [{ kind: 't1', data: { link_id: 't3_abc', created_utc: 1 } }] } })[0].id === 't3_abc'],
+];
+extra.forEach(([n, ok]) => { if (ok) pass++; const tr = document.createElement('tr'); tr.className = ok ? 'ok' : 'bad'; tr.innerHTML = `<td colspan="7">${n}: ${ok ? 'lulus' : 'GAGAL'}</td>`; t.appendChild(tr); });
+document.getElementById('sum').textContent = `${pass} dari ${CASES.length + extra.length} lulus`;
+document.title = `${pass}/${CASES.length + extra.length}`;
+console.log(RedditCore.fill(RedditCore.DEFAULTS.comment, { author: 'bob', sub: 'HungryArtists' }, ['pfp', 'sheet']));
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar SEO Fiverr</title>
+<link rel="icon" href="icons/icon48.png">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="fiverr.css">
+</head>
+<body>
+<main class="fv">
+  <header class="fv-top">
+    <div>
+      <div class="crumb"><a href="dashboard.html">DASHBOARD</a> / <b>Radar SEO Fiverr</b></div>
+      <h1>Posisi dan SEO gig Fiverr akira_yui12</h1>
+      <p class="note">Radar membuka halaman pencarian Fiverr di jendela kecil yang diminimalkan, satu halaman tiap beberapa menit, mencatat posisi gig <b id="meName">akira_yui12</b>, lalu menutupnya. Pencarian yang kamu buka sendiri di Fiverr juga ikut dicatat.</p>
+    </div>
+    <div class="fv-ctrl">
+      <span class="pill"><span class="dot" id="dot"></span><span id="statusTxt">Memuat</span></span>
+      <button class="btn sm pri" id="runNow">Cek berikutnya sekarang</button>
+      <button class="btn sm" id="toggle">Jeda</button>
+    </div>
+  </header>
+
+  <div id="blocked" class="panel fv-block" hidden>
+    <b>Fiverr minta verifikasi manusia.</b> Radar berhenti supaya akunmu aman. Buka jendelanya, selesaikan verifikasinya sendiri, lalu radar lanjut otomatis.
+    <div class="row"><button class="btn sm pink" id="showBlocked">Buka jendela verifikasi</button><button class="btn sm" id="resume">Sudah beres, lanjutkan</button></div>
+  </div>
+
+  <section class="fv-sum" id="summary"></section>
+
+  <nav class="fv-filter" id="svcFilter" aria-label="Pilih jasa"></nav>
+
+  <section>
+    <div class="sec-head"><h3>Dashboard per jasa</h3><span class="note">Klik kartu untuk melihat kata kunci jasa itu saja.</span></div>
+    <div class="svc-grid" id="svcCards"></div>
+  </section>
+
+  <section class="panel" id="seoBox">
+    <div class="sec-head"><h3>Saran judul dan SEO</h3><span class="note">Disusun dari kata kunci gig itu yang paling ramai saat terakhir dicek. Salin, lalu tempel di halaman edit gig Fiverr.</span></div>
+    <div class="seo-tabs" id="seoTabs"></div>
+    <div id="seoBody"></div>
+  </section>
+
+  <section class="panel">
+    <div class="sec-head"><h3>Peta peluang</h3><span class="note">Tiap titik satu kata kunci. Makin ke kiri atas, makin ramai dan makin mudah dimasuki.</span></div>
+    <div class="opp-wrap">
+      <div class="opp-chart" id="oppChart"></div>
+      <aside class="opp-side">
+        <div class="legend" id="oppLegend"></div>
+        <h4>Kejar dulu</h4>
+        <ol class="opp-top" id="oppTop"></ol>
+      </aside>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="sec-head"><h3>Peta posisi</h3><span class="note">Klik baris untuk melihat audit SEO dan pesaing. Posisi dihitung termasuk gig iklan, karena pembeli juga melihatnya.</span></div>
+    <div class="fv-tablewrap"><table class="fv-table" id="map"></table></div>
+  </section>
+
+  <section class="panel" id="detail" hidden></section>
+
+  <div class="fv-cols">
+    <section class="panel">
+      <h3>Gig saya</h3>
+      <p class="note">Judul, tag, dan deskripsi dibaca dari halaman gig. Kalau belum terbaca, isi sendiri supaya audit SEO lengkap.</p>
+      <div id="gigs"></div>
+    </section>
+    <section class="panel">
+      <h3>Tambah kata kunci</h3>
+      <label class="f">Kata kunci yang diketik pembeli</label>
+      <input type="text" id="kwQ" placeholder="misalnya vtuber model live2d">
+      <label class="f">Jasa</label>
+      <select id="kwSvc"></select>
+      <label class="f">Gig yang mau diukur</label>
+      <select id="kwGig"></select>
+      <div class="row"><button class="btn sm pri" id="kwAdd">Tambah dan cek</button></div>
+      <h3 style="margin-top:18px">Pengaturan</h3>
+      <div class="safegrid">
+        <label>Buka 1 halaman tiap (menit, minimal 5)<input type="number" id="cEvery" min="5"></label>
+        <label>Cari sampai halaman ke-<input type="number" id="cPages" min="1" max="5"></label>
+        <label>Cek ulang tiap kata kunci setelah (jam)<input type="number" id="cStale" min="6"></label>
+        <label>Username Fiverr<input type="text" id="cMe"></label>
+      </div>
+      <div class="row"><button class="btn sm pri" id="cSave">Simpan</button></div>
+      <h3 style="margin-top:18px">Catatan</h3>
+      <div class="note log" id="log"></div>
+    </section>
+  </div>
+</main>
+<script src="fiverr-core.js"></script>
+<script src="fiverr.js"></script>
+</body>
+</html>

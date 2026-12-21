@@ -191,6 +191,63 @@ Semua angka bisa diubah di Pengaturan penyaring, bagian "Batas aman membalas". S
 
 Supaya makin aman, ubah sedikit kalimatnya sebelum menekan Post, misalnya sebut nama karakternya atau detail dari permintaannya.
 
+## Radar Reddit (calon klien dari Reddit)
+
+Buka lewat tombol REDDIT di bagian atas dashboard. Radar ini mencari orang di Reddit yang sedang cari artist untuk lima jasa saja: anime art (termasuk chibi), VTuber, PNGTuber, PFP, dan character sheet atau ref sheet.
+
+Syaratnya cuma satu: kamu sudah login di reddit.com di Chrome yang sama. Radar membaca Reddit memakai login itu, satu permintaan per menit, jadi aman dari batas Reddit.
+
+Yang dibaca radar:
+
+- Subreddit cari artist (HungryArtists, commissions, hireanartist, artcommissions, dan beberapa lainnya), dicek tiap 2 menit.
+- Subreddit VTuber dan PNGTuber (vtubers, VirtualYoutubers, PNGTuber, NewTubers, dan lainnya), dicek tiap 5 menit.
+- Subreddit karakter (characterdrawing, DrawForMe, OCs, forhire), dicek tiap 6 menit.
+- Empat pencarian Reddit untuk VTuber, PNGTuber, PFP atau anime, dan character sheet, masing-masing tiap 15 menit.
+
+Daftar ini bisa kamu ubah di kotak Sumber. Subreddit ditulis seperti `/r/HungryArtists+commissions/new`, pencarian ditulis seperti `/search?q=pngtuber commission`.
+
+Postingan yang dibuang:
+
+- Artist yang menawarkan jasa, misalnya judul [For Hire] atau [FH], atau tulisan "comms open".
+- Permintaan gratis, revenue share, atau bayar pakai exposure.
+- Permintaan di luar jasa kamu, misalnya model 3D, VRM, logo, tattoo, atau web.
+- Postingan pamer karya, diskusi, dan NSFW (NSFW bisa dinyalakan di Pengaturan).
+- Postingan yang lebih tua dari 72 jam.
+
+Setiap kartu menunjukkan jasa yang dicari, budget kalau disebut, cara klien ingin dihubungi (komentar atau DM), umur dan karma akun pemosting, dan jumlah komentar. Akun yang baru dibuat beberapa hari, karma sangat kecil, atau yang menyebut Telegram, WhatsApp, kripto atau cek turun skornya, karena itu pola penipu yang sering muncul di Reddit.
+
+Cara membalas:
+
+1. Klik Salin komentar dan buka post. Komentar dari template sudah tersalin, tinggal tempel di kolom komentar Reddit lalu kirim.
+2. Atau klik Kirim DM. Halaman kirim pesan Reddit terbuka dengan teks yang sudah terisi. Kamu tetap yang menekan Send.
+3. Baca dulu aturan subredditnya. Beberapa subreddit melarang artist mengirim DM kalau klien tidak memintanya.
+
+Tiap 10 menit radar membaca komentar terbaru dari akun u/AkiraYui_12. Postingan yang sudah kamu komentari otomatis pindah ke Sudah dibalas. Username bisa diganti di Pengaturan.
+
+Notifikasi Reddit muncul di desktop dengan judul "Reddit r/nama: jenis jasa", dan ikut terkirim ke HP lewat dashboard online dan ntfy kalau keduanya sudah dinyalakan. Mengetuk notifikasi di HP langsung membuka postingan Reddit. Lead Reddit yang belum dilihat juga ikut dihitung di angka pada ikon ekstensi.
+
+Lead Reddit belum ikut tampil di dashboard online. Untuk sekarang semuanya ada di halaman Radar Reddit di laptop.
+
+## Radar SEO Fiverr (posisi gig dan riset kata kunci)
+
+Buka dashboard, lalu klik **FIVERR SEO** di menu atas. Setelah memuat ulang ekstensi (versi 3.10.0), radar mulai bekerja sendiri:
+
+- **Hanya gig yang ada di Fiverr.** Ada 26 kata kunci bawaan untuk 4 gig di fiverr.com/akira_yui12: VTuber Live2D, Chibi VTuber, PNGTuber, dan Furry art (link gig ini masih "anime pfp", tapi judul dan tagnya sekarang furry). Kata kunci yang kamu tambahkan sendiri ikut gig yang kamu pilih; kalau belum dipasangkan ke gig, masuk kelompok "Lainnya".
+- **Dashboard per gig.** Satu kartu untuk tiap gig (dengan link ke gignya): ramai atau tidak, persaingan, posisi terbaik, berapa kata kunci yang sudah di halaman 1, skor SEO gig, kata kunci terbaik, dan saran singkat. Klik kartu untuk melihat kata kunci gig itu saja.
+- **Peta peluang.** Grafik semua kata kunci: makin ke atas makin ramai, makin ke kanan makin ketat. Kotak hijau kiri atas ("Kejar dulu") berisi kata yang paling layak dipakai di judul dan tag. Warna titik: biru = gigmu sudah di halaman 1, oranye = punya gig tapi belum di halaman 1, hijau = belum dipasangkan ke gig. Di sampingnya ada daftar 8 kata kunci yang paling layak dikejar.
+- **Peta posisi.** Untuk tiap kata kunci, radar membuka halaman pencarian Fiverr di jendela Chrome yang diminimalkan, mencari gig akira_yui12 sampai halaman 3, mencatat posisinya, lalu menutup jendelanya. Kata kunci yang belum dipasangkan ke gig cukup halaman 1. Satu halaman tiap 20 menit, dan tiap kata kunci dicek ulang setiap 36 jam, jadi putaran pertama butuh sekitar setengah sampai satu hari. Kolom Riwayat menunjukkan naik turunnya posisi.
+- **Ramai atau tidak.** Dari halaman 1 radar menghitung jumlah gig pesaing, apakah Fiverr menganggapnya kata populer, jumlah gig iklan (ada iklan berarti ada pembeli), ulasan gig teratas, dan berapa banyak gig dengan ulasan sedikit yang masih bisa masuk halaman 1. Hasilnya: Ramai, Sedang atau Sepi, dengan saran apakah layak dikejar.
+- **Audit SEO.** Klik baris kata kunci untuk melihat apakah gig yang diukur sudah memuat kata itu di judul, tag dan deskripsi, apakah kategorinya sama dengan gig teratas, dan kata apa yang dipakai pesaing tapi belum ada di gigmu.
+- **Ide kata kunci.** Saran pencarian Fiverr dan frasa dari judul gig teratas. Klik untuk menambahkannya ke riset.
+- **Saran judul dan SEO.** Untuk tiap gig: 3 saran judul (sudah dihitung maksimal 80 huruf), 5 tag, dan kalimat pembuka deskripsi, semuanya disusun dari kata kunci gig itu yang paling ramai saat terakhir dicek. Ada tombol Salin untuk menempelkannya di halaman edit gig Fiverr, dan daftar yang perlu dibenahi (kata ramai yang belum ada di judul, slot tag kosong, deskripsi yang tidak menyebut kata utama, subkategori yang berbeda dari gig teratas). Ganti judul sekali saja lalu tunggu beberapa hari sebelum menilai hasilnya.
+- **Gig saya.** Judul, tag dan deskripsi dibaca saat halaman gig terbuka. Kalau belum terbaca, buka gignya sekali atau isi sendiri.
+
+Setiap pencarian yang kamu buka sendiri di Fiverr juga ikut dicatat.
+
+Kalau Fiverr menampilkan halaman verifikasi ("It needs a human touch"), radar langsung berhenti dan memberi notifikasi. Klik notifikasinya, selesaikan verifikasinya sendiri, lalu radar lanjut. Radar tidak pernah mengisi verifikasi itu. Kalau verifikasi sering muncul, naikkan jeda di Pengaturan (misalnya 40 menit).
+
+Posisi di Fiverr berbeda untuk tiap pembeli (negara, riwayat, login), jadi anggap angkanya perkiraan. Yang penting arah naik turunnya.
+
 ## Batasan
 
 - Pemindai hanya jalan di Chrome (atau Edge) di laptop atau PC. Dari HP, pakai dashboard online.

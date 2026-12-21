@@ -1,0 +1,40 @@
+/* Halaman Radar Reddit. Warna dan komponen dasar dari dashboard.css. */
+.rd{max-width:1400px;margin:0 auto;background:var(--ice);border-radius:28px;padding:24px 28px 34px;box-shadow:0 20px 60px rgba(20,100,170,.25);display:flex;flex-direction:column;gap:16px}
+.rd-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.rd-top h1{margin:4px 0;font-size:24px;color:#34465c}
+.rd-top .note{max-width:780px;margin:0}
+.crumb a{color:var(--muted);text-decoration:none}
+.rd-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rd-sum{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.tile{display:flex;flex-direction:column;padding:14px 16px}
+.tile b{font-size:26px;color:#34465c;line-height:1.1}
+.tile span{font-weight:600;font-size:13px}
+.tile small{color:var(--muted);font-size:11px}
+.rd-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rd-bar #search{margin-left:auto;width:300px;max-width:100%;border:0;border-radius:12px;padding:9px 14px;background:#fff;box-shadow:var(--shadow-s);outline:none;color:var(--text)}
+.rd-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{border:0;border-radius:12px;padding:6px 12px;background:#fff;color:#5b6d82;font-weight:600;font-size:12px;cursor:pointer;box-shadow:var(--shadow-s)}
+.fchip span{margin-left:6px;background:var(--ice);color:var(--sky3);padding:0 7px;border-radius:8px;font-size:11px}
+.fchip.on{background:linear-gradient(90deg,var(--sky),var(--sky2));color:#fff}
+.fchip.on span{background:rgba(255,255,255,.3);color:#fff}
+.rd-cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.rd .card .who{align-items:flex-start}
+.rd .sub{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;flex:0 0 46px;background:linear-gradient(135deg,#ff8a4c,#ff5a1f);color:#fff;font-weight:800;font-size:13px;box-shadow:var(--shadow-s)}
+.rd .ttl{color:#34465c;font-weight:700;font-size:15px;text-decoration:none;line-height:1.35}
+.rd .ttl:hover{text-decoration:underline}
+.rd .txt{max-height:150px;overflow:hidden;position:relative;margin-top:8px;font-size:13px}
+.rd .txt.open{max-height:none}
+.rd .more{border:0;background:none;color:var(--sky3);cursor:pointer;font-size:12px;padding:4px 0}
+.rd .fact.want{background:#e3f3fd;color:#1d7fbf;font-weight:700}
+.rd .fact.money{background:#dcf6ec;color:#1d8a63;font-weight:700}
+.rd .fact.how{background:var(--peach);color:#a8611d;font-weight:700}
+.rd .score{margin-left:auto;font-size:11px;font-weight:800;padding:4px 12px;border-radius:10px;white-space:nowrap}
+.rd .s-hi{background:#dcf7ec;color:#16996b}.rd .s-mid{background:#fff1da;color:#c77d0e}.rd .s-lo{background:#ffe3ea;color:#d63d61}
+.rd .thumb{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-top:8px}
+.rd-log{max-height:220px}
+.rd-log div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.src{display:grid;grid-template-columns:auto 1fr 64px auto;gap:6px;align-items:center;margin-bottom:8px;padding:8px;border-radius:12px;background:var(--ice2)}
+.src input[type=text],.src input[type=number]{padding:5px 7px;font-size:12px;background:#fff}
+.src .path{grid-column:1/-1;font-family:Consolas,monospace;font-size:11px}
+code{background:var(--ice2);padding:0 4px;border-radius:4px;font-size:11px}
+@media (max-width:1100px){.rd-cols{grid-template-columns:1fr}.rd-sum{grid-template-columns:repeat(2,1fr)}}

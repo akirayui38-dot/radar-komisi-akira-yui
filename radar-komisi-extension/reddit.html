@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar Reddit</title>
+<link rel="icon" href="icons/icon48.png">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="reddit.css">
+</head>
+<body>
+<main class="rd">
+  <header class="rd-top">
+    <div>
+      <div class="crumb"><a href="dashboard.html">DASHBOARD</a> / <b>Radar Reddit</b></div>
+      <h1>Calon klien dari Reddit</h1>
+      <p class="note">Radar membaca subreddit cari artist dan pencarian Reddit memakai login Reddit di Chrome ini, satu permintaan per menit. Yang masuk hanya orang yang mencari <b>anime art, VTuber, PNGTuber, PFP atau character sheet</b>. Postingan yang sudah kamu komentari dari akun <b id="meName">u/AkiraYui_12</b> otomatis ditandai sudah dibalas.</p>
+    </div>
+    <div class="rd-ctrl">
+      <span class="pill"><span class="dot" id="dot"></span><span id="statusTxt">Memuat</span></span>
+      <button class="btn sm pri" id="scanNow">Pindai sekarang</button>
+      <button class="btn sm" id="toggle">Jeda</button>
+    </div>
+  </header>
+
+  <section class="rd-sum" id="summary"></section>
+
+  <div class="rd-bar">
+    <nav class="rd-chips" id="wantChips" aria-label="Jenis jasa"></nav>
+    <nav class="rd-chips" id="viewChips" aria-label="Status"></nav>
+    <input type="text" id="search" placeholder="Cari judul, subreddit atau username">
+  </div>
+
+  <div class="rd-cols">
+    <section class="leads" id="leads"></section>
+    <aside class="side">
+      <section class="panel box">
+        <h3>Catatan pindai</h3>
+        <div class="note log rd-log" id="log"></div>
+        <div class="row"><button class="btn sm" id="seenAll">Tandai semua sudah dilihat</button><button class="btn sm" id="checkMine">Cek komentar saya</button></div>
+      </section>
+      <section class="panel box">
+        <h3>Template balasan</h3>
+        <p class="note">{a|b} dipilih acak, {name} username klien, {jenis} jasa yang dicari, {sub} subreddit, {link} link Fiverr.</p>
+        <label class="f">Komentar di postingan</label>
+        <textarea id="tComment" rows="5"></textarea>
+        <label class="f">Pesan pribadi (DM)</label>
+        <textarea id="tDm" rows="6"></textarea>
+        <div class="row"><button class="btn sm pri" id="tSave">Simpan template</button></div>
+      </section>
+      <section class="panel box">
+        <h3>Pengaturan</h3>
+        <div class="safegrid">
+          <label>Username Reddit kamu<input type="text" id="cMe"></label>
+          <label>Skor minimal (0 sampai 100)<input type="number" id="cMin" min="0" max="100"></label>
+          <label>Bunyikan postingan di bawah (menit)<input type="number" id="cNotifyAge" min="10"></label>
+          <label>Abaikan postingan lebih tua dari (jam)<input type="number" id="cMaxAge" min="6"></label>
+        </div>
+        <div class="row"><label><input type="checkbox" id="cNsfw"> Sembunyikan NSFW</label><label><input type="checkbox" id="cNotify"> Notifikasi</label></div>
+        <h3 style="margin-top:16px">Sumber</h3>
+        <p class="note">Subreddit ditulis <code>/r/a+b+c/new</code>, pencarian ditulis <code>/search?q=...</code>.</p>
+        <div id="sources"></div>
+        <div class="row"><button class="btn sm" id="addSrc">Tambah sumber</button><button class="btn sm" id="resetSrc">Kembalikan bawaan</button></div>
+        <div class="row"><button class="btn sm pri" id="cSave">Simpan pengaturan</button><button class="btn sm" id="wipe">Hapus semua lead Reddit</button></div>
+      </section>
+    </aside>
+  </div>
+</main>
+<script src="reddit-core.js"></script>
+<script src="reddit.js"></script>
+</body>
+</html>

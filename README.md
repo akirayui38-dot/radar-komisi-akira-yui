@@ -9,6 +9,8 @@ Fitur utama:
 - Notifikasi desktop yang menetap, pengingat, dan notifikasi HP lewat ntfy
 - Tombol balas dengan template bervariasi dan contoh karya yang cocok terlampir otomatis
 - Batas aman supaya akun tidak terlihat seperti bot promosi (jeda, batas per jam dan per hari)
+- Radar Reddit: postingan [Hiring] dan permintaan di subreddit VTuber, PNGTuber dan karakter untuk anime art, VTuber, PNGTuber, PFP dan character sheet, dengan cek umur akun, budget, dan tanda penipu
+- Radar SEO Fiverr: peta posisi gig per kata kunci, penilaian ramai atau sepi, audit SEO judul, tag dan deskripsi, serta ide kata kunci
 - Dashboard online untuk HP dan laptop lain lewat Supabase: https://akirayui38-dot.github.io/radar-komisi-akira-yui/web/
 
 Tombol Post di X tetap ditekan sendiri.
