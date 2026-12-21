@@ -304,6 +304,8 @@
         // Nilai ulang semua lead dengan pengaturan baru
         v.leads.forEach((l) => { l.a = R.analyze(l, v.cfg, v.authors[l.author]); });
       } else if (m.type === 'redditRescore') {
+        // Template bawaan lama diganti yang memakai link portofolio. Template yang sudah kamu ubah tidak disentuh.
+        ['comment', 'dm'].forEach((k) => { if (v.cfg[k] === R.OLD_TEMPLATES[k]) v.cfg[k] = R.DEFAULTS[k]; });
         // Subreddit komisi furry ditambahkan ke sumber "Subreddit cari artist" yang sudah tersimpan.
         const hs = v.cfg.sources.find((s) => s.name === 'Subreddit cari artist' && /^\/r\/HungryArtists\+/i.test(s.path || ''));
         if (hs && !/furrycommissions/i.test(hs.path)) hs.path = hs.path.replace(/\/new\s*$/, '+furrycommissions/new');

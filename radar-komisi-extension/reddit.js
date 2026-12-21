@@ -101,6 +101,7 @@
       <div class="acts">
         <button class="btn sm pri" data-act="comment">Salin komentar dan buka post</button>
         <button class="btn sm pink" data-act="dm">Kirim DM</button>
+        <button class="btn sm" data-act="port" title="${esc(R.portfolioUrl(a.want))}">Salin link portofolio</button>
         <button class="btn sm" data-act="done">${l.repliedAt ? 'Batal dibalas' : 'Tandai dibalas'}</button>
         <button class="btn sm" data-act="${l.ignoredAt ? 'restore' : 'ignore'}">${l.ignoredAt ? 'Kembalikan' : 'Abaikan'}</button>
       </div>
@@ -168,6 +169,11 @@
       paint();
       return;
     }
+    if (act === 'port') {
+      await navigator.clipboard.writeText(R.portfolioUrl(l.a.want));
+      toast('Link portofolio disalin.');
+      return;
+    }
     if (act === 'dm') {
       const msg = R.fill(v.cfg.dm, l, l.a.want);
       const subject = `About your ${l.a.want.map(R.labelOf).join(' / ') || 'art'} post`;
@@ -212,6 +218,20 @@
     toast('Pengaturan disimpan.');
   };
   $('#wipe').onclick = async () => { if (!confirm('Hapus semua lead Reddit? Lead akan terkumpul lagi dari pindai berikutnya.')) return; v = await send({ type: 'redditWipe' }); paint(); };
+
+  // Daftar link portofolio, satu per bagian, masing-masing dengan tombol salin.
+  const PORT_PARTS = [['', 'Semua karya'], ['vtuber', 'VTuber'], ['pngtuber', 'PNGTuber'], ['pfp', 'PFP'], ['sheet', 'Character sheet'], ['chibi', 'Chibi dan emote'], ['furry', 'Furry']];
+  $('#port').innerHTML = PORT_PARTS.map(([h, name]) => {
+    const url = R.PORTFOLIO + (h ? '#' + h : '');
+    return `<div class="port-row"><span><b>${name}</b><small>${esc(url.replace('https://', ''))}</small></span><button class="btn sm" data-url="${esc(url)}">Salin</button></div>`;
+  }).join('');
+  $('#port').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-url]');
+    if (!b) return;
+    await navigator.clipboard.writeText(b.dataset.url);
+    toast('Link disalin.');
+  });
+  $('#portOpen').href = R.PORTFOLIO;
 
   chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.rd) { v = ch.rd.newValue; if (v) { v.cfg = Object.assign({}, R.DEFAULTS, v.cfg); paint(); } } });
   setInterval(() => { if (v) { paintStatus(); } }, 30000);

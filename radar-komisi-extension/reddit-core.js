@@ -6,6 +6,19 @@
 
   const ME = 'AkiraYui_12';
   const FIVERR_LINK = 'fiverr.com/akira_yui12';
+  // Banyak subreddit menghapus komentar berisi link Fiverr, jadi {link} memakai halaman portofolio ini.
+  const PORTFOLIO = 'https://akirayui38-dot.github.io/radar-komisi-akira-yui/portfolio/';
+  // Bagian portofolio yang dibuka lebih dulu, mengikuti jasa yang dicari. Yang lebih spesifik didahulukan.
+  const PORT_ORDER = [['furry', 'furry'], ['pngtuber', 'pngtuber'], ['pfp', 'pfp'], ['sheet', 'sheet'], ['vtuber', 'vtuber'], ['anime', 'chibi']];
+  function portfolioUrl(want) {
+    const hit = PORT_ORDER.find(([k]) => (want || []).includes(k));
+    return PORTFOLIO + (hit ? '#' + hit[1] : '');
+  }
+  // Template bawaan lama (masih menyebut harga dan dulu berisi link Fiverr). Diganti otomatis kalau belum kamu ubah.
+  const OLD_TEMPLATES = {
+    comment: "{Hi|Hello|Hey} u/{name}! {I'm Yui, an anime-style artist|Yui here, I draw anime-style characters} and {I'd love to work on this|this sounds like a really fun project} {♡|^-^|:)} I do {jenis}. {Portfolio and prices|Samples and prices}: {link} {Happy to talk details in DM!|Feel free to DM me for details!}",
+    dm: "{Hi|Hello} {name}! I saw your post on r/{sub} about {jenis}. I'm Yui, I draw anime-style VTuber, PNGTuber, PFP and character sheet art. You can see my work and prices here: {link}\n\nIf you share your references and budget, I can tell you what fits and how long it takes. {Thank you!|Have a nice day!}"
+  };
 
   /* ---------- sumber yang dipindai ---------- */
   // Satu sumber = satu permintaan ke Reddit. Beberapa subreddit digabung dengan "+" supaya hemat permintaan.
@@ -29,9 +42,10 @@
     notifyMaxAgeMin: 180,  // hanya bunyikan postingan yang umurnya di bawah ini
     maxAgeHours: 72,       // postingan lebih tua dari ini tidak dimasukkan
     sources: SOURCES,
-    // {a|b} dipilih acak, {name} username Reddit klien, {jenis} jenis jasa yang dicari, {link} link Fiverr.
-    comment: "{Hi|Hello|Hey} u/{name}! {I'm Yui, an anime-style artist|Yui here, I draw anime-style characters} and {I'd love to work on this|this sounds like a really fun project} {♡|^-^|:)} I do {jenis}. {Portfolio and prices|Samples and prices}: {link} {Happy to talk details in DM!|Feel free to DM me for details!}",
-    dm: "{Hi|Hello} {name}! I saw your post on r/{sub} about {jenis}. I'm Yui, I draw anime-style VTuber, PNGTuber, PFP and character sheet art. You can see my work and prices here: {link}\n\nIf you share your references and budget, I can tell you what fits and how long it takes. {Thank you!|Have a nice day!}"
+    // {a|b} dipilih acak, {name} username Reddit klien, {jenis} jenis jasa yang dicari,
+    // {link} halaman portofolio (langsung ke bagian jasa yang dicari), {fiverr} link Fiverr.
+    comment: "{Hi|Hello|Hey} u/{name}! {I'm Yui, an anime-style artist|Yui here, I draw anime-style characters} and {I'd love to work on this|this sounds like a really fun project} {♡|^-^|:)} I do {jenis}. {You can see my portfolio here|Some of my work}: {link} {Happy to talk details in DM!|Feel free to DM me for details!}",
+    dm: "{Hi|Hello} {name}! I saw your post on r/{sub} about {jenis}. I'm Yui, I draw anime-style VTuber, PNGTuber, PFP, character sheet and furry art. You can see my work here: {link}\n\nIf you share your references and budget, I can tell you the price and how long it takes. {Thank you!|Have a nice day!}"
   };
 
   /* ---------- jenis jasa yang dicari ---------- */
@@ -217,7 +231,8 @@
       .replace(/\{name\}/g, p.author || 'there')
       .replace(/\{sub\}/g, p.sub || '')
       .replace(/\{jenis\}/g, jenis)
-      .replace(/\{link\}/g, FIVERR_LINK);
+      .replace(/\{link\}/g, portfolioUrl(want))
+      .replace(/\{fiverr\}/g, FIVERR_LINK);
   }
 
   // Ubah path sumber menjadi URL .json lengkap.
@@ -228,7 +243,7 @@
     return base + p.replace(/\/?$/, '') + '.json?limit=60&raw_json=1';
   }
 
-  const RedditCore = { ME, FIVERR_LINK, SOURCES, DEFAULTS, WANT, wants, labelOf, parseListing, analyze, parseAbout, commentedPostIds, fill, sourceUrl };
+  const RedditCore = { ME, FIVERR_LINK, PORTFOLIO, portfolioUrl, OLD_TEMPLATES, SOURCES, DEFAULTS, WANT, wants, labelOf, parseListing, analyze, parseAbout, commentedPostIds, fill, sourceUrl };
   g.RedditCore = RedditCore;
   if (typeof module !== 'undefined' && module.exports) module.exports = RedditCore;
 })(typeof self !== 'undefined' ? self : this);

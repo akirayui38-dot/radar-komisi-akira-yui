@@ -234,6 +234,25 @@ Cara membalas:
 2. Atau klik Kirim DM. Halaman kirim pesan Reddit terbuka dengan teks yang sudah terisi. Kamu tetap yang menekan Send.
 3. Baca dulu aturan subredditnya. Beberapa subreddit melarang artist mengirim DM kalau klien tidak memintanya.
 
+### Halaman portofolio untuk Reddit
+
+Banyak subreddit menghapus komentar yang berisi link Fiverr. Karena itu komentar dan DM dari radar Reddit memakai link halaman portofolio:
+
+https://akirayui38-dot.github.io/radar-komisi-akira-yui/portfolio/
+
+Halaman ini berbahasa Inggris. Isinya galeri karya per jenis (VTuber, PNGTuber, PFP, character sheet, chibi dan emote, furry), tombol "Message me on Reddit" yang membuka DM ke u/AkiraYui_12, link profil Reddit dan X, langkah cara order, dan link Fiverr kecil di bagian bawah. Link Fiverr hanya ada di dalam halaman, jadi tidak pernah tertulis di komentarmu.
+
+Link bisa langsung membuka bagian tertentu dengan tambahan di belakangnya, misalnya `#pngtuber`, `#vtuber`, `#pfp`, `#sheet`, `#chibi` atau `#furry`. Radar memilih bagiannya sendiri sesuai jasa yang dicari klien. Klien yang cari furry PNGTuber, misalnya, langsung melihat bagian furry dulu.
+
+Di halaman Radar Reddit:
+
+- Kotak "Portofolio untuk Reddit" berisi link tiap bagian, masing-masing dengan tombol Salin.
+- Setiap kartu lead punya tombol "Salin link portofolio" yang menyalin link ke bagian yang cocok.
+- Di template, {link} berarti link portofolio, dan {fiverr} berarti link Fiverr kalau suatu saat kamu perlu.
+- Template bawaan lama yang menyebut "prices" otomatis diganti template baru, kecuali kalau kamu pernah mengubahnya sendiri.
+
+Gambar di halaman portofolio diambil dari `radar-komisi-extension/img/samples`. Kalau kamu menambah gambar baru, kabari saya supaya gambar itu dimasukkan ke bagian yang sesuai di `portfolio/index.html`. Halaman ini baru bisa dibuka orang lain setelah perubahan di-push ke GitHub.
+
 Tiap 10 menit radar membaca komentar terbaru dari akun u/AkiraYui_12. Postingan yang sudah kamu komentari otomatis pindah ke Sudah dibalas. Username bisa diganti di Pengaturan.
 
 Notifikasi Reddit muncul di desktop dengan judul "Reddit r/nama: jenis jasa", dan ikut terkirim ke HP lewat dashboard online dan ntfy kalau keduanya sudah dinyalakan. Mengetuk notifikasi di HP langsung membuka postingan Reddit. Lead Reddit yang belum dilihat juga ikut dihitung di angka pada ikon ekstensi.
