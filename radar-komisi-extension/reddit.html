@@ -28,6 +28,7 @@
   <div class="rd-bar">
     <nav class="rd-chips" id="wantChips" aria-label="Jenis jasa"></nav>
     <nav class="rd-chips" id="viewChips" aria-label="Status"></nav>
+    <div class="rd-chips" id="strictToggle"></div>
     <input type="text" id="search" placeholder="Cari judul, subreddit atau username">
   </div>
 
@@ -38,6 +39,11 @@
         <h3>Catatan pindai</h3>
         <div class="note log rd-log" id="log"></div>
         <div class="row"><button class="btn sm" id="seenAll">Tandai semua sudah dilihat</button><button class="btn sm" id="checkMine">Cek komentar saya</button></div>
+      </section>
+      <section class="panel box">
+        <h3>Subreddit</h3>
+        <p class="note">Radar membaca aturan resmi tiap subreddit dan balasan AutoModerator ke komentarmu. <b>Ketat</b> berarti ada batasan link portofolio, syarat umur akun atau karma, wajib flair, atau AutoModerator pernah menghapus komentarmu di sana. Pilih sendiri kalau penilaiannya keliru.</p>
+        <div id="subs"></div>
       </section>
       <section class="panel box">
         <h3>Portofolio untuk Reddit</h3>
@@ -63,6 +69,9 @@
           <label>Abaikan postingan lebih tua dari (jam)<input type="number" id="cMaxAge" min="6"></label>
           <label>Buang postingan dengan komentar lebih dari<input type="number" id="cMaxCom" min="0" title="0 = tanpa batas"></label>
         </div>
+        <label class="f">Link portofolio untuk subreddit ketat (Carrd, ArtStation, atau situs portofolio lain)</label>
+        <input type="text" id="cAlt" placeholder="misalnya akirayui.carrd.co">
+        <p class="note">Kalau diisi, komentar dan DM di subreddit ketat memakai link ini, karena subreddit seperti r/HungryArtists hanya menerima situs portofolio tertentu.</p>
         <div class="row"><label><input type="checkbox" id="cNsfw"> Sembunyikan NSFW</label><label><input type="checkbox" id="cNotify"> Notifikasi</label></div>
         <h3 style="margin-top:16px">Sumber</h3>
         <p class="note">Subreddit ditulis <code>/r/a+b+c/new</code>, pencarian ditulis <code>/search?q=...</code>.</p>

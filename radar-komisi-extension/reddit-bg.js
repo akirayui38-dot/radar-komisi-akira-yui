@@ -9,11 +9,19 @@
   const AUTHOR_TTL = 24 * 36e5;
   const MINE_EVERY = 10 * 60000;
 
-  const blank = () => ({ cfg: JSON.parse(JSON.stringify(R.DEFAULTS)), leads: [], log: [], authors: {}, last: {}, mineAt: 0, backoffUntil: 0, scanning: null });
+  const blank = () => ({ cfg: JSON.parse(JSON.stringify(R.DEFAULTS)), leads: [], log: [], authors: {}, last: {}, mineAt: 0, backoffUntil: 0, scanning: null, subs: {} });
+  const RULES_TTL = 7 * 864e5;
+  const subKey = (name) => String(name || '').toLowerCase();
+  const subInfo = (v, name) => v.subs[subKey(name)];
+  const levelOf = (v, name) => R.subLevel(subInfo(v, name));
+  // Subreddit yang tidak dibunyikan: disembunyikan, atau ketat saat pilihan "sembunyikan yang ketat" aktif.
+  const quiet = (v, name) => { const lv = levelOf(v, name); return lv === 'sembunyi' || (v.cfg.hideStrict && lv === 'ketat'); };
   async function load() {
     const o = (await chrome.storage.local.get('rd')).rd;
     const v = Object.assign(blank(), o || {});
     v.cfg = Object.assign({}, R.DEFAULTS, v.cfg || {});
+    v.subs = v.subs || {};
+    Object.keys(R.SUB_SEED).forEach((k) => { if (!v.subs[k]) v.subs[k] = JSON.parse(JSON.stringify(R.SUB_SEED[k])); });
     if (!Array.isArray(v.cfg.sources) || !v.cfg.sources.length) v.cfg.sources = JSON.parse(JSON.stringify(R.SOURCES));
     return v;
   }
@@ -176,7 +184,8 @@
           entry.read = posts.length;
           entry.way = lastWay;
           if (r.html) entry.info = 'dibaca dari halaman old.reddit.com (judul saja)';
-          const fresh = await ingest(v, posts);
+          const fresh = (await ingest(v, posts)).filter((l) => !quiet(v, l.sub));
+          await fetchRules(v, posts);
           entry.added = fresh.length;
           if (fresh.length) await notify(v, fresh);
         }
@@ -211,6 +220,7 @@
         if (au) a = R.analyze(p, cfg, au);
       }
       if (a.score < cfg.minScore) continue;
+      if (levelOf(v, p.sub) === 'sembunyi') continue; // subreddit yang kamu sembunyikan tidak disimpan
       const rec = Object.assign({}, p, { a, foundAt: now });
       map.set(p.id, rec);
       added.push(rec);
@@ -225,6 +235,8 @@
   async function checkMine() {
     const v0 = await load();
     const r = await getJson(`/user/${encodeURIComponent(v0.cfg.me)}/comments`, { noHtml: true });
+    // Balasan ke komentarmu. mark=false supaya pesanmu tidak ikut tertandai sudah dibaca.
+    const inbox = await getJson('/message/comments?mark=false', { noHtml: true });
     await locked(async () => {
       const v = await load();
       v.mineAt = Date.now();
@@ -232,8 +244,35 @@
         const done = new Map(R.commentedPostIds(r.json).map((x) => [x.id, x.at]));
         v.leads.forEach((l) => { if (done.has(l.id) && !l.repliedAt) { l.repliedAt = done.get(l.id); l.seenAt = l.seenAt || Date.now(); l.auto = true; } });
       }
+      // Komentar yang dihapus AutoModerator: subreddit itu ditandai ketat, lengkap dengan alasannya.
+      if (inbox.json) {
+        for (const x of R.autoModRemovals(inbox.json)) {
+          const k = subKey(x.sub);
+          if (!k) continue;
+          const info = v.subs[k] || (v.subs[k] = { name: x.sub });
+          const prev = info.removed || { n: 0, at: 0 };
+          if (x.at > prev.at) info.removed = { n: prev.n + 1, at: x.at, reason: x.reason };
+        }
+      }
       await save(v);
     });
+  }
+
+  // Aturan resmi subreddit, paling banyak 2 subreddit per putaran, diperbarui seminggu sekali.
+  async function fetchRules(v, posts) {
+    const now = Date.now();
+    const leadSubs = new Set(v.leads.map((l) => subKey(l.sub)));
+    const names = [...new Map(posts.map((p) => [subKey(p.sub), p.sub])).entries()]
+      .filter(([k]) => k && !(v.subs[k] && v.subs[k].rules && now - v.subs[k].rules.at < RULES_TTL))
+      .sort((a, b) => (leadSubs.has(b[0]) ? 1 : 0) - (leadSubs.has(a[0]) ? 1 : 0))
+      .slice(0, 2);
+    for (const [k, name] of names) {
+      const r = await getJson(`/r/${encodeURIComponent(name)}/about/rules`, { noHtml: true });
+      const info = v.subs[k] || (v.subs[k] = { name });
+      info.name = name;
+      if (r.json) { const rules = R.parseRules(r.json); info.rules = R.classifyRules(rules); info.ruleNames = rules.map((x) => x.name).slice(0, 15); }
+      else info.rules = { count: 0, tags: [], level: 'belum', at: now - RULES_TTL + 6 * 36e5, fail: r.status || 0 }; // coba lagi 6 jam lagi
+    }
   }
 
   /* ---------- notifikasi ---------- */
@@ -321,6 +360,12 @@
         v.leads = v.leads.filter((l) => l.repliedAt || l.a.score >= v.cfg.minScore);
       } else if (m.type === 'redditResetSources') {
         v.cfg.sources = JSON.parse(JSON.stringify(R.SOURCES));
+      } else if (m.type === 'redditSub') {
+        // Pilihanmu sendiri untuk satu subreddit: aman, sedang, ketat, sembunyi, atau '' (otomatis).
+        const k = subKey(m.name);
+        const info = v.subs[k] || (v.subs[k] = { name: m.name });
+        info.manual = ['aman', 'sedang', 'ketat', 'sembunyi'].includes(m.manual) ? m.manual : '';
+        if (info.manual === 'sembunyi') v.leads = v.leads.filter((l) => subKey(l.sub) !== k || l.repliedAt);
       } else if (m.type === 'redditWipe') {
         v.leads = []; v.last = {};
       }

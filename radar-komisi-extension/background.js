@@ -277,10 +277,21 @@ function saveLeads(map) {
   return set({ leads: arr });
 }
 
+// Lead Reddit yang belum dilihat, tanpa subreddit yang disembunyikan atau yang ketat (kalau disembunyikan).
+async function redditUnseen() {
+  const rd = await get('rd', {});
+  const subs = rd.subs || {};
+  const hideStrict = !rd.cfg || rd.cfg.hideStrict !== false;
+  return (rd.leads || []).filter((l) => {
+    const lv = RedditCore.subLevel(subs[String(l.sub || '').toLowerCase()] || RedditCore.SUB_SEED[String(l.sub || '').toLowerCase()]);
+    return !l.seenAt && !l.ignoredAt && !l.repliedAt && lv !== 'sembunyi' && !(hideStrict && lv === 'ketat');
+  }).length;
+}
+
 async function updateBadge(leads) {
   if (!leads) leads = await get('leads', []);
   const n = leads.filter((l) => !l.seenAt && !l.ignoredAt && l.bot && l.bot.label !== 'bot' && l.bot.label !== 'engagement').length
-    + ((await get('rd', {})).leads || []).filter((l) => !l.seenAt && !l.ignoredAt && !l.repliedAt).length; // lead Reddit ikut dihitung
+    + (await redditUnseen()); // lead Reddit ikut dihitung
   chrome.action.setBadgeBackgroundColor({ color: '#ff8fc8' });
   chrome.action.setBadgeText({ text: n ? String(n > 99 ? '99+' : n) : '' });
 }

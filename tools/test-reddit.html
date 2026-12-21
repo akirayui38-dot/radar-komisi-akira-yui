@@ -84,6 +84,30 @@ const extra = [
       ['batas 0 berarti tanpa batas', at(500, { maxComments: 0 }).score >= RedditCore.DEFAULTS.minScore],
     ];
   })(),
+  ...(function () {
+    // Aturan contoh (ditulis sendiri, bukan salinan aturan subreddit sungguhan)
+    const rules = (arr) => RedditCore.classifyRules(RedditCore.parseRules({ rules: arr.map(([a, b]) => ({ short_name: a, description: b })) }));
+    const strictSub = rules([['Valid portfolio links only', 'Artists must link to a valid portfolio website. Social media links are not allowed.'], ['Be civil', ''], ['No unsolicited DMs', 'Do not DM buyers unless they ask.']]);
+    const ageSub = rules([['Account requirements', 'Your account must be older than 30 days with 50 combined karma.']]);
+    const easySub = rules([['Be nice', 'Treat others with respect.'], ['No NSFW', 'Keep it SFW.'], ['Stay on topic', '']]);
+    const midSub = rules([['No self-promotion', 'Do not advertise your commissions in posts.'], ['Be nice', '']]);
+    const inbox = { data: { children: [
+      { kind: 't1', data: { author: 'AutoModerator', subreddit: 'SomeArtSub', created_utc: 1797800000, body: 'Your comment has been removed because your link is not to a valid portfolio website. Please read the rules.' } },
+      { kind: 't1', data: { author: 'buyer123', subreddit: 'SomeArtSub', created_utc: 1797800100, body: 'Thanks, I removed the old post.' } },
+      { kind: 't1', data: { author: 'AutoModerator', subreddit: 'OtherSub', created_utc: 1797800200, body: 'Reminder: be nice.' } }
+    ] } };
+    const rem = RedditCore.autoModRemovals(inbox);
+    return [
+      ['aturan link portofolio = ketat', strictSub.level === 'ketat' && strictSub.tags.includes('link') && strictSub.tags.includes('nodm')],
+      ['syarat umur akun dan karma = ketat', ageSub.level === 'ketat' && ageSub.tags.includes('account')],
+      ['aturan ringan = aman', easySub.level === 'aman' && easySub.tags.length === 0],
+      ['larangan promosi saja = sedang', midSub.level === 'sedang'],
+      ['balasan AutoModerator yang menghapus terbaca, yang lain tidak', rem.length === 1 && rem[0].sub === 'SomeArtSub' && /not to a valid portfolio/.test(rem[0].reason)],
+      ['r/HungryArtists bawaan ketat, pilihan sendiri menang', RedditCore.subLevel(RedditCore.SUB_SEED.hungryartists) === 'ketat' && RedditCore.subLevel(Object.assign({}, RedditCore.SUB_SEED.hungryartists, { manual: 'aman' })) === 'aman'],
+      ['link dengan parameter', RedditCore.sourceUrl('/message/comments?mark=false') === 'https://www.reddit.com/message/comments.json?mark=false&limit=60&raw_json=1'],
+      ['link pengganti dipakai di template', RedditCore.fill('{link}', { author: 'a' }, ['pfp'], 'https://akira.carrd.co') === 'https://akira.carrd.co'],
+    ];
+  })(),
   ['link portofolio mengikuti jasa', RedditCore.portfolioUrl(['vtuber', 'furry']).endsWith('/portfolio/#furry') && RedditCore.portfolioUrl(['anime']).endsWith('#chibi') && RedditCore.portfolioUrl([]).endsWith('/portfolio/')],
   ['template memakai link portofolio, tanpa Fiverr', (function () { const t = RedditCore.fill(RedditCore.DEFAULTS.comment + ' ' + RedditCore.DEFAULTS.dm, { author: 'bob', sub: 'x' }, ['pngtuber']); return t.includes('/portfolio/#pngtuber') && !/fiverr/i.test(t); })()],
   ['commentedPostIds', RedditCore.commentedPostIds({ data: { children: [{ kind: 't1', data: { link_id: 't3_abc', created_utc: 1 } }] } })[0].id === 't3_abc'],

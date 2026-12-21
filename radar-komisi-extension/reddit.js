@@ -31,6 +31,25 @@
   const inWant = (l) => want === 'all' || (l.a && l.a.want.includes(want));
   const inSearch = (l) => !q || `${l.title} ${l.body} ${l.sub} ${l.author}`.toLowerCase().includes(q);
 
+  /* ---------- tingkat aturan subreddit ---------- */
+  const subKey = (n) => String(n || '').toLowerCase();
+  const subInfo = (n) => (v.subs || {})[subKey(n)] || R.SUB_SEED[subKey(n)];
+  const levelOf = (n) => R.subLevel(subInfo(n));
+  const hidden = (l) => { const lv = levelOf(l.sub); return lv === 'sembunyi' || (v.cfg.hideStrict && lv === 'ketat'); };
+  // Lead yang tampil. Lead dari subreddit yang disembunyikan tetap tersimpan, hanya tidak ditampilkan.
+  const shown = () => v.leads.filter((l) => !hidden(l));
+  // Alasan tingkat sebuah subreddit, untuk keterangan di kartu dan di daftar subreddit.
+  function subReasons(n) {
+    const info = subInfo(n) || {};
+    const out = [];
+    if (info.manual) out.push('Kamu tandai ' + R.LEVEL_NAME[info.manual].toLowerCase());
+    if (info.removed && info.removed.n) out.push(`AutoModerator pernah menghapus komentarmu (${info.removed.n}x): ${info.removed.reason || ''}`);
+    if (info.rules && info.rules.count) out.push(`${info.rules.count} aturan` + (info.rules.tags.length ? ': ' + info.rules.tags.map(R.tagLabel).join(', ') : ''));
+    return out;
+  }
+  // Subreddit ketat yang membatasi link: pakai link portofolio pengganti kalau sudah diisi.
+  const linkFor = (l) => (levelOf(l.sub) === 'ketat' && v.cfg.altPortfolio ? v.cfg.altPortfolio : '');
+
   /* ---------- status dan ringkasan ---------- */
   function paintStatus() {
     const dot = $('#dot');
@@ -47,7 +66,7 @@
   }
   function paintSummary() {
     const day = Date.now() - 864e5;
-    const L = v.leads;
+    const L = shown();
     const tiles = [
       [L.filter(VIEWS.baru.f).length, 'Perlu dibalas', 'belum dibalas atau diabaikan'],
       [L.filter((l) => l.foundAt > day).length, 'Ketemu 24 jam', 'lead baru hari ini'],
@@ -58,10 +77,14 @@
     $('#summary').innerHTML = tiles.map(([n, t, s]) => `<div class="panel tile"><b>${n}</b><span>${t}</span><small>${s}</small></div>`).join('');
   }
   function paintChips() {
-    const L = v.leads.filter(VIEWS[view].f);
+    const L = shown().filter(VIEWS[view].f);
     const chip = (key, label, n, cur) => `<button class="fchip ${cur === key ? 'on' : ''}" data-k="${key}">${label}<span>${n}</span></button>`;
     $('#wantChips').innerHTML = chip('all', 'Semua jasa', L.length, want) + R.WANT.map((w) => chip(w.key, w.label, L.filter((l) => l.a && l.a.want.includes(w.key)).length, want)).join('');
-    $('#viewChips').innerHTML = Object.entries(VIEWS).map(([k, x]) => chip(k, x.name, v.leads.filter(x.f).filter(inWant).length, view)).join('');
+    $('#viewChips').innerHTML = Object.entries(VIEWS).map(([k, x]) => chip(k, x.name, shown().filter(x.f).filter(inWant).length, view)).join('');
+    // Saringan subreddit ketat, dengan jumlah lead yang sedang disembunyikan.
+    const nStrict = v.leads.filter((l) => levelOf(l.sub) === 'ketat' && VIEWS[view].f(l)).length;
+    $('#strictToggle').innerHTML = `<label class="fchip ${v.cfg.hideStrict ? 'on' : ''}"><input type="checkbox" ${v.cfg.hideStrict ? 'checked' : ''}> Sembunyikan subreddit ketat<span>${nStrict}</span></label>`;
+    $('#strictToggle input').onchange = async (e) => { v = await send({ type: 'redditCfg', cfg: { hideStrict: e.target.checked } }); paint(); };
     $('#wantChips').querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { want = b.dataset.k; paint(); });
     $('#viewChips').querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { view = b.dataset.k; paint(); });
   }
@@ -84,13 +107,16 @@
     ].join('');
     const why = [...a.flags.map((x) => `<span>${esc(x)}</span>`), ...a.good.map((x) => `<span class="g">${esc(x)}</span>`)].join('');
     const body = l.body.trim();
+    const lv = levelOf(l.sub);
+    const subTip = subReasons(l.sub).join('\n') || 'Aturan subreddit ini belum dibaca';
+    const subNote = lv === 'ketat' ? `<div class="subnote">r/${esc(l.sub)} ketat. ${esc(subReasons(l.sub).join('. '))}${v.cfg.altPortfolio ? ' Komentar memakai link portofolio pengganti.' : ' Isi link portofolio pengganti (Carrd atau ArtStation) di Pengaturan sebelum membalas di sini.'}</div>` : '';
     return `<article class="card ${isNew ? 'new' : ''} ${l.repliedAt || l.ignoredAt ? 'done' : ''}" data-id="${esc(l.id)}">
       ${urgent ? '<span class="urgent">SEGAR, BALAS CEPAT</span>' : ''}${isNew ? '<span class="newtag">BARU</span>' : ''}
       <div class="who">
         <div class="sub">r/</div>
         <div class="meta">
           <a class="ttl" href="${esc(l.url)}" target="_blank" rel="noopener" data-act="open">${esc(l.title)}</a>
-          <span class="hd">r/${esc(l.sub)} · <a href="https://www.reddit.com/user/${encodeURIComponent(l.author)}" target="_blank" rel="noopener">u/${esc(l.author)}</a> · ${ago(l.createdAt)}</span>
+          <span class="hd"><a href="https://www.reddit.com/r/${encodeURIComponent(l.sub)}/about/rules" target="_blank" rel="noopener" title="Buka aturan subreddit">r/${esc(l.sub)}</a> <span class="lv lv-${lv}" title="${esc(subTip)}">${R.LEVEL_NAME[lv]}</span> · <a href="https://www.reddit.com/user/${encodeURIComponent(l.author)}" target="_blank" rel="noopener">u/${esc(l.author)}</a> · ${ago(l.createdAt)}</span>
         </div>
         <span class="score ${cls}" title="Skor kecocokan">${a.score}</span>
       </div>
@@ -98,17 +124,18 @@
       ${body ? `<div class="txt ${open.has(l.id) ? 'open' : ''}">${esc(body)}</div>${body.length > 350 ? `<button class="more" data-act="more">${open.has(l.id) ? 'Ringkas' : 'Baca semua'}</button>` : ''}` : ''}
       ${l.image ? `<img class="thumb" src="${esc(l.image)}" alt="Gambar di postingan" loading="lazy" referrerpolicy="no-referrer">` : ''}
       ${why ? `<div class="why">${why}</div>` : ''}
+      ${subNote}
       <div class="acts">
         <button class="btn sm pri" data-act="comment">Salin komentar dan buka post</button>
         <button class="btn sm pink" data-act="dm">Kirim DM</button>
-        <button class="btn sm" data-act="port" title="${esc(R.portfolioUrl(a.want))}">Salin link portofolio</button>
+        <button class="btn sm" data-act="port" title="${esc(linkFor(l) || R.portfolioUrl(a.want))}">Salin link portofolio</button>
         <button class="btn sm" data-act="done">${l.repliedAt ? 'Batal dibalas' : 'Tandai dibalas'}</button>
         <button class="btn sm" data-act="${l.ignoredAt ? 'restore' : 'ignore'}">${l.ignoredAt ? 'Kembalikan' : 'Abaikan'}</button>
       </div>
     </article>`;
   }
   function paintLeads() {
-    const list = v.leads.filter(VIEWS[view].f).filter(inWant).filter(inSearch);
+    const list = shown().filter(VIEWS[view].f).filter(inWant).filter(inSearch);
     $('#leads').innerHTML = list.length ? list.map(card).join('')
       : `<div class="empty">${v.leads.length ? 'Tidak ada lead di pilihan ini.' : 'Belum ada calon klien dari Reddit. Pastikan kamu sudah login di reddit.com di Chrome ini, lalu klik "Pindai sekarang".'}</div>`;
   }
@@ -126,6 +153,7 @@
     $('#cNotifyAge').value = c.notifyMaxAgeMin;
     $('#cMaxAge').value = c.maxAgeHours;
     $('#cMaxCom').value = c.maxComments;
+    $('#cAlt').value = c.altPortfolio || '';
     $('#cNsfw').checked = !!c.hideNsfw;
     $('#cNotify').checked = !!c.notify;
     $('#tComment').value = c.comment;
@@ -149,7 +177,34 @@
     })).filter((s) => s.path);
   }
 
-  function paint() { paintStatus(); paintSummary(); paintChips(); paintLeads(); paintLog(); paintForm(); }
+  /* ---------- daftar subreddit ---------- */
+  function paintSubs() {
+    const count = {};
+    v.leads.forEach((l) => { const k = subKey(l.sub); count[k] = (count[k] || 0) + 1; });
+    const all = Object.assign({}, R.SUB_SEED, v.subs || {});
+    Object.keys(count).forEach((k) => { if (!all[k]) all[k] = { name: (v.leads.find((l) => subKey(l.sub) === k) || {}).sub || k }; });
+    const order = { ketat: 0, sembunyi: 1, sedang: 2, belum: 3, aman: 4 };
+    const rows = Object.entries(all).map(([k, info]) => ({ k, info, lv: R.subLevel(info), n: count[k] || 0 }))
+      .sort((a, b) => (order[a.lv] - order[b.lv]) || (b.n - a.n) || a.k.localeCompare(b.k));
+    $('#subs').innerHTML = rows.length ? rows.map(({ k, info, lv, n }) => {
+      const name = info.name || k;
+      const why = subReasons(name);
+      return `<div class="subrow">
+        <div class="subhead"><a href="https://www.reddit.com/r/${encodeURIComponent(name)}/about/rules" target="_blank" rel="noopener">r/${esc(name)}</a><span class="lv lv-${lv}">${R.LEVEL_NAME[lv]}</span><small>${n} lead</small>
+          <select data-sub="${esc(name)}" title="Pilihanmu sendiri">
+            ${[['', 'Otomatis'], ['aman', 'Aman'], ['sedang', 'Sedang'], ['ketat', 'Ketat'], ['sembunyi', 'Sembunyikan']].map(([val, t]) => `<option value="${val}" ${(info.manual || '') === val ? 'selected' : ''}>${t}</option>`).join('')}
+          </select></div>
+        <small class="note">${why.length ? esc(why.join('. ')) : 'Aturannya belum dibaca. Radar membacanya saat subreddit ini muncul di pindai.'}</small>
+      </div>`;
+    }).join('') : '<p class="note">Belum ada subreddit.</p>';
+    $('#subs').querySelectorAll('select[data-sub]').forEach((s) => s.onchange = async () => {
+      v = await send({ type: 'redditSub', name: s.dataset.sub, manual: s.value });
+      paint();
+      toast(`r/${s.dataset.sub}: ${s.value ? R.LEVEL_NAME[s.value] : 'otomatis'}`);
+    });
+  }
+
+  function paint() { paintStatus(); paintSummary(); paintChips(); paintLeads(); paintLog(); paintSubs(); paintForm(); }
   async function refresh() { v = await send({ type: 'redditGet' }); if (v) paint(); }
 
   /* ---------- tombol ---------- */
@@ -163,7 +218,7 @@
     if (act === 'more') { open.has(l.id) ? open.delete(l.id) : open.add(l.id); paintLeads(); return; }
     if (act === 'open') { send({ type: 'redditAct', id: l.id, a: 'open' }); return; }
     if (act === 'comment') {
-      await navigator.clipboard.writeText(R.fill(v.cfg.comment, l, l.a.want));
+      await navigator.clipboard.writeText(R.fill(v.cfg.comment, l, l.a.want, linkFor(l)));
       toast('Komentar disalin. Tempel di kolom komentar postingan.');
       window.open(l.url, '_blank');
       v = await send({ type: 'redditAct', id: l.id, a: 'open' });
@@ -171,12 +226,12 @@
       return;
     }
     if (act === 'port') {
-      await navigator.clipboard.writeText(R.portfolioUrl(l.a.want));
+      await navigator.clipboard.writeText(linkFor(l) || R.portfolioUrl(l.a.want));
       toast('Link portofolio disalin.');
       return;
     }
     if (act === 'dm') {
-      const msg = R.fill(v.cfg.dm, l, l.a.want);
+      const msg = R.fill(v.cfg.dm, l, l.a.want, linkFor(l));
       const subject = `About your ${l.a.want.map(R.labelOf).join(' / ') || 'art'} post`;
       // Reddit membuka halaman kirim pesan yang sudah terisi. Kamu tetap yang menekan Send.
       window.open(`https://www.reddit.com/message/compose/?to=${encodeURIComponent(l.author)}&subject=${encodeURIComponent(subject)}&message=${encodeURIComponent(msg)}`, '_blank');
@@ -210,6 +265,7 @@
       notifyMaxAgeMin: Math.max(10, +$('#cNotifyAge').value || 180),
       maxAgeHours: Math.max(6, +$('#cMaxAge').value || 72),
       maxComments: Math.max(0, Math.round(+$('#cMaxCom').value || 0)),
+      altPortfolio: (() => { const s = $('#cAlt').value.trim(); return !s ? '' : /^https?:\/\//i.test(s) ? s : 'https://' + s; })(),
       hideNsfw: $('#cNsfw').checked,
       notify: $('#cNotify').checked,
       sources: readSources()

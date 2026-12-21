@@ -42,6 +42,8 @@
     notifyMaxAgeMin: 180,  // hanya bunyikan postingan yang umurnya di bawah ini
     maxAgeHours: 72,       // postingan lebih tua dari ini tidak dimasukkan
     maxComments: 20,       // postingan dengan komentar lebih dari ini sudah diserbu artist lain, dibuang
+    hideStrict: true,      // subreddit ketat (aturan berat atau pernah menghapus komentarmu) disembunyikan dan tidak dibunyikan
+    altPortfolio: '',      // link portofolio yang diterima subreddit ketat (misalnya Carrd atau ArtStation)
     sources: SOURCES,
     // {a|b} dipilih acak, {name} username Reddit klien, {jenis} jenis jasa yang dicari,
     // {link} halaman portofolio (langsung ke bagian jasa yang dicari), {fiverr} link Fiverr.
@@ -227,28 +229,75 @@
     return kids.filter((k) => k && k.kind === 't1' && k.data && k.data.link_id).map((k) => ({ id: k.data.link_id, at: Math.round((k.data.created_utc || 0) * 1000) }));
   }
 
+  /* ---------- aturan subreddit ---------- */
+  // Dibaca dari /r/<nama>/about/rules.json. Tiap tanda = aturan yang sering membuat komentar artist dihapus.
+  const RULE_TAGS = [
+    { key: 'link', label: 'Link portofolio dibatasi', strict: true, re: /\b(portfolio|links?|urls?|websites?|domains?|carrd|artstation|imgur|linktree)\b[^.\n]{0,80}\b(only|must|required|allowed|valid|approved|not allowed|no|banned|removed|whitelist)\b|\b(only|must|no|valid)\b[^.\n]{0,40}\b(portfolio|links?|urls?)\b/i },
+    { key: 'account', label: 'Syarat umur akun atau karma', strict: true, re: /\b(account age|accounts? (must|older|younger|under|less than)|days? old|karma (requirement|minimum|threshold)|minimum karma|(comment|post|combined) karma|verified (email|account)|new accounts?)\b/i },
+    { key: 'flair', label: 'Artist wajib flair atau verifikasi', strict: true, re: /\b(artist|user) ?flair (is )?(required|needed)|\bmust (have|get|be) (verified|flaired)|\bverification (required|needed)|\bapproved (users?|artists?) only\b/i },
+    { key: 'nodm', label: 'Dilarang DM tanpa diminta', strict: false, re: /\b(no|don'?t|do not|never)\b[^.\n]{0,20}\b(dms?|pms?|private messages?|chat requests?|message (op|the op|users?|buyers?|clients?))\b|\bunsolicited (dms?|pms?|messages?|chats?)\b|\bdms? (only )?if (requested|asked|invited)\b/i },
+    { key: 'nopromo', label: 'Dilarang promosi', strict: false, re: /\b(no|don'?t|do not)\b[^.\n]{0,15}\b(self[- ]?promo(tion)?|advertis\w*|promotion|soliciting)\b|\bself[- ]?promotion\b/i },
+    { key: 'format', label: 'Komentar wajib format tertentu', strict: false, re: /\b(must (include|contain|state|list|post)|required (format|template|info)|follow the (format|template)|include (your )?(prices?|rates|portfolio|examples))\b/i }
+  ];
+  function parseRules(json) {
+    const list = (json && json.rules) || [];
+    return list.map((r) => ({ name: r.short_name || '', text: `${r.short_name || ''}. ${r.description || ''}` }));
+  }
+  // level: aman (sedikit aturan, tanpa batasan berat), sedang, atau ketat.
+  function classifyRules(rules) {
+    const tags = RULE_TAGS.filter((t) => rules.some((r) => t.re.test(r.text)));
+    const strict = tags.some((t) => t.strict);
+    const n = rules.length;
+    const level = strict || n >= 12 ? 'ketat' : (tags.length || n >= 7) ? 'sedang' : 'aman';
+    return { count: n, tags: tags.map((t) => t.key), level, at: Date.now() };
+  }
+  const tagLabel = (k) => (RULE_TAGS.find((t) => t.key === k) || { label: k }).label;
+
+  // Balasan AutoModerator yang menghapus komentarmu (dari /message/comments.json).
+  function autoModRemovals(json) {
+    const kids = (json && json.data && json.data.children) || [];
+    return kids.filter((k) => k && k.data && /^automoderator$/i.test(k.data.author || '') && /\b(removed|deleted|not allowed|has been filtered)\b/i.test(k.data.body || ''))
+      .map((k) => ({ sub: k.data.subreddit || '', at: Math.round((k.data.created_utc || 0) * 1000), reason: String(k.data.body || '').split(/(?<=[.!])\s/)[0].slice(0, 200) }));
+  }
+
+  // Bawaan dari bukti nyata: komentar u/AkiraYui_12 di r/HungryArtists dihapus AutoModerator karena link bukan situs portofolio.
+  const SUB_SEED = {
+    hungryartists: { name: 'HungryArtists', removed: { at: Date.parse('2026-12-21T00:00:00Z'), n: 1, reason: 'Your comment has been removed because your link is not to a valid portfolio website.' } }
+  };
+  // Tingkat akhir: pilihanmu sendiri > pernah dihapus AutoMod > aturan resmi > belum dicek.
+  function subLevel(info) {
+    if (!info) return 'belum';
+    if (info.manual) return info.manual;
+    if (info.removed && info.removed.n) return 'ketat';
+    return (info.rules && info.rules.level) || 'belum';
+  }
+  const LEVEL_NAME = { aman: 'Aman', sedang: 'Sedang', ketat: 'Ketat', sembunyi: 'Disembunyikan', belum: 'Belum dicek' };
+
   /* ---------- isi template ---------- */
   function spin(s) { return s.replace(/\{([^{}]*\|[^{}]*)\}/g, (_, a) => { const o = a.split('|'); return o[Math.floor(Math.random() * o.length)]; }); }
-  function fill(tpl, p, want) {
+  // link: link portofolio pengganti (misalnya Carrd atau ArtStation untuk subreddit ketat). Kosong = halaman portofolio bawaan.
+  function fill(tpl, p, want, link) {
     const list = (want && want.length ? want : ['anime art']).map(labelOf);
     const jenis = list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0];
     return spin(String(tpl || ''))
       .replace(/\{name\}/g, p.author || 'there')
       .replace(/\{sub\}/g, p.sub || '')
       .replace(/\{jenis\}/g, jenis)
-      .replace(/\{link\}/g, portfolioUrl(want))
+      .replace(/\{link\}/g, link || portfolioUrl(want))
       .replace(/\{fiverr\}/g, FIVERR_LINK);
   }
 
-  // Ubah path sumber menjadi URL .json lengkap.
+  // Ubah path sumber menjadi URL .json lengkap. Path boleh berisi ?parameter.
   function sourceUrl(path, host) {
     const base = 'https://' + (host || 'www.reddit.com');
-    const p = String(path || '').trim();
-    if (/^\/search/.test(p)) return base + p.replace(/^\/search(\.json)?/, '/search.json') + (p.includes('?') ? '&' : '?') + 'sort=new&t=week&limit=50&raw_json=1';
-    return base + p.replace(/\/?$/, '') + '.json?limit=60&raw_json=1';
+    const raw = String(path || '').trim();
+    if (/^\/search/.test(raw)) return base + raw.replace(/^\/search(\.json)?/, '/search.json') + (raw.includes('?') ? '&' : '?') + 'sort=new&t=week&limit=50&raw_json=1';
+    const [p, q] = raw.split('?');
+    return base + p.replace(/\/?$/, '') + '.json?' + (q ? q + '&' : '') + 'limit=60&raw_json=1';
   }
 
-  const RedditCore = { ME, FIVERR_LINK, PORTFOLIO, portfolioUrl, OLD_TEMPLATES, SOURCES, DEFAULTS, WANT, wants, labelOf, parseListing, analyze, parseAbout, commentedPostIds, fill, sourceUrl };
+  const RedditCore = { ME, FIVERR_LINK, PORTFOLIO, portfolioUrl, OLD_TEMPLATES, SOURCES, DEFAULTS, WANT, wants, labelOf, parseListing, analyze, parseAbout, commentedPostIds, fill, sourceUrl,
+    RULE_TAGS, parseRules, classifyRules, tagLabel, autoModRemovals, SUB_SEED, subLevel, LEVEL_NAME };
   g.RedditCore = RedditCore;
   if (typeof module !== 'undefined' && module.exports) module.exports = RedditCore;
 })(typeof self !== 'undefined' ? self : this);

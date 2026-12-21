@@ -252,6 +252,29 @@ Di halaman Radar Reddit:
 - Di template, {link} berarti link portofolio, dan {fiverr} berarti link Fiverr kalau suatu saat kamu perlu.
 - Template bawaan lama yang menyebut "prices" otomatis diganti template baru, kecuali kalau kamu pernah mengubahnya sendiri.
 
+### Subreddit aman dan ketat
+
+Setiap subreddit diberi label di kartu lead dan di kotak "Subreddit":
+
+- **Aman**: aturannya sedikit dan tidak ada batasan berat.
+- **Sedang**: ada larangan yang perlu diingat, misalnya dilarang DM tanpa diminta, dilarang promosi, atau komentar wajib format tertentu.
+- **Ketat**: ada batasan link portofolio, syarat umur akun atau karma, atau artist wajib flair, atau AutoModerator pernah menghapus komentarmu di sana.
+- **Belum dicek**: aturannya belum dibaca.
+
+Label ini diambil dari tiga sumber:
+
+1. Aturan resmi subreddit. Radar membacanya dua subreddit sekali pindai, lalu mengulanginya seminggu sekali.
+2. Balasan AutoModerator ke komentarmu, dicek tiap 10 menit. Kalau AutoModerator menghapus komentarmu, subreddit itu langsung jadi ketat, dan alasannya ditulis di kartu. Radar membaca kotak balasan tanpa menandainya sudah dibaca, jadi notifikasi Reddit-mu tetap ada.
+3. Pilihanmu sendiri. Di kotak "Subreddit", ganti "Otomatis" menjadi Aman, Sedang, Ketat atau Sembunyikan. Pilihanmu selalu menang.
+
+r/HungryArtists sudah ditandai ketat dari awal, karena AutoModerator di sana pernah menghapus komentarmu.
+
+Subreddit ketat disembunyikan dan tidak dibunyikan. Untuk melihat lead-nya, matikan "Sembunyikan subreddit ketat" di atas daftar lead. Subreddit yang kamu pilih "Sembunyikan" tidak disimpan sama sekali.
+
+Kalau kamu punya portofolio di situs yang diterima subreddit ketat (misalnya Carrd atau ArtStation), isi di Pengaturan, di "Link portofolio untuk subreddit ketat". Komentar dan DM di subreddit ketat lalu memakai link itu. Subreddit lain tetap memakai halaman portofolio biasa.
+
+Sebelum menempel komentar, cek link-nya sekali lagi. Komentar yang dihapus di r/HungryArtists berisi link beranda Reddit, bukan link portofolio.
+
 Gambar di halaman portofolio diambil dari `radar-komisi-extension/img/samples`. Kalau kamu menambah gambar baru, kabari saya supaya gambar itu dimasukkan ke bagian yang sesuai di `portfolio/index.html`. Halaman ini baru bisa dibuka orang lain setelah perubahan di-push ke GitHub.
 
 Tiap 10 menit radar membaca komentar terbaru dari akun u/AkiraYui_12. Postingan yang sudah kamu komentari otomatis pindah ke Sudah dibalas. Username bisa diganti di Pengaturan.
