@@ -92,3 +92,55 @@ button,input{font:inherit;color:inherit}
 .pushbar .btn{flex:none}
 .pushbar .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:4px;flex:none}
 .lead.flash{outline:3px solid var(--orange);outline-offset:2px;transition:outline-color .4s}
+/* tab gabungan X, Reddit, Fiverr SEO (3.15) */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tab{border:0;background:#fff;border-radius:16px;padding:10px 8px;cursor:pointer;box-shadow:0 3px 12px rgba(74,168,232,.12);display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2}
+.tab b{font-size:14px}
+.tab span{font-size:11px;color:var(--muted)}
+.tab span i{font-style:normal;font-weight:800;color:var(--orange2)}
+.tab.on{background:linear-gradient(90deg,var(--sky2),var(--sky));color:#fff}
+.tab.on span,.tab.on span i{color:#fff}
+.btn.pink{background:#ffe9f1;color:#d4487a}
+.sm{font-size:12px}
+.lead .who a.nm{color:var(--ink);text-decoration:none}
+.rd-ico{width:42px;height:42px;border-radius:50%;background:#ff6a2b;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.score{margin-left:auto;flex:none;font-weight:800;font-size:14px;border-radius:12px;padding:6px 10px}
+.s-hi{background:#e3f7ee;color:var(--green)}.s-mid{background:#fff4dc;color:#b57d00}.s-lo{background:#f2f8fd;color:var(--muted)}
+.lv{font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;background:#f2f8fd}
+.lv-aman{background:#e3f7ee;color:var(--green)}.lv-sedang{background:#fff4dc;color:#b57d00}.lv-ketat{background:#ffe8ec;color:var(--red)}
+.meta span.want{background:#e8f3fd;color:var(--sky2);font-weight:700}
+.meta span.money{background:#e3f7ee;color:var(--green);font-weight:700}
+.txt.clip{max-height:7.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent)}
+.more{border:0;background:none;color:var(--sky2);font-weight:700;cursor:pointer;padding:4px 0}
+.thumb{display:block;max-width:100%;max-height:260px;border-radius:12px;margin-top:10px}
+.subnote{margin-top:10px;font-size:12px;background:#fff4f5;color:var(--red);border-radius:10px;padding:7px 10px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tile{background:#fff;border-radius:16px;padding:12px 10px;box-shadow:0 3px 12px rgba(74,168,232,.1);display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile b{font-size:20px}
+.tile span{font-size:12px;font-weight:700}
+.tile small{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grp{margin-top:16px}
+.grp h3{margin:0 4px;font-size:15px}
+.grp-gig{margin:2px 4px 0}
+.kw{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(74,168,232,.1);padding:12px 14px;margin-top:9px;cursor:pointer}
+.kw.off{opacity:.55}
+.kw.open{outline:2px solid var(--sky)}
+.kw-top{display:flex;align-items:center;gap:8px}
+.kw-top b{flex:1;font-size:15px}
+.rk{font-weight:800;font-size:16px}
+.rk.good{color:var(--green)}.rk.ok{color:var(--sky2)}.rk.warn{color:#b57d00}.rk.bad,.rk.none{color:var(--muted)}
+.up{color:var(--green);font-size:12px;font-weight:800}.down{color:var(--red);font-size:12px;font-weight:800}
+.kw-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+.kw-tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:11px;font-weight:700;border-radius:8px;padding:3px 8px;background:#f2f8fd;color:var(--muted)}
+.tag.d-Ramai{background:#e3f7ee;color:var(--green)}.tag.d-Sedang{background:#fff4dc;color:#b57d00}.tag.d-Sepi{background:#f2f2f6;color:#8a8a99}
+.tag.c-Ketat{background:#ffe8ec;color:var(--red)}.tag.c-Sedang{background:#fff4dc;color:#b57d00}.tag.c-Longgar{background:#e3f7ee;color:var(--green)}
+.tag.opp{background:#e8f3fd;color:var(--sky2)}
+.tag.sok{background:#e3f7ee;color:var(--green)}.tag.smid{background:#fff4dc;color:#b57d00}.tag.sbad{background:#ffe8ec;color:var(--red)}
+.spark .sp-line{fill:none;stroke:var(--sky2);stroke-width:2}
+.spark .sp-dot{fill:var(--sky2)}
+.spark .sp-miss{fill:#d6dfe8}
+.spark .sp-p1{stroke:#cfe7f8;stroke-dasharray:3 3}
+.kw-more{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+.kw-more p{margin:0 0 6px}
+.kw-more .btn{display:inline-block;margin-top:10px;text-decoration:none}

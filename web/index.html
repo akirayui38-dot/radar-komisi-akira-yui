@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../radar-komisi-extension/icons/icon48.png">
 <link rel="apple-touch-icon" href="../radar-komisi-extension/img/logo.png">
-<link rel="stylesheet" href="app.css?v=3.11.11">
+<link rel="stylesheet" href="app.css?v=3.15.0">
 </head>
 <body>
 <header class="top">
@@ -40,12 +40,33 @@
 
 <main id="app" class="wrap" hidden>
   <section class="status" id="status"></section>
-  <section class="safe" id="safe"></section>
   <section class="pushbar" id="pushBar" hidden></section>
-  <input class="search" id="search" type="search" placeholder="Cari nama, @handle atau isi tweet...">
-  <nav class="chips" id="chips"></nav>
-  <section id="list"></section>
-  <p class="foot muted">Lead 3 hari terakhir. Data diperbarui tiap 30 detik selama halaman terbuka.</p>
+  <nav class="tabs" id="tabs"></nav>
+
+  <div id="paneX">
+    <section class="safe" id="safe"></section>
+    <input class="search" id="search" type="search" placeholder="Cari nama, @handle atau isi tweet...">
+    <nav class="chips" id="chips"></nav>
+    <section id="list"></section>
+    <p class="foot muted">Lead X 3 hari terakhir. Data diperbarui tiap 30 detik selama halaman terbuka.</p>
+  </div>
+
+  <div id="paneRd" hidden>
+    <section class="safe" id="rdStatus"></section>
+    <input class="search" id="rdSearch" type="search" placeholder="Cari judul, isi postingan, subreddit atau u/nama...">
+    <nav class="chips" id="rdWant"></nav>
+    <nav class="chips" id="rdChips"></nav>
+    <section id="rdList"></section>
+    <p class="foot muted">Lead Reddit 3 hari terakhir. Komentar dan DM tetap kamu kirim sendiri di Reddit.</p>
+  </div>
+
+  <div id="paneFv" hidden>
+    <section class="safe" id="fvStatus"></section>
+    <section class="tiles" id="fvTiles"></section>
+    <nav class="chips" id="fvChips"></nav>
+    <section id="fvList"></section>
+    <p class="foot muted">Peta SEO dicek oleh laptop. Kata kunci, gig dan audit lengkap diatur di halaman Radar SEO Fiverr pada ekstensi.</p>
+  </div>
 </main>
 
 <div class="sheet" id="sheet" hidden>
@@ -76,8 +97,10 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="../radar-komisi-extension/core.js?v=3.11.11"></script>
-<script src="../radar-komisi-extension/sync.js?v=3.11.11"></script>
-<script src="app.js?v=3.11.11"></script>
+<script src="../radar-komisi-extension/core.js?v=3.15.0"></script>
+<script src="../radar-komisi-extension/sync.js?v=3.15.0"></script>
+<script src="../radar-komisi-extension/reddit-core.js?v=3.15.0"></script>
+<script src="../radar-komisi-extension/fiverr-core.js?v=3.15.0"></script>
+<script src="app.js?v=3.15.0"></script>
 </body>
 </html>

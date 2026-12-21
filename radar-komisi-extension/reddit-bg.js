@@ -346,6 +346,16 @@
         if (m.a === 'done') { l.repliedAt = l.repliedAt ? undefined : now; l.auto = false; }
         if (m.a === 'ignore') l.ignoredAt = now;
         if (m.a === 'restore') l.ignoredAt = undefined;
+      } else if (m.type === 'redditCloud') {
+        // Ditandai dibalas atau dibuang dari dashboard online (HP atau laptop lain).
+        (m.rows || []).forEach((r) => {
+          const l = v.leads.find((x) => x.id === r.id);
+          if (!l) return;
+          l.repliedAt = r.repliedAt || undefined;
+          l.ignoredAt = r.ignoredAt || undefined;
+          if (r.repliedAt) l.auto = false;
+          l.seenAt = l.seenAt || now;
+        });
       } else if (m.type === 'redditSeenAll') {
         v.leads.forEach((l) => { l.seenAt = l.seenAt || now; });
       } else if (m.type === 'redditCfg') {

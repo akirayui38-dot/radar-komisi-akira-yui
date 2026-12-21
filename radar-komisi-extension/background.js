@@ -300,7 +300,7 @@ async function updateBadge(leads) {
 async function handle(m) {
   if (m.type === 'scanNow') return scan(true);
   if (m.type === 'cloudLogin') {
-    try { await cloud.login(m.url, m.key, m.email, m.password); await set({ cloudPull: null, cloudReplyIds: [], cloudReplyPush: 0 }); await clearSynced(); const st = await cloudSync(true); return { ok: true, status: st }; }
+    try { await cloud.login(m.url, m.key, m.email, m.password); await set({ cloudPull: null, cloudReplyIds: [], cloudReplyPush: 0, rdSynced: {}, fvSync: null }); await clearSynced(); const st = await cloudSync(true); return { ok: true, status: st }; }
     catch (e) { return { ok: false, error: e.message }; }
   }
   if (m.type === 'cloudLogout') { await cloud.logout(); await set({ cloudStatus: null }); return { ok: true }; }
@@ -419,7 +419,9 @@ async function doSync() {
       const p = pushed.get(id);
       if (p) { l.syncedAt = now; if (l.repliedAt === p.repliedAt && l.ignoredAt === p.ignoredAt) delete l.dirty; }
     });
+    const rdRows = [];
     for (const r of rows) {
+      if (r.id.startsWith('rd_')) { rdRows.push({ id: r.id.slice(3), repliedAt: RadarSync.ms(r.replied_at), ignoredAt: RadarSync.ms(r.ignored_at) }); st.down++; continue; }
       const l = map.get(r.id);
       if (!l) continue;
       l.repliedAt = RadarSync.ms(r.replied_at);
@@ -439,6 +441,7 @@ async function doSync() {
       st.down += newReps.length;
     }
     await set(upd);
+    if (rdRows.length) await RedditBg.handle({ type: 'redditCloud', rows: rdRows });
 
     } catch (e) {
       st.note = e.message || 'gagal';
@@ -464,6 +467,11 @@ async function doSync() {
       st.note = st.note || ('Notifikasi HP: ' + e.message);
     }
 
+    // 3c. Radar Reddit dan peta SEO Fiverr ikut ke dashboard online
+    let rdCfg = null;
+    try { rdCfg = await syncReddit(uid, now, st); } catch (e) { st.note = st.note || ('Reddit: ' + e.message); }
+    try { await syncFiverr(uid, now); } catch (e) { st.note = st.note || ('Fiverr: ' + e.message); }
+
     // 4. Status laptop dan pengaturan yang dipakai halaman web
     const cfg = await getCfg();
     const scanLog = await get('scanLog', []);
@@ -471,8 +479,8 @@ async function doSync() {
       method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
       body: [{
         owner: uid, updated_at: iso(now),
-        cfg: { templates: cfg.templates, safety: cfg.safety, attachSamples: cfg.attachSamples },
-        scan: { last: scanLog[0] || null, paused: await get('paused', false), seconds: (await scanGapSec(cfg)).gap, version: chrome.runtime.getManifest().version, syncNote: st.note || '', vapid: vapid.pub, pushNote: await get('pushNote', '') }
+        cfg: { templates: cfg.templates, safety: cfg.safety, attachSamples: cfg.attachSamples, reddit: rdCfg && rdCfg.cfg },
+        scan: { reddit: rdCfg && rdCfg.scan, last: scanLog[0] || null, paused: await get('paused', false), seconds: (await scanGapSec(cfg)).gap, version: chrome.runtime.getManifest().version, syncNote: st.note || '', vapid: vapid.pub, pushNote: await get('pushNote', '') }
       }]
     });
     await set({ cloudWasOn: true });
@@ -488,4 +496,93 @@ async function doSync() {
   }
   await set({ cloudStatus: st });
   return st;
+}
+
+// Lead Reddit ke dashboard online. id diberi awalan rd_ supaya tidak tertukar dengan lead X.
+// Hanya lead yang baru atau berubah yang dikirim; lead yang sudah dibuang radar ikut dihapus dari online.
+async function syncReddit(uid, now, st) {
+  const v = await RedditBg.load();
+  const sig = (l) => [l.repliedAt || 0, l.ignoredAt || 0, l.comments || 0, (l.a && l.a.score) || 0, l.auto ? 1 : 0].join('|');
+  const done = await get('rdSynced', {});
+  const push = v.leads.filter((l) => done[l.id] !== sig(l)).slice(0, 60);
+  if (push.length) {
+    await cloud.req('radar_leads?on_conflict=owner,id', {
+      method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+      body: push.map((l) => {
+        const d = Object.assign({}, l, { body: String(l.body || '').slice(0, 2000) });
+        delete d.seenAt;
+        return {
+          owner: uid, id: 'rd_' + l.id, data: d, label: 'reddit',
+          created_at: iso(l.createdAt), found_at: iso(l.foundAt || now),
+          replied_at: iso(l.repliedAt), ignored_at: iso(l.ignoredAt),
+          updated_at: iso(now), updated_by: 'laptop'
+        };
+      })
+    });
+    push.forEach((l) => { done[l.id] = sig(l); });
+    st.up += push.length;
+  }
+  const live = new Set(v.leads.map((l) => l.id));
+  const gone = Object.keys(done).filter((id) => !live.has(id)).slice(0, 40);
+  if (gone.length) {
+    await cloud.req(`radar_leads?id=in.(${gone.map((id) => encodeURIComponent('rd_' + id)).join(',')})`, { method: 'DELETE', prefer: 'return=minimal' });
+    gone.forEach((id) => { delete done[id]; });
+  }
+  if (push.length || gone.length) await set({ rdSynced: done });
+  // Template, link pengganti dan tingkat subreddit dipakai halaman web untuk mengisi komentar dan DM.
+  const levels = {};
+  Object.entries(v.subs || {}).forEach(([k, info]) => { levels[k] = RedditCore.subLevel(info); });
+  const last = (v.log || [])[0] || null;
+  return {
+    cfg: { comment: v.cfg.comment, dm: v.cfg.dm, altPortfolio: v.cfg.altPortfolio || '', hideStrict: !!v.cfg.hideStrict, me: v.cfg.me, levels },
+    scan: { on: !!v.cfg.on, last: last && { at: last.at, name: last.name, note: last.note || '', read: last.read || 0, added: last.added || 0 }, backoff: Date.now() < (v.backoffUntil || 0) }
+  };
+}
+
+// Peta SEO Fiverr versi ringkas: posisi, riwayat, ramai atau sepi, peluang dan skor SEO tiap kata kunci.
+// Dikirim sebagai satu baris (id fv_map) saat ada perubahan, dan paling lambat 12 jam sekali supaya tidak terhapus.
+async function syncFiverr(uid, now) {
+  const F = FiverrCore;
+  const v = await FiverrBg.handle({ type: 'fiverrState' });
+  if (!v || !v.keywords) return;
+  const rankOf = (s) => (s ? (s.target ? s.rank || null : (s.best && s.best.rank) || null) : null);
+  const keywords = v.keywords.map((k) => {
+    const list = v.snaps[F.norm(k.q)] || [];
+    const s = list[0];
+    const o = { q: k.q, svc: k.svc, gig: k.gig || '', on: k.on !== false };
+    if (!s) return o;
+    const st = s.stats || {};
+    let seo = null;
+    if (k.gig) {
+      try {
+        const gig = v.gigs[k.gig] || { title: F.slugTitle(k.gig), tags: [], desc: '' };
+        const mySub = gig.sub || (s.best && s.best.slug === k.gig ? s.best.sub : null);
+        const a = F.audit(gig, k.q, s.top || [], mySub, st.mainSub);
+        if (a) seo = { score: a.score, label: a.label };
+      } catch (e) { /* audit gagal: lewati */ }
+    }
+    return Object.assign(o, {
+      at: s.at, pages: s.pages, rank: rankOf(s), other: s.target && !s.rank && s.best ? s.best.rank : null,
+      hist: list.slice(0, 14).map((x) => [x.at, rankOf(x)]),
+      total: st.total, isHead: !!st.isHead, demand: st.demand, competition: st.competition,
+      demandLabel: st.demandLabel, compLabel: st.compLabel, verdict: st.verdict, smallShare: st.smallShare,
+      opp: F.opportunity(st), seo
+    });
+  });
+  const gigs = {};
+  Object.entries(v.gigs || {}).forEach(([slug, g]) => { gigs[slug] = g.title || F.slugTitle(slug); });
+  const data = {
+    keywords, gigs, on: !!v.cfg.on, everyMin: v.cfg.everyMin, maxPages: v.cfg.maxPages, me: v.cfg.me,
+    blocked: v.blocked ? { at: v.blocked.at || null } : null,
+    log: (v.log || []).slice(0, 8)
+  };
+  const sigStr = JSON.stringify(data);
+  let h = 0; for (let i = 0; i < sigStr.length; i++) h = (h * 31 + sigStr.charCodeAt(i)) | 0;
+  const prev = await get('fvSync', null);
+  if (prev && prev.h === h && now - prev.at < 12 * 3600000) return;
+  await cloud.req('radar_leads?on_conflict=owner,id', {
+    method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+    body: [{ owner: uid, id: 'fv_map', data, label: 'fiverr', found_at: iso(now), updated_at: iso(now), updated_by: 'laptop' }]
+  });
+  await set({ fvSync: { h, at: now } });
 }

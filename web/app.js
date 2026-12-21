@@ -34,7 +34,10 @@
     return r.label === f;
   };
 
-  let leads = new Map();
+  let leads = new Map();   // lead X
+  let rdLeads = new Map(); // lead Reddit (id rd_...)
+  let fvMap = null;        // peta SEO Fiverr (baris fv_map)
+  let tab = localStorage.getItem('rw_tab') || 'x';
   let replies = []; // { at, handle, withLink, text }
   let state = null;
   let since = null;
@@ -93,7 +96,7 @@
     $('#pwSave').disabled = false; $('#pwSave').textContent = 'Simpan password baru';
   });
 
-  $('#logout').addEventListener('click', async () => { $('#menu').hidden = true; await cloud.logout(); leads = new Map(); since = null; showLogin('Kamu sudah keluar.'); });
+  $('#logout').addEventListener('click', async () => { $('#menu').hidden = true; await cloud.logout(); leads = new Map(); rdLeads = new Map(); fvMap = null; since = null; showLogin('Kamu sudah keluar.'); });
   $('#refresh').addEventListener('click', () => load(true));
 
   /* ---------- memuat data ---------- */
@@ -103,13 +106,20 @@
       const path = full || !since
         ? `radar_leads?select=*&found_at=gt.${enc(cut)}&order=found_at.desc&limit=400`
         : `radar_leads?select=*&updated_at=gt.${enc(since)}&order=updated_at.asc&limit=400`;
-      const [rows, reps, st] = await Promise.all([
+      const [rows, reps, st, fv] = await Promise.all([
         cloud.req(path),
         cloud.req(`radar_replies?select=at,handle,with_link,text,files&at=gt.${enc(new Date(Date.now() - 8 * 86400000).toISOString())}&order=at.desc&limit=300`),
-        cloud.req('radar_state?select=*')
+        cloud.req('radar_state?select=*'),
+        full || !since ? cloud.req('radar_leads?select=*&id=eq.fv_map') : Promise.resolve([])
       ]);
-      if (full) leads = new Map();
-      rows.forEach((r) => { leads.set(r.id, r); if (!since || ms(r.updated_at) > ms(since)) since = r.updated_at; });
+      const wasFull = full || !since;
+      if (wasFull) { leads = new Map(); rdLeads = new Map(); }
+      rows.concat(fv).forEach((r) => {
+        if (r.id === 'fv_map') fvMap = r;
+        else if (r.id.startsWith('rd_')) rdLeads.set(r.id, r);
+        else leads.set(r.id, r);
+        if (!since || ms(r.updated_at) > ms(since)) since = r.updated_at;
+      });
       replies = reps.map((r) => ({ at: ms(r.at), handle: (r.handle || '').toLowerCase(), withLink: !!r.with_link, text: r.text || '', files: r.files || [] }));
       state = st[0] || null;
       render();
@@ -177,7 +187,18 @@
     const all = [...leads.values()];
     $('#chips').innerHTML = FILTERS.map(([k, n]) => `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${n}<span class="n">${all.filter((r) => match(r, k)).length}</span></button>`).join('');
     $('#chips').querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.f; render(); }));
-    const todo = all.filter((r) => match(r, 'todo') && !r.data.seen).length;
+  }
+
+  /* ---------- tab: X, Reddit, Fiverr SEO ---------- */
+  function paintTabs() {
+    const xTodo = [...leads.values()].filter((r) => match(r, 'todo')).length;
+    const rTodo = rdShown().filter(RD_VIEWS.todo.f).length;
+    const fvP1 = fvMap ? fvMap.data.keywords.filter((k) => k.rank && k.rank <= 48).length : 0;
+    const T = [['x', '𝕏 Twitter', xTodo, 'perlu dibalas'], ['rd', 'Reddit', rTodo, 'perlu dibalas'], ['fv', 'Fiverr SEO', fvMap ? fvP1 : '–', 'di halaman 1']];
+    $('#tabs').innerHTML = T.map(([k, n, c, t]) => `<button class="tab ${tab === k ? 'on' : ''}" data-tab="${k}"><b>${n}</b><span><i>${c}</i> ${t}</span></button>`).join('');
+    $('#tabs').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; localStorage.setItem('rw_tab', tab); render(); window.scrollTo({ top: 0 }); }));
+    $('#paneX').hidden = tab !== 'x'; $('#paneRd').hidden = tab !== 'rd'; $('#paneFv').hidden = tab !== 'fv';
+    const todo = xTodo + rTodo;
     document.title = (todo ? `(${todo}) ` : '') + 'Radar Komisi Akira Yui';
   }
 
@@ -210,7 +231,10 @@
   }
 
   function render() {
-    paintStatus(); paintSafe(); paintChips();
+    paintStatus(); paintTabs();
+    if (tab === 'rd') return renderReddit();
+    if (tab === 'fv') return renderFiverr();
+    paintSafe(); paintChips();
     const q = query.toLowerCase();
     const rows = [...leads.values()].filter((r) => match(r, filter))
       .filter((r) => !q || [r.data.text, r.data.user && r.data.user.name, r.data.user && r.data.user.handle].join(' ').toLowerCase().includes(q))
@@ -225,10 +249,196 @@
   }
   $('#search').addEventListener('input', (e) => { query = e.target.value; render(); });
 
+  /* ---------- Reddit ---------- */
+  const R = RedditCore;
+  const RD_VIEWS = {
+    todo: { name: 'Perlu dibalas', f: (r) => !r.replied_at && !r.ignored_at },
+    done: { name: 'Sudah dibalas', f: (r) => !!r.replied_at && !r.ignored_at },
+    ignored: { name: 'Diabaikan', f: (r) => !!r.ignored_at },
+    all: { name: 'Semua', f: () => true }
+  };
+  let rdView = 'todo', rdWant = 'all', rdQuery = '';
+  const rdOpen = new Set();
+  const RCFG = () => Object.assign({ comment: R.DEFAULTS.comment, dm: R.DEFAULTS.dm, altPortfolio: '', hideStrict: false, levels: {} }, (state && state.cfg && state.cfg.reddit) || {});
+  const rdLevel = (sub) => RCFG().levels[String(sub || '').toLowerCase()] || R.subLevel(R.SUB_SEED[String(sub || '').toLowerCase()]);
+  const rdHidden = (r) => { const lv = rdLevel(r.data.sub); return lv === 'sembunyi' || (RCFG().hideStrict && lv === 'ketat'); };
+  const rdShown = () => [...rdLeads.values()].filter((r) => !rdHidden(r));
+  const rdLink = (l) => (rdLevel(l.sub) === 'ketat' && RCFG().altPortfolio ? RCFG().altPortfolio : '');
+  const CONTACT = { komentar: 'Minta komentar di postingan', dm: 'Minta DM atau chat', discord: 'Menyebut Discord' };
+
+  function paintRdStatus() {
+    const sc = state && state.scan && state.scan.reddit;
+    let t;
+    if (!sc) t = 'Radar Reddit belum mengirim kabar. Reload ekstensi di laptop ke versi 3.15.0.';
+    else if (!sc.on) t = '<b>Radar Reddit dijeda</b> di laptop.';
+    else if (sc.backoff) t = '<b>Istirahat sebentar</b>, dibatasi Reddit.';
+    else if (sc.last && sc.last.note) t = `<b>Pindai terakhir gagal</b> (${esc(sc.last.name)}, ${ago(sc.last.at)}): ${esc(sc.last.note)}`;
+    else t = sc.last ? `<b>Radar Reddit aktif.</b> Terakhir membaca ${esc(sc.last.name)}, ${ago(sc.last.at)}.` : '<b>Radar Reddit aktif</b>, menunggu pindai pertama.';
+    $('#rdStatus').innerHTML = t;
+  }
+  function rdCard(r) {
+    const l = r.data, a = l.a || { want: [], flags: [], good: [] };
+    const cls = a.score >= 75 ? 's-hi' : a.score >= 60 ? 's-mid' : 's-lo';
+    const urgent = !r.replied_at && !r.ignored_at && l.createdAt && Date.now() - l.createdAt < 60 * 60000;
+    const lv = rdLevel(l.sub);
+    const facts = [
+      ...(a.want || []).map((w) => `<span class="want">${esc(R.labelOf(w))}</span>`),
+      a.budget ? `<span class="money">Budget ${esc(a.budget)}</span>` : '',
+      a.contact ? `<span>${CONTACT[a.contact] || esc(a.contact)}</span>` : '',
+      l.flair ? `<span>Flair: ${esc(l.flair)}</span>` : '',
+      `<span>${l.comments || 0} komentar</span>`,
+      l.nsfw ? '<span>NSFW</span>' : '',
+      r.replied_at ? `<span>${l.auto ? 'Kamu sudah komentar' : 'Ditandai dibalas'} ${ago(ms(r.replied_at))}</span>` : ''
+    ].join('');
+    const why = [...(a.flags || []).map((x) => `<span>${esc(x)}</span>`), ...(a.good || []).map((x) => `<span class="g">${esc(x)}</span>`)].join('');
+    const body = String(l.body || '').trim();
+    const long = body.length > 320;
+    return `<article class="lead rd ${r.replied_at || r.ignored_at ? 'done' : ''}" data-id="${esc(r.id)}">
+      ${urgent ? `<span class="urgent">SEGAR, baru ${ago(l.createdAt)}</span>` : ''}
+      <div class="who">
+        <div class="rd-ico">r/</div>
+        <div><a class="nm" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>
+          <div class="hd">r/${esc(l.sub)} <span class="lv lv-${lv}">${R.LEVEL_NAME[lv] || lv}</span> · u/${esc(l.author)} · ${l.createdAt ? ago(l.createdAt) : ''}</div></div>
+        <span class="score ${cls}" title="Skor kecocokan">${a.score || 0}</span>
+      </div>
+      <div class="meta">${facts}</div>
+      ${body ? `<p class="txt ${long && !rdOpen.has(r.id) ? 'clip' : ''}">${esc(body)}</p>${long ? `<button class="more" data-a="more">${rdOpen.has(r.id) ? 'Ringkas' : 'Baca semua'}</button>` : ''}` : ''}
+      ${l.image ? `<img class="thumb" src="${esc(l.image)}" alt="Gambar di postingan" loading="lazy" referrerpolicy="no-referrer">` : ''}
+      ${why ? `<div class="why">${why}</div>` : ''}
+      ${lv === 'ketat' ? `<div class="subnote">r/${esc(l.sub)} ketat${RCFG().altPortfolio ? ', komentar memakai link portofolio pengganti.' : '. Baca aturannya dulu sebelum menaruh link.'}</div>` : ''}
+      <div class="acts">
+        <button class="btn org" data-a="comment">Salin komentar, buka post</button>
+        <button class="btn pink" data-a="dm">Kirim DM</button>
+        <button class="btn" data-a="port">Salin link portofolio</button>
+        <button class="btn" data-a="done">${r.replied_at ? 'Batal dibalas' : 'Tandai dibalas'}</button>
+        <button class="btn" data-a="${r.ignored_at ? 'restore' : 'ignore'}">${r.ignored_at ? 'Kembalikan' : 'Abaikan'}</button>
+      </div>
+    </article>`;
+  }
+  function renderReddit() {
+    paintRdStatus();
+    const base = rdShown().filter(RD_VIEWS[rdView].f);
+    const chip = (k, n, c, cur, attr) => `<button class="chip ${cur === k ? 'on' : ''}" ${attr}="${k}">${n}<span class="n">${c}</span></button>`;
+    $('#rdWant').innerHTML = chip('all', 'Semua jasa', base.length, rdWant, 'data-w') + R.WANT.map((w) => chip(w.key, w.label, base.filter((r) => (r.data.a && r.data.a.want || []).includes(w.key)).length, rdWant, 'data-w')).join('');
+    const inWant = (r) => rdWant === 'all' || ((r.data.a && r.data.a.want) || []).includes(rdWant);
+    $('#rdChips').innerHTML = Object.entries(RD_VIEWS).map(([k, x]) => chip(k, x.name, rdShown().filter(x.f).filter(inWant).length, rdView, 'data-v')).join('');
+    $('#rdWant').querySelectorAll('[data-w]').forEach((b) => b.addEventListener('click', () => { rdWant = b.dataset.w; render(); }));
+    $('#rdChips').querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => { rdView = b.dataset.v; render(); }));
+    const q = rdQuery.toLowerCase();
+    const list = base.filter(inWant)
+      .filter((r) => !q || `${r.data.title} ${r.data.body} ${r.data.sub} ${r.data.author}`.toLowerCase().includes(q))
+      .sort((a, b) => (b.data.createdAt || ms(b.found_at)) - (a.data.createdAt || ms(a.found_at)));
+    $('#rdList').innerHTML = list.length ? list.map(rdCard).join('')
+      : `<div class="empty"><img src="../radar-komisi-extension/img/chibi.png" alt=""><p>${rdLeads.size ? 'Tidak ada lead Reddit di pilihan ini.' : 'Belum ada lead Reddit di dashboard online. Pastikan ekstensi di laptop sudah versi 3.15.0 dan login reddit.com di Chrome.'}</p></div>`;
+    $('#rdList').querySelectorAll('[data-a]').forEach((btn) => btn.addEventListener('click', (e) => { e.preventDefault(); rdAct(btn.closest('[data-id]').dataset.id, btn.dataset.a); }));
+  }
+  $('#rdSearch').addEventListener('input', (e) => { rdQuery = e.target.value; render(); });
+  function copy(text) { try { return navigator.clipboard.writeText(text); } catch (e) { return Promise.reject(e); } }
+  function rdAct(id, a) {
+    const r = rdLeads.get(id); if (!r) return;
+    const l = r.data, want = (l.a && l.a.want) || [];
+    const c = RCFG();
+    if (a === 'more') { rdOpen.has(id) ? rdOpen.delete(id) : rdOpen.add(id); render(); return; }
+    if (a === 'comment') {
+      const text = R.fill(c.comment, l, want, rdLink(l));
+      copy(text).then(() => toast('Komentar disalin. Tempel di kolom komentar postingan, ubah sedikit, lalu kirim. Setelah itu ketuk Tandai dibalas.'), () => toast('Gagal menyalin. Buka postingannya lalu tulis komentar sendiri.'));
+      window.open(l.url, '_blank');
+      return;
+    }
+    if (a === 'dm') {
+      const msg = R.fill(c.dm, l, want, rdLink(l));
+      const subject = `About your ${want.map(R.labelOf).join(' / ') || 'art'} post`;
+      window.open(`https://www.reddit.com/message/compose/?to=${enc(l.author)}&subject=${enc(subject)}&message=${enc(msg)}`, '_blank');
+      toast('Halaman pesan Reddit dibuka dan sudah terisi. Kamu yang menekan Send.');
+      return;
+    }
+    if (a === 'port') { copy(rdLink(l) || R.portfolioUrl(want)).then(() => toast('Link portofolio disalin.'), () => toast('Gagal menyalin.')); return; }
+    if (a === 'done') return patch(rdLeads, id, { replied_at: r.replied_at ? null : new Date().toISOString() });
+    if (a === 'ignore') return patch(rdLeads, id, { ignored_at: new Date().toISOString() });
+    if (a === 'restore') return patch(rdLeads, id, { ignored_at: null });
+  }
+
+  /* ---------- Fiverr SEO ---------- */
+  const F = FiverrCore;
+  let fvSvc = 'all';
+  let fvOpen = null;
+  function fvSpark(hist, maxPages) {
+    const pts = (hist || []).slice(0, 14).reverse();
+    if (pts.length < 2) return '<span class="muted sm">riwayat muncul setelah 2 kali cek</span>';
+    const W = 150, H = 36, P = 5;
+    const maxR = Math.max(48, ...pts.map((p) => p[1] || 0), (maxPages || 3) * 48);
+    const x = (i) => P + (i * (W - 2 * P)) / (pts.length - 1);
+    const y = (r) => P + ((r - 1) / (maxR - 1)) * (H - 2 * P);
+    let d = '', pen = false;
+    pts.forEach((p, i) => { if (p[1]) { d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1); pen = true; } else pen = false; });
+    const dots = pts.map((p, i) => p[1] ? `<circle cx="${x(i)}" cy="${y(p[1])}" r="3.5" class="sp-dot"/>` : `<circle cx="${x(i)}" cy="${H - P}" r="2.5" class="sp-miss"/>`).join('');
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Riwayat posisi"><line x1="${P}" x2="${W - P}" y1="${y(48)}" y2="${y(48)}" class="sp-p1"/><path d="${d}" class="sp-line"/>${dots}</svg>`;
+  }
+  function fvCard(k) {
+    const d = fvMap.data;
+    const o = fvOpen === k.q;
+    if (!k.at) return `<div class="kw off"><div class="kw-top"><b>${esc(k.q)}</b><span class="rk none">–</span></div><div class="muted sm">Belum dicek oleh laptop.</div></div>`;
+    const lab = F.rankLabel(k.rank ? { rank: k.rank } : null, k.pages);
+    const prev = k.hist && k.hist[1] && k.hist[1][1];
+    let move = '';
+    if (k.rank && prev && k.rank !== prev) move = k.rank < prev ? `<span class="up">▲ ${prev - k.rank}</span>` : `<span class="down">▼ ${k.rank - prev}</span>`;
+    else if (k.rank && k.hist && k.hist[1] && !prev) move = '<span class="up">baru muncul</span>';
+    const seo = k.seo ? `<span class="tag s${k.seo.score >= 80 ? 'ok' : k.seo.score >= 50 ? 'mid' : 'bad'}">SEO ${k.seo.score}</span>` : '';
+    return `<div class="kw ${k.on ? '' : 'off'} ${o ? 'open' : ''}" data-q="${esc(k.q)}">
+      <div class="kw-top"><b>${esc(k.q)}</b><span class="rk ${lab.tone}">${k.rank ? '#' + k.rank : '–'}</span>${move}</div>
+      <div class="muted sm">${esc(lab.text)}${k.other ? ` · gig lain kamu di #${k.other}` : ''} · dicek ${ago(k.at)}${k.on ? '' : ' · dijeda'}</div>
+      <div class="kw-row">${fvSpark(k.hist, d.maxPages)}
+        <div class="kw-tags"><span class="tag d-${esc(k.demandLabel)}">${esc(k.demandLabel || '?')}</span><span class="tag c-${esc(k.compLabel)}">Persaingan ${esc((k.compLabel || '?').toLowerCase())}</span><span class="tag opp">Peluang ${k.opp}</span>${seo}</div></div>
+      ${o ? `<div class="kw-more">
+        <p>${esc(k.verdict || '')}</p>
+        <div class="meta"><span>${(k.total || 0).toLocaleString('id-ID')} gig${k.isHead ? ' · kata populer' : ''}</span><span>Ramai ${k.demand}/100</span><span>Persaingan ${k.competition}/100</span><span>${Math.round((k.smallShare || 0) * 100)}% gig kecil di halaman 1</span></div>
+        <div class="muted sm">Gig diukur: ${esc(k.gig ? (d.gigs[k.gig] || F.slugTitle(k.gig)) : 'belum dipasangkan ke gig')}${k.seo ? ` · ${esc(k.seo.label)}` : ''}</div>
+        <a class="btn" href="https://www.fiverr.com/search/gigs?query=${enc(k.q)}" target="_blank" rel="noopener">Lihat pencarian di Fiverr</a>
+      </div>` : ''}
+    </div>`;
+  }
+  function renderFiverr() {
+    if (!fvMap) {
+      $('#fvStatus').innerHTML = 'Peta SEO Fiverr belum dikirim laptop. Reload ekstensi di laptop ke versi 3.15.0, lalu tunggu 1 menit.';
+      $('#fvTiles').innerHTML = ''; $('#fvChips').innerHTML = ''; $('#fvList').innerHTML = '';
+      return;
+    }
+    const d = fvMap.data;
+    const lastAt = Math.max(0, ...d.keywords.map((k) => k.at || 0));
+    $('#fvStatus').innerHTML = d.blocked ? '<b>Fiverr minta verifikasi manusia.</b> Selesaikan di laptop, lalu radar Fiverr lanjut sendiri.'
+      : !d.on ? '<b>Radar Fiverr dijeda</b> di laptop.'
+      : `<b>Radar Fiverr aktif.</b> Satu kata kunci dicek tiap ${d.everyMin} menit${lastAt ? `, terakhir ${ago(lastAt)}` : ''}.`;
+    const on = d.keywords.filter((k) => k.on && k.at);
+    const p1 = on.filter((k) => k.rank && k.rank <= 48);
+    const up = on.filter((k) => k.rank && k.hist && k.hist[1] && k.hist[1][1] && k.rank < k.hist[1][1]).length;
+    const down = on.filter((k) => k.hist && k.hist[1] && k.hist[1][1] && (!k.rank || k.rank > k.hist[1][1])).length;
+    const best = on.slice().sort((a, b) => b.opp - a.opp)[0];
+    $('#fvTiles').innerHTML = [
+      [`${p1.length}/${on.length}`, 'Di halaman 1', 'kata kunci yang sudah dicek'],
+      [`▲${up} ▼${down}`, 'Gerak posisi', 'dibanding cek sebelumnya'],
+      [best ? best.opp : '–', 'Peluang terbaik', best ? best.q : 'belum ada data']
+    ].map(([n, t, s]) => `<div class="tile"><b>${esc(n)}</b><span>${t}</span><small>${esc(s)}</small></div>`).join('');
+    const svcs = F.SERVICES.concat(d.keywords.some((k) => k.svc === 'lain') ? [F.OTHER] : []);
+    const chip = (k, n, c) => `<button class="chip ${fvSvc === k ? 'on' : ''}" data-s="${k}">${n}<span class="n">${c}</span></button>`;
+    $('#fvChips').innerHTML = chip('all', 'Semua jasa', d.keywords.length) + svcs.map((s) => chip(s.key, `${s.icon} ${esc(s.name)}`, d.keywords.filter((k) => k.svc === s.key).length)).join('');
+    $('#fvChips').querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => { fvSvc = b.dataset.s; render(); }));
+    $('#fvList').innerHTML = svcs.filter((s) => fvSvc === 'all' || s.key === fvSvc).map((s) => {
+      const ks = d.keywords.filter((k) => k.svc === s.key);
+      if (!ks.length) return '';
+      const g = s.gig && d.gigs[s.gig];
+      return `<section class="grp"><h3>${s.icon} ${esc(s.name)}</h3>${g ? `<div class="muted sm grp-gig">${esc(g)}</div>` : ''}${ks.map(fvCard).join('')}</section>`;
+    }).join('') || '<div class="empty"><p>Belum ada kata kunci.</p></div>';
+    $('#fvList').querySelectorAll('.kw[data-q]').forEach((el) => el.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      fvOpen = fvOpen === el.dataset.q ? null : el.dataset.q; render();
+    }));
+  }
+
   /* ---------- aksi ---------- */
-  async function patch(id, body) {
+  async function patch(map, id, body) {
+    if (typeof map === 'string') { body = id; id = map; map = leads; }
     const now = new Date().toISOString();
-    const r = leads.get(id);
+    const r = map.get(id);
     Object.assign(r, body, { updated_at: now });
     render();
     try {
@@ -408,6 +618,7 @@
   if (focusId) history.replaceState(null, '', location.pathname + location.search);
   function focusLead() {
     if (!focusId || !leads.has(focusId)) return;
+    if (tab !== 'x') { tab = 'x'; render(); }
     let el = document.querySelector(`[data-id="${CSS.escape(focusId)}"]`);
     if (!el) { filter = 'all'; query = ''; $('#search').value = ''; render(); el = document.querySelector(`[data-id="${CSS.escape(focusId)}"]`); }
     focusId = null;
