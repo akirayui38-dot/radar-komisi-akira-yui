@@ -108,8 +108,8 @@ const extra = [
       ['link pengganti dipakai di template', RedditCore.fill('{link}', { author: 'a' }, ['pfp'], 'https://akira.carrd.co') === 'https://akira.carrd.co'],
     ];
   })(),
-  ['link portofolio mengikuti jasa', RedditCore.portfolioUrl(['vtuber', 'furry']).endsWith('/portfolio/#furry') && RedditCore.portfolioUrl(['anime']).endsWith('#chibi') && RedditCore.portfolioUrl([]).endsWith('/portfolio/')],
-  ['template memakai link portofolio, tanpa Fiverr', (function () { const t = RedditCore.fill(RedditCore.DEFAULTS.comment + ' ' + RedditCore.DEFAULTS.dm, { author: 'bob', sub: 'x' }, ['pngtuber']); return t.includes('/portfolio/#pngtuber') && !/fiverr/i.test(t); })()],
+  ['link portofolio mengikuti jasa', RedditCore.portfolioUrl(['vtuber', 'furry']) === 'https://akirayui.carrd.co/#pfp' && RedditCore.portfolioUrl(['sheet']).endsWith('#vtuber') && RedditCore.portfolioUrl(['anime']).endsWith('#chibi') && RedditCore.portfolioUrl([]) === 'https://akirayui.carrd.co/'],
+  ['template memakai link portofolio, tanpa Fiverr', (function () { const t = RedditCore.fill(RedditCore.DEFAULTS.comment + ' ' + RedditCore.DEFAULTS.dm, { author: 'bob', sub: 'x' }, ['pngtuber']); return t.includes('akirayui.carrd.co/#pngtuber') && !/fiverr/i.test(t); })()],
   ['commentedPostIds', RedditCore.commentedPostIds({ data: { children: [{ kind: 't1', data: { link_id: 't3_abc', created_utc: 1 } }] } })[0].id === 't3_abc'],
 ];
 extra.forEach(([n, ok]) => { if (ok) pass++; const tr = document.createElement('tr'); tr.className = ok ? 'ok' : 'bad'; tr.innerHTML = `<td colspan="7">${n}: ${ok ? 'lulus' : 'GAGAL'}</td>`; t.appendChild(tr); });

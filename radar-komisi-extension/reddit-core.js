@@ -6,10 +6,11 @@
 
   const ME = 'AkiraYui_12';
   const FIVERR_LINK = 'fiverr.com/akira_yui12';
-  // Banyak subreddit menghapus komentar berisi link Fiverr, jadi {link} memakai halaman portofolio ini.
-  const PORTFOLIO = 'https://akirayui38-dot.github.io/radar-komisi-akira-yui/portfolio/';
+  // Banyak subreddit menghapus komentar berisi link Fiverr, jadi {link} memakai halaman portofolio Carrd ini.
+  const PORTFOLIO = 'https://akirayui.carrd.co/';
   // Bagian portofolio yang dibuka lebih dulu, mengikuti jasa yang dicari. Yang lebih spesifik didahulukan.
-  const PORT_ORDER = [['furry', 'furry'], ['pngtuber', 'pngtuber'], ['pfp', 'pfp'], ['sheet', 'sheet'], ['vtuber', 'vtuber'], ['anime', 'chibi']];
+  // Situs Carrd tidak punya bagian furry dan character sheet: furry ada di bagian PFP, sheet diarahkan ke VTuber.
+  const PORT_ORDER = [['furry', 'pfp'], ['pngtuber', 'pngtuber'], ['pfp', 'pfp'], ['sheet', 'vtuber'], ['vtuber', 'vtuber'], ['anime', 'chibi']];
   function portfolioUrl(want) {
     const hit = PORT_ORDER.find(([k]) => (want || []).includes(k));
     return PORTFOLIO + (hit ? '#' + hit[1] : '');

@@ -278,7 +278,7 @@
   $('#wipe').onclick = async () => { if (!confirm('Hapus semua lead Reddit? Lead akan terkumpul lagi dari pindai berikutnya.')) return; v = await send({ type: 'redditWipe' }); paint(); };
 
   // Daftar link portofolio, satu per bagian, masing-masing dengan tombol salin.
-  const PORT_PARTS = [['', 'Semua karya'], ['vtuber', 'VTuber'], ['pngtuber', 'PNGTuber'], ['pfp', 'PFP'], ['sheet', 'Character sheet'], ['chibi', 'Chibi dan emote'], ['furry', 'Furry']];
+  const PORT_PARTS = [['', 'Semua karya'], ['vtuber', 'VTuber'], ['pngtuber', 'PNGTuber'], ['pfp', 'PFP dan furry'], ['chibi', 'Chibi dan emote'], ['prices', 'Daftar harga']];
   $('#port').innerHTML = PORT_PARTS.map(([h, name]) => {
     const url = R.PORTFOLIO + (h ? '#' + h : '');
     return `<div class="port-row"><span><b>${name}</b><small>${esc(url.replace('https://', ''))}</small></span><button class="btn sm" data-url="${esc(url)}">Salin</button></div>`;

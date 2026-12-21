@@ -237,13 +237,13 @@ Cara membalas:
 
 ### Halaman portofolio untuk Reddit
 
-Banyak subreddit menghapus komentar yang berisi link Fiverr. Karena itu komentar dan DM dari radar Reddit memakai link halaman portofolio:
+Banyak subreddit menghapus komentar yang berisi link Fiverr. Karena itu komentar dan DM dari radar Reddit memakai link halaman portofolio di Carrd:
 
-https://akirayui38-dot.github.io/radar-komisi-akira-yui/portfolio/
+https://akirayui.carrd.co/
 
-Halaman ini berbahasa Inggris. Isinya galeri karya per jenis (VTuber, PNGTuber, PFP, character sheet, chibi dan emote, furry), tombol "Message me on Reddit" yang membuka DM ke u/AkiraYui_12, link profil Reddit dan X, langkah cara order, dan link Fiverr kecil di bagian bawah. Link Fiverr hanya ada di dalam halaman, jadi tidak pernah tertulis di komentarmu.
+Halaman ini berbahasa Inggris dan diubah lewat editor Carrd (akun Carrd kamu). Isinya galeri karya per jenis (VTuber, PNGTuber, PFP dan furry, chibi dan emote), daftar harga sesuai paket Fiverr, tombol "Message me on Reddit" yang membuka DM ke u/AkiraYui_12, tombol "Order on Fiverr", link X, dan langkah cara order. Link Fiverr hanya ada di dalam halaman, jadi tidak pernah tertulis di komentarmu. Halaman lama di GitHub Pages masih bisa dibuka, tapi radar tidak memakainya lagi.
 
-Link bisa langsung membuka bagian tertentu dengan tambahan di belakangnya, misalnya `#pngtuber`, `#vtuber`, `#pfp`, `#sheet`, `#chibi` atau `#furry`. Radar memilih bagiannya sendiri sesuai jasa yang dicari klien. Klien yang cari furry PNGTuber, misalnya, langsung melihat bagian furry dulu.
+Link bisa langsung membuka bagian tertentu dengan tambahan di belakangnya: `#vtuber`, `#pngtuber`, `#pfp`, `#chibi` atau `#prices` (daftar harga). Radar memilih bagiannya sendiri sesuai jasa yang dicari klien. Permintaan furry dibuka di `#pfp`, karena karya furry ada di bagian PFP and furry. Permintaan character sheet dibuka di `#vtuber`, karena bagian character sheet sudah dihapus.
 
 Di halaman Radar Reddit:
 
@@ -271,7 +271,7 @@ r/HungryArtists sudah ditandai ketat dari awal, karena AutoModerator di sana per
 
 Subreddit ketat disembunyikan dan tidak dibunyikan. Untuk melihat lead-nya, matikan "Sembunyikan subreddit ketat" di atas daftar lead. Subreddit yang kamu pilih "Sembunyikan" tidak disimpan sama sekali.
 
-Kalau kamu punya portofolio di situs yang diterima subreddit ketat (misalnya Carrd atau ArtStation), isi di Pengaturan, di "Link portofolio untuk subreddit ketat". Komentar dan DM di subreddit ketat lalu memakai link itu. Subreddit lain tetap memakai halaman portofolio biasa.
+Halaman portofolio sekarang sudah di Carrd, yang diterima r/HungryArtists. Kalau subreddit ketat lain meminta situs berbeda (misalnya ArtStation), isi di Pengaturan, di "Link portofolio untuk subreddit ketat". Komentar dan DM di subreddit ketat lalu memakai link itu. Subreddit lain tetap memakai halaman portofolio biasa.
 
 Sebelum menempel komentar, cek link-nya sekali lagi. Komentar yang dihapus di r/HungryArtists berisi link beranda Reddit, bukan link portofolio.
 
