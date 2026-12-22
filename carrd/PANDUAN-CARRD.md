@@ -1,8 +1,10 @@
 # Membuat portofolio di Carrd
 
-Hasil akhirnya satu halaman di `akirayui.carrd.co` (atau nama lain kalau itu sudah dipakai orang). Isinya sama dengan halaman portofolio di GitHub. Link Carrd ini yang nanti dipakai radar Reddit untuk komentar dan DM.
+Hasil akhirnya satu halaman di `akirayui.carrd.co`. Link Carrd ini dipakai di radar Reddit (komentar dan DM), balasan radar X, tombol di kartu gambar `p/`, dan dashboard online. Halaman portofolio lama di GitHub (`portfolio/`) sekarang otomatis membuka Carrd.
 
-> **Status:** situsnya sudah terbit di https://akirayui.carrd.co/ dan sudah dipakai radar Reddit. Isinya sekarang sedikit berbeda dari panduan di bawah: bagian Character sheet dihapus, karya furry digabung ke bagian "PFP and furry", gambar yang dobel dibuang, dan ada bagian daftar harga (`#prices`). Panduan ini disimpan sebagai catatan cara membuatnya.
+> **Status (22 Desember 2026):** tampilan baru di bawah sudah tayang di https://akirayui.carrd.co/. Yang dipasang: latar gradasi biru, gambar karakter besar, nama Fredoka, tombol menu, Gallery dua kolom, tombol Fiverr per jasa, empat kartu harga, tiga kotak cara pesan, tiga tombol pesan (Fiverr, X, Reddit), dan animasi muncul saat dibuka dan digulir. Jumlah elemennya 46.
+>
+> Bedanya dengan contoh: kartu harga tersusun satu kolom ke bawah (Carrd tidak bisa menaruh kartu di dalam kolom kartu lain, jadi tidak bisa 2×2), nomor langkah memakai ①②③, dan font Fredoka dan Nunito baru dipakai di bagian atas. Animasi yang terus jalan (karakter melayang, titik berdenyut, kilau tombol) tidak dipasang karena butuh Embed di paket Pro.
 
 ## Tampilan baru (Desember 2026)
 
@@ -95,7 +97,7 @@ Urutan gambar yang dipakai di contoh:
 ### Langkah 5. Daftar harga
 
 1. Judul dan keterangan seperti bagian karya.
-2. Dua **Container** berkolom dua. Tiap kolom berisi satu **Text** dengan isi seperti ini (baris pertama tebal, harga awal Fredoka warna `#FF7A45`):
+2. Empat **Container** biasa, satu per kartu, bertumpuk ke bawah. Tiap Container berisi satu **Text** dan satu **Buttons**. Isi Text seperti ini (baris pertama tebal, harga awal warna `#FF7A45`). Di situs, satu kartu dibuat dulu, lalu digandakan dengan Duplicate:
 
 ```
 🎭 VTuber Live2D
@@ -121,14 +123,14 @@ $25 and up
 Headshot $25 · Bust-up $35 · Half body + simple bg $45
 ```
 
-3. Beri kolom garis `#E6EEF6` setebal 2px dan sudut `1.2rem` supaya tampil sebagai kartu.
+3. Appearance kartu: latar putih, garis `#DCEBF8` setebal 2px, sudut `1.25rem`, bayangan `#4AA8E81F`, padding `1.5rem`. Carrd menyimpan ini sebagai **Style** yang dipakai bersama, jadi mengubah satu kartu mengubah keempatnya.
 4. Di bawah teks tiap kartu, tambahkan tombol kecil hijau `Order on Fiverr ↗` dengan link gig yang sama seperti di tabel "Tombol Fiverr per jasa" (kartu Chibi VTuber memakai link gig chibi). Kalau elemen sudah hampir penuh, lewati tombol di kartu harga ini, karena tiap bagian karya sudah punya tombolnya.
 5. Di bawahnya satu **Text** kecil untuk tambahan (add-on VTuber, isi PNGTuber full body, emote minta harga).
 
 ### Langkah 6. Cara pesan dan penutup
 
 1. Judul `How to commission me`.
-2. Satu **Container** tiga kolom, latar kolom `#E8F4FD`, sudut `1.2rem`. Tiap kolom berisi angka besar, judul tebal, dan satu kalimat:
+2. Tiga **Container** biasa bertumpuk, latar `#EAF5FD`, sudut `1.25rem`, tanpa bayangan. Pakai **Style** baru (pilih "Add Style" di Appearance), supaya warnanya tidak ikut mengubah kartu harga. Tiap kotak berisi satu **Text**: nomor (①②③), judul tebal, dan satu kalimat:
 
 | Nomor | Judul | Kalimat |
 |---|---|---|

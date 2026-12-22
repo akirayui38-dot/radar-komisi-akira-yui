@@ -241,7 +241,12 @@ Banyak subreddit menghapus komentar yang berisi link Fiverr. Karena itu komentar
 
 https://akirayui.carrd.co/
 
-Halaman ini berbahasa Inggris dan diubah lewat editor Carrd (akun Carrd kamu). Isinya galeri karya per jenis (VTuber, PNGTuber, PFP dan furry, chibi dan emote), daftar harga sesuai paket Fiverr, tombol "Message me on Reddit" yang membuka DM ke u/AkiraYui_12, tombol "Order on Fiverr", link X, dan langkah cara order. Link Fiverr hanya ada di dalam halaman, jadi tidak pernah tertulis di komentarmu. Halaman lama di GitHub Pages masih bisa dibuka, tapi radar tidak memakainya lagi.
+Halaman ini berbahasa Inggris dan diubah lewat editor Carrd (akun Carrd kamu). Isinya galeri karya per jenis (VTuber, PNGTuber, PFP dan furry, chibi dan emote), tombol "Order on Fiverr" ke gig tiap jasa, empat kartu harga sesuai paket Fiverr, tiga kotak cara pesan, dan tombol "Message me on" Fiverr, X dan Reddit. Link Fiverr hanya ada di dalam halaman, jadi tidak pernah tertulis di komentarmu. Halaman lama di GitHub Pages (`portfolio/`) sekarang otomatis membuka Carrd, termasuk bagian yang dituju (misalnya `#pngtuber`).
+
+Link Carrd juga dipakai di tempat lain:
+
+- **Balasan radar X.** Setiap balasan yang membawa link Fiverr ditutup dengan `· Portfolio: akirayui.carrd.co/#bagian`, bagiannya sesuai jenis contoh karya yang dilampirkan. Balasan tanpa link ("link in bio") tidak diberi link Carrd.
+- **Kartu gambar di folder `p/`.** Setiap halaman punya tombol "See portfolio & prices" ke bagian Carrd yang cocok, di samping "Order on Fiverr" dan "DM on X". Halaman ini dibuat ulang dengan `tools/buat-portofolio.ps1`.
 
 Link bisa langsung membuka bagian tertentu dengan tambahan di belakangnya: `#vtuber`, `#pngtuber`, `#pfp`, `#chibi` atau `#prices` (daftar harga). Radar memilih bagiannya sendiri sesuai jasa yang dicari klien. Permintaan furry dibuka di `#pfp`, karena karya furry ada di bagian PFP and furry. Permintaan character sheet dibuka di `#vtuber`, karena bagian character sheet sudah dihapus.
 
@@ -275,7 +280,7 @@ Halaman portofolio sekarang sudah di Carrd, yang diterima r/HungryArtists. Kalau
 
 Sebelum menempel komentar, cek link-nya sekali lagi. Komentar yang dihapus di r/HungryArtists berisi link beranda Reddit, bukan link portofolio.
 
-Gambar di halaman portofolio diambil dari `radar-komisi-extension/img/samples`. Kalau kamu menambah gambar baru, kabari saya supaya gambar itu dimasukkan ke bagian yang sesuai di `portfolio/index.html`. Halaman ini baru bisa dibuka orang lain setelah perubahan di-push ke GitHub.
+Gambar di Carrd diganti lewat editor Carrd. Contoh karya untuk balasan X dan kartu gambar `p/` diambil dari `radar-komisi-extension/img/samples`. Kalau kamu menambah gambar baru, kabari saya supaya gambarnya masuk ke jenis yang sesuai dan kartu `p/` dibuat ulang.
 
 Tiap 10 menit radar membaca komentar terbaru dari akun u/AkiraYui_12. Postingan yang sudah kamu komentari otomatis pindah ke Sudah dibalas. Username bisa diganti di Pengaturan.
 

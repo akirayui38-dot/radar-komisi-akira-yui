@@ -26,6 +26,9 @@ foreach ($m in [regex]::Matches($core, "\{ key: '(\w+)', label: '([^']+)',[^\n]*
 $n = 0
 foreach ($key in $sets.Keys) {
   $set = $sets[$key]; $label = $set.label
+  # Bagian Carrd yang cocok dengan jenis jasa (sama dengan CARRD_PART di core.js).
+  $part = @{ vtuber = 'vtuber'; pngtuber = 'pngtuber'; chibi = 'chibi'; emote = 'chibi'; furry = 'pfp'; pfp = 'pfp'; design = 'pfp' }[$key]
+  $carrd = 'https://akirayui.carrd.co/' + $(if ($part) { "#$part" } else { '' })
   foreach ($f in $set.files) {
     $name = "$key-" + [IO.Path]::GetFileNameWithoutExtension($f)
     $img = "$base/radar-komisi-extension/img/samples/$f"
@@ -40,13 +43,13 @@ foreach ($key in $sets.Keys) {
 <meta name="description" content="$(Esc $label) commissions by Akira Yui. VTuber, PNGTuber, chibi, PFP and character design.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="$(Esc $label) commission by Akira Yui">
-<meta property="og:description" content="Portfolio and prices on Fiverr: fiverr.com/akira_yui12">
+<meta property="og:description" content="Portfolio and prices: akirayui.carrd.co. Order on Fiverr: fiverr.com/akira_yui12">
 <meta property="og:image" content="$img">
 <meta property="og:url" content="$base/p/$name.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@AkiraYui_12">
 <meta name="twitter:title" content="$(Esc $label) commission by Akira Yui">
-<meta name="twitter:description" content="Portfolio and prices on Fiverr">
+<meta name="twitter:description" content="Portfolio and prices on akirayui.carrd.co">
 <meta name="twitter:image" content="$img">
 <link rel="icon" href="../radar-komisi-extension/icons/icon48.png">
 <style>
@@ -56,6 +59,7 @@ h1{font-size:24px;margin:6px 0 4px}p{color:#7a8ca1;margin:0 0 16px}
 .hero{width:100%;border-radius:18px;box-shadow:0 8px 26px rgba(74,168,232,.2)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 22px}
 .btns a{text-decoration:none;font-weight:700;padding:11px 18px;border-radius:12px;color:#fff;background:linear-gradient(90deg,#ff7a45,#ff9a3c)}
+.btns a.c{background:linear-gradient(90deg,#1e3a5f,#4aa8e8)}
 .btns a.x{background:linear-gradient(90deg,#4aa8e8,#7cc4f2)}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .g img{width:100%;border-radius:14px}
@@ -66,7 +70,7 @@ h1{font-size:24px;margin:6px 0 4px}p{color:#7a8ca1;margin:0 0 16px}
     <h1>$(Esc $label) commission by Akira Yui</h1>
     <p>VTuber, PNGTuber, chibi, PFP and character design</p>
     <img class="hero" src="../radar-komisi-extension/img/samples/$f" alt="$(Esc $label) oleh Akira Yui">
-    <div class="btns"><a href="https://www.fiverr.com/akira_yui12">Order on Fiverr</a><a class="x" href="https://x.com/AkiraYui_12">DM on X</a></div>
+    <div class="btns"><a class="c" href="$carrd">See portfolio &amp; prices</a><a href="https://www.fiverr.com/akira_yui12">Order on Fiverr</a><a class="x" href="https://x.com/AkiraYui_12">DM on X</a></div>
     <div class="g">
       $others
     </div>

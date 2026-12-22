@@ -3,6 +3,11 @@
 (function (g) {
   'use strict';
   const FIVERR = 'fiverr.com/akira_yui12';
+  // Halaman portofolio Carrd. Setiap balasan berlink ikut membawa link ke bagian yang cocok dengan jenis jasa.
+  const CARRD = 'akirayui.carrd.co';
+  const CARRD_PART = { 'VTuber model': 'vtuber', PNGTuber: 'pngtuber', Chibi: 'chibi', Emote: 'chibi', Furry: 'pfp', PFP: 'pfp', 'Character design': 'pfp' };
+  const CARRD_LABEL = { es: 'Portafolio:', pt: 'Portfólio:' };
+  function carrdUrl(setLabel) { const part = CARRD_PART[setLabel]; return CARRD + (part ? '/#' + part : ''); }
 
   /* =========================================================
    * 1. PENGATURAN BAWAAN (bisa diubah di dashboard)
@@ -544,6 +549,8 @@
         out = out.replace(/\{link\}/g, linkTxt);
         if (!opts.withLink) out = out.split(FIVERR).join(noLink);
         else if (!out.includes(FIVERR)) out += ' ' + FIVERR; // template tanpa {link}: link Fiverr ditaruh di akhir
+        // Link portofolio Carrd ikut di akhir setiap balasan berlink.
+        if (opts.withLink && !out.includes(CARRD)) out = out.replace(/\s+$/, '') + ' · ' + ((lang && CARRD_LABEL[lang]) || 'Portfolio:') + ' ' + carrdUrl(opts.setLabel);
         // {a|b|c}: pilih acak, dari dalam ke luar supaya pilihan bersarang ikut diproses
         const rnd = opts.random || Math.random;
         for (let i = 0; i < 5 && /\{[^{}]*\|[^{}]*\}/.test(out); i++) {
@@ -588,7 +595,7 @@
       return String(text || '').toLowerCase().replace(/https?:\/\/\S+|[@#][\w_]+/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 90);
     }
 
-    return { SAMPLE_SETS, samplesFor, chooseSamples, templateKey, hits, parseTwDate, normalizeTweet, extractTweets, extractFromHtml, snowflakeTime, leadScore, botScore, engageScore, analyze, fillTemplate, detectLang, LANG_NAME };
+    return { CARRD, carrdUrl, SAMPLE_SETS, samplesFor, chooseSamples, templateKey, hits, parseTwDate, normalizeTweet, extractTweets, extractFromHtml, snowflakeTime, leadScore, botScore, engageScore, analyze, fillTemplate, detectLang, LANG_NAME };
   })();
 
   g.RadarCore = RadarCore;
