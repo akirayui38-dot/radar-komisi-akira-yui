@@ -4,6 +4,194 @@ Hasil akhirnya satu halaman di `akirayui.carrd.co` (atau nama lain kalau itu sud
 
 > **Status:** situsnya sudah terbit di https://akirayui.carrd.co/ dan sudah dipakai radar Reddit. Isinya sekarang sedikit berbeda dari panduan di bawah: bagian Character sheet dihapus, karya furry digabung ke bagian "PFP and furry", gambar yang dobel dibuang, dan ada bagian daftar harga (`#prices`). Panduan ini disimpan sebagai catatan cara membuatnya.
 
+## Tampilan baru (Desember 2026)
+
+Contohnya ada di [contoh-tampilan.html](contoh-tampilan.html). Buka file itu di browser untuk melihatnya. Semua bagian di contoh memakai elemen yang ada di Carrd, jadi bisa dibangun ulang di editor tanpa kode.
+
+Yang berubah dibanding situs sekarang:
+
+| Sekarang | Tampilan baru |
+|---|---|
+| Foto profil kecil | Gambar karakter besar tanpa latar (`mascot.png`) di atas gradasi biru |
+| Font bawaan sistem | Judul pakai **Fredoka**, teks pakai **Nunito** |
+| Tidak ada menu | Tombol menu bulat ke tiap bagian dan ke daftar harga |
+| Gambar satu kolom, kecil | **Gallery** dua kolom; gambar pertama tiap bagian dibuat lebar |
+| Daftar harga teks polos | Empat kartu harga dalam **Container** dua kolom |
+| Langkah pesan berupa daftar | Tiga kotak bernomor berdampingan |
+
+### Batas elemen akun gratis
+
+Akun gratis Carrd kabarnya dibatasi sekitar 50 elemen. Satu **Gallery** dihitung satu elemen walau berisi banyak gambar, jadi mengganti gambar-gambar satuan dengan Gallery justru menghemat. Kalau Carrd bilang elemen sudah penuh, buang dulu label kecil "01 · VTUBER" di atas judul tiap bagian, lalu garis pemisah.
+
+Perkiraan jumlahnya: bagian atas 6, empat bagian karya masing-masing 5 sampai 6 (termasuk tombol Fiverr), harga sekitar 11 (15 dengan tombol di kartu), cara pesan 5, penutup 2. Totalnya sekitar 49 sampai 53, jadi tombol di kartu harga yang pertama dilewati kalau elemen penuh.
+
+### Langkah 1. Latar dan halaman
+
+Di **Settings** (ikon roda gigi) lalu **Page**:
+
+| Pengaturan | Isi |
+|---|---|
+| Background | Gradient, atas ke bawah: `#BFE3FB` ke `#F6FBFF` |
+| Container (kartu utama) | Warna `#FFFFFF`, Width `40rem`, Corners `2rem`, Shadow aktif, Padding atas dan bawah `0` |
+| Font bawaan (Default text) | Nunito, warna `#2F4258` |
+
+### Langkah 2. Bagian atas
+
+1. Ganti foto profil dengan **Image** berisi `radar-komisi-extension/img/mascot.png`. Atur Width `17rem`, tanpa bentuk lingkaran (biarkan latarnya transparan).
+2. Taruh gambar itu, nama, dan tombol di dalam satu **Container** dengan latar Gradient `#9FD3F7` ke `#FFFFFF` (atas ke bawah), supaya karakternya berdiri di atas langit biru.
+3. **Text** nama: `Akira Yui`, font Fredoka Bold, ukuran `3rem`.
+4. **Text** keterangan: `Anime-style character artist for VTubers, PNGTubers, PFPs, chibi, emotes and furry characters`, warna `#6F8299`.
+5. **Text** label: `● Commissions open`, warna `#1D8A63`, tebal. Kalau bisa diberi latar, pakai `#E3F7EE` dengan sudut bulat penuh.
+6. **Buttons** kontak, lebar penuh, sudut `1rem`:
+   - `💬 Message me on Reddit`, latar `#FF7A45`
+   - `Order on Fiverr`, latar `#1DBF73`
+   - `X @AkiraYui_12`, latar `#E8F4FD`, teks `#2F4258`
+
+### Langkah 3. Menu
+
+Satu elemen **Buttons** dengan lima tombol kecil, sudut bulat penuh, latar putih, garis `#E6EEF6`, teks `#2F4258`:
+
+| Tombol | Link |
+|---|---|
+| 🎭 VTuber | `#vtuber` |
+| 🎙️ PNGTuber | `#pngtuber` |
+| 🦊 PFP & furry | `#pfp` |
+| 🧸 Chibi & emotes | `#chibi` |
+| 💸 Prices | `#prices` |
+
+Nama section break (`vtuber`, `pngtuber`, `pfp`, `chibi`, `prices`) **jangan diubah**, karena radar Reddit membuka alamat seperti `akirayui.carrd.co/#pngtuber`.
+
+### Langkah 4. Tiap bagian karya
+
+Untuk VTuber, PNGTuber, PFP & furry, dan Chibi & emotes:
+
+1. (Pilihan) **Text** label kecil, misalnya `01 · VTUBER`: Fredoka, ukuran `0.8rem`, warna `#4AA8E8`, jarak huruf lebar.
+2. **Text** judul: Fredoka Bold, ukuran `1.9rem`.
+3. **Text** keterangan, warna `#6F8299`. Tambahkan harga awal di akhir kalimat, misalnya `From $150.`, supaya pengunjung langsung tahu kisaran harganya.
+4. **Gallery**: hapus gambar-gambar satuan yang lama lalu masukkan ke sini. Atur 2 kolom, jarak `0.6rem`, sudut `1rem`, dan nyalakan **Lightbox** supaya gambar bisa diperbesar saat diketuk.
+5. **Buttons** satu tombol hijau (`#1DBF73`, sudut `1rem`) yang langsung membuka gig Fiverr jasa itu. Teks dan link-nya ada di tabel "Tombol Fiverr per jasa" di bawah.
+6. (Pilihan) **Divider** garis putus-putus warna `#E6EEF6` sebelum bagian berikutnya.
+
+### Tombol Fiverr per jasa
+
+| Bagian | Teks tombol | Link |
+|---|---|---|
+| VTuber | `Order VTuber model on Fiverr ↗` | `https://www.fiverr.com/akira_yui12/create-a-unique-live2d-vtuber-model-with-smooth-rigging` |
+| PNGTuber | `Order PNGTuber on Fiverr ↗` | `https://www.fiverr.com/akira_yui12/draw-a-custom-anime-pngtuber-with-expressive-emotions` |
+| PFP & furry | `Order PFP or furry art on Fiverr ↗` | `https://www.fiverr.com/akira_yui12/create-a-unique-anime-pfp-based-on-your-character` |
+| Chibi & emotes | `Order chibi or emotes on Fiverr ↗` | `https://www.fiverr.com/akira_yui12/design-custom-anime-emotes-for-your-streaming-channel` |
+
+Link ini sama dengan gig yang dipantau radar SEO Fiverr. Tombol "Order on Fiverr" di bagian atas tetap ke profil `fiverr.com/akira_yui12`. Di Carrd, nyalakan pilihan **Open in new tab** untuk tombol-tombol ini supaya halaman portofolio tetap terbuka.
+
+Urutan gambar yang dipakai di contoh:
+
+| Bagian | Gambar |
+|---|---|
+| VTuber | `1-vtuber-01` sampai `05` |
+| PNGTuber | `2-pngtuber-01` sampai `05` |
+| PFP & furry | `3-pfp-01`, `3-pfp-02`, `6-furry-01`, `3-pfp-03`, `6-furry-02`, `3-pfp-04` |
+| Chibi & emotes | `5-chibi-01` sampai `06` |
+
+### Langkah 5. Daftar harga
+
+1. Judul dan keterangan seperti bagian karya.
+2. Dua **Container** berkolom dua. Tiap kolom berisi satu **Text** dengan isi seperti ini (baris pertama tebal, harga awal Fredoka warna `#FF7A45`):
+
+```
+🎭 VTuber Live2D
+$150 and up
+Bust-up $150 · Half body $300 · Full body $400
+```
+
+```
+🎙️ PNGTuber
+$45 and up
+Bust-up $45 · Half body $95 · Full body $130
+```
+
+```
+🧸 Chibi VTuber
+$80 and up
+Model only $80 · Ready to rig $150 · With rigging $200
+```
+
+```
+🦊 PFP & furry
+$25 and up
+Headshot $25 · Bust-up $35 · Half body + simple bg $45
+```
+
+3. Beri kolom garis `#E6EEF6` setebal 2px dan sudut `1.2rem` supaya tampil sebagai kartu.
+4. Di bawah teks tiap kartu, tambahkan tombol kecil hijau `Order on Fiverr ↗` dengan link gig yang sama seperti di tabel "Tombol Fiverr per jasa" (kartu Chibi VTuber memakai link gig chibi). Kalau elemen sudah hampir penuh, lewati tombol di kartu harga ini, karena tiap bagian karya sudah punya tombolnya.
+5. Di bawahnya satu **Text** kecil untuk tambahan (add-on VTuber, isi PNGTuber full body, emote minta harga).
+
+### Langkah 6. Cara pesan dan penutup
+
+1. Judul `How to commission me`.
+2. Satu **Container** tiga kolom, latar kolom `#E8F4FD`, sudut `1.2rem`. Tiap kolom berisi angka besar, judul tebal, dan satu kalimat:
+
+| Nomor | Judul | Kalimat |
+|---|---|---|
+| `1` | `Message me` | `Chat me on Fiverr, X or Reddit, whichever you prefer` |
+| `2` | `Share your brief` | `Send your references and project details: character, outfit, expressions, deadline` |
+| `3` | `Tell me your budget` | `I suggest the best option for your budget, then we start` |
+
+3. **Text** kecil Fredoka: `Message me on`.
+4. **Buttons** tiga tombol lebar penuh, sudut `1rem`, nyalakan **Open in new tab**:
+
+| Tombol | Warna | Link |
+|---|---|---|
+| `🟢 Message me on Fiverr` | `#1DBF73` | `https://www.fiverr.com/akira_yui12` |
+| `𝕏 Message me on X` | `#14171A` | `https://x.com/AkiraYui_12` |
+| `💬 Message me on Reddit` | `#FF7A45` | `https://www.reddit.com/message/compose/?to=AkiraYui_12&subject=Commission%20inquiry` |
+
+   Tombol Fiverr dan X membuka profil, karena di sana ada tombol pesan (Contact me di Fiverr, ikon surat di X). Tombol Reddit langsung membuka halaman kirim pesan yang sudah terisi.
+5. **Text** kecil hak cipta.
+
+### Langkah 7. Animasi saat halaman dibuka
+
+Di editor Carrd, animasi diatur dari tab **Animation** (halaman dan tiap elemen). Saya belum menemukan keterangan resmi apakah semua pilihan ini terbuka untuk akun gratis. Kalau ada yang terkunci, lewati saja; halaman tetap rapi tanpa animasi.
+
+**Animasi halaman.** Pilih halaman (klik area kosong), buka **Animation**, lalu di **On load** pilih `Fade in`, durasi `0.6s`.
+
+**Animasi bagian atas**, dibuka berurutan seperti di contoh. Pilih tiap elemen, buka **Animation**:
+
+| Elemen | Animasi | Durasi | Delay |
+|---|---|---|---|
+| Container bagian atas (kartu) | Fade up | 0.8s | 0 |
+| Gambar karakter | Fade up (atau Zoom in) | 1s | 0.25s |
+| Nama "Akira Yui" | Fade up | 0.6s | 0.55s |
+| Keterangan | Fade up | 0.6s | 0.7s |
+| Label "Commissions open" | Zoom in | 0.5s | 0.85s |
+| Tombol kontak | Fade up | 0.6s | 1s |
+| Tombol menu | Zoom in | 0.5s | 1.3s |
+
+Delay yang bertingkat membuat isi kepala halaman muncul satu per satu, bukan sekaligus. Jangan lebih dari sekitar 1,5 detik total supaya pengunjung tidak menunggu.
+
+**Animasi saat digulir.** Untuk judul, keterangan, Gallery, tombol Fiverr dan kartu harga di tiap bagian, pilih pemicu **On visible** (muncul saat sampai di layar):
+
+| Elemen | Animasi | Durasi | Delay |
+|---|---|---|---|
+| Judul bagian | Fade up | 0.6s | 0 |
+| Keterangan | Fade up | 0.6s | 0.1s |
+| Gallery | Zoom in | 0.7s | 0.2s |
+| Tombol Fiverr jasa | Fade up | 0.6s | 0.3s |
+| Kartu harga dan kotak cara pesan | Zoom in | 0.6s | 0.1s per kolom |
+
+Kalau pilihan On visible tidak ada, pakai pemicu yang tersedia (misalnya **Section change** atau **Element load**) dengan animasi dan durasi yang sama.
+
+**Ekstra (butuh paket Pro dengan Embed).** Contoh tampilan juga punya karakter yang melayang pelan, titik hijau "Commissions open" yang berdenyut, dan kilau yang lewat di tombol oranye dan tombol Fiverr. Ketiganya memakai kode CSS, jadi hanya bisa dipasang lewat elemen **Embed** di paket Pro. Kodenya ada di `contoh-tampilan.html`, di bagian `/* ---------- animasi ---------- */`. Tanpa Pro, lewati bagian ini.
+
+### Langkah 8. Cek sebelum Publish
+
+1. Lihat pratinjau HP di editor Carrd. Container tiga kolom otomatis bertumpuk di HP, jadi itu wajar.
+2. Buka pratinjau dan muat ulang beberapa kali untuk melihat animasinya. Kalau terasa lambat, kurangi delay-nya.
+3. Klik **Publish**, lalu buka `akirayui.carrd.co/#pngtuber` dan `akirayui.carrd.co/#prices` di HP. Keduanya harus langsung membuka bagian yang benar.
+
+---
+
+## Cara membuat versi pertama (catatan lama)
+
 Semua gambar sudah disiapkan di folder `carrd/gambar`, diberi nomor sesuai urutan tampil:
 
 | File | Bagian |

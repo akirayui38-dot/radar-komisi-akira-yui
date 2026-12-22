@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh tampilan Carrd baru, Akira Yui</title>
+<!-- Contoh tampilan untuk dibangun ulang di editor Carrd. Semua bagian di sini memakai elemen yang ada di Carrd:
+     Text, Image, Buttons, Gallery, Divider dan Container (kolom). Lihat PANDUAN-CARRD.md bagian "Tampilan baru". -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#2f4258;--muted:#6f8299;--sky:#4aa8e8;--sky-soft:#e8f4fd;--orange:#ff7a45;--green:#1dbf73;--pink:#ff6f9c;--line:#e6eef6}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(#ffffff 1.5px,transparent 1.6px) 0 0/22px 22px,linear-gradient(180deg,#bfe3fb 0,#dff0fc 420px,#f6fbff 100%);min-height:100vh;padding:28px 14px 40px}
+  .card{max-width:640px;margin:0 auto;background:#fff;border-radius:32px;box-shadow:0 18px 50px rgba(74,168,232,.22);overflow:hidden}
+  /* kepala */
+  .hero{position:relative;text-align:center;padding:0 28px 26px;background:linear-gradient(180deg,#9fd3f7 0,#d3ebfb 45%,#fff 80%)}
+  .hero img.mascot{width:270px;display:block;margin:0 auto;padding-top:18px}
+  h1{font-family:Fredoka,sans-serif;font-weight:700;font-size:46px;margin:6px 0 2px;letter-spacing:.5px}
+  .tag{font-size:16px;color:var(--muted);margin:0 auto;max-width:420px;line-height:1.5}
+  .pill{display:inline-flex;align-items:center;gap:7px;margin-top:12px;background:#e3f7ee;color:#1d8a63;font-weight:800;font-size:13px;padding:6px 14px;border-radius:99px}
+  .pill i{width:8px;height:8px;border-radius:50%;background:#1dbf73;box-shadow:0 0 0 4px rgba(29,191,115,.18)}
+  .btns{display:flex;flex-direction:column;gap:10px;margin:20px auto 0;max-width:380px}
+  .btn{display:block;text-decoration:none;font-weight:800;font-size:16px;padding:14px;border-radius:16px;color:#fff}
+  .b1{background:var(--orange);box-shadow:0 6px 0 #e0602f}
+  .b2{background:var(--green);box-shadow:0 6px 0 #149a5b}
+  .b3{background:var(--sky-soft);color:var(--ink)}
+  .menu{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:18px 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fbfdff}
+  .menu a{text-decoration:none;color:var(--ink);font-weight:800;font-size:13px;background:#fff;border:2px solid var(--line);padding:7px 13px;border-radius:99px}
+  /* bagian karya */
+  section{padding:30px 26px 6px;text-align:center}
+  .num{font-family:Fredoka,sans-serif;font-weight:600;font-size:13px;letter-spacing:3px;color:var(--sky)}
+  h2{font-family:Fredoka,sans-serif;font-weight:700;font-size:30px;margin:4px 0 6px}
+  section p{color:var(--muted);margin:0 auto 16px;max-width:440px;line-height:1.5}
+  .gal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .gal img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:18px;display:block}
+  .gal img.wide{grid-column:span 2;aspect-ratio:16/9}
+  .from{display:inline-block;margin-top:14px;font-weight:800;font-size:14px;color:var(--orange);background:#fff2ec;padding:6px 14px;border-radius:99px}
+  hr{border:0;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 16px);margin:30px 26px 0}
+  /* harga */
+  .prices{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+  .pc{border:2px solid var(--line);border-radius:20px;padding:16px}
+  .pc h3{font-family:Fredoka,sans-serif;font-size:18px;margin:0 0 2px}
+  .pc .big{font-family:Fredoka,sans-serif;font-size:26px;font-weight:700;color:var(--orange);margin:2px 0 8px}
+  .pc .big small{font-size:13px;color:var(--muted);font-weight:600}
+  .pc ul{list-style:none;padding:0;margin:0;font-size:14px}
+  .pc li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px dashed var(--line)}
+  .pc li b{white-space:nowrap}
+  .fv{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;max-width:340px;text-decoration:none;font-weight:800;font-size:15px;color:#fff;background:var(--green);padding:12px 16px;border-radius:16px;box-shadow:0 5px 0 #149a5b}
+  .pc .go{display:block;margin-top:10px;text-align:center;text-decoration:none;font-weight:800;font-size:13px;color:#fff;background:var(--green);padding:8px;border-radius:12px}
+  .note{font-size:13px;color:var(--muted);margin-top:12px}
+  /* cara pesan */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+  .st{background:var(--sky-soft);border-radius:20px;padding:16px 10px}
+  .st b{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0 auto 8px;border-radius:50%;background:#fff;font-family:Fredoka,sans-serif;font-size:18px;color:var(--sky)}
+  .st span{display:block;font-size:13px;line-height:1.45}
+  .st strong{display:block;font-size:15px;margin-bottom:3px}
+  .b4{background:#14171a;box-shadow:0 6px 0 #000}
+  .end h3{font-family:Fredoka,sans-serif;font-size:18px;margin:0 0 12px}
+  .end{text-align:center;padding:26px 26px 30px}
+  .end .btns{margin-top:0}
+  .copy{font-size:12px;color:var(--muted);margin-top:18px}
+  @media (max-width:520px){h1{font-size:38px}.hero img.mascot{width:220px}.prices,.steps{grid-template-columns:1fr}}
+
+  /* ---------- animasi ----------
+     Bawaan Carrd (menu Animation): fade in halaman, fade up / zoom in per elemen dengan delay, dan On visible saat digulir.
+     Ekstra (butuh kode CSS, paket Pro dengan Embed): karakter melayang, titik "Commissions open" berdenyut, kilau tombol. */
+  @keyframes pageIn{from{opacity:0}to{opacity:1}}
+  @keyframes cardIn{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  @keyframes zoomIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+  @keyframes mascotIn{0%{opacity:0;transform:translateY(60px) scale(.9)}70%{opacity:1;transform:translateY(-6px) scale(1.02)}100%{opacity:1;transform:none}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(29,191,115,.55)}100%{box-shadow:0 0 0 10px rgba(29,191,115,0)}}
+  @keyframes shine{0%,70%{left:-60%}100%{left:130%}}
+  body{animation:pageIn .6s ease both}
+  .card{animation:cardIn .8s cubic-bezier(.2,.8,.2,1) both}
+  .hero .mascot{animation:mascotIn 1s .25s cubic-bezier(.2,.8,.2,1) both,float 4s 1.4s ease-in-out infinite}
+  .hero h1{animation:fadeUp .6s .55s both}
+  .hero .tag{animation:fadeUp .6s .7s both}
+  .hero .pill{animation:zoomIn .5s .85s both}
+  .pill i{animation:pulse 1.6s 1.4s infinite}
+  .btns .btn{position:relative;overflow:hidden;animation:fadeUp .55s both}
+  .hero .btns .btn:nth-child(1){animation-delay:1s}.hero .btns .btn:nth-child(2){animation-delay:1.12s}.hero .btns .btn:nth-child(3){animation-delay:1.24s}
+  .b1::after,.fv::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 3.5s 2s infinite}
+  .fv{position:relative;overflow:hidden}
+  .menu a{animation:zoomIn .4s both}
+  .menu a:nth-child(1){animation-delay:1.35s}.menu a:nth-child(2){animation-delay:1.43s}.menu a:nth-child(3){animation-delay:1.51s}.menu a:nth-child(4){animation-delay:1.59s}.menu a:nth-child(5){animation-delay:1.67s}
+  .btn,.fv,.menu a,.pc,.gal img{transition:transform .2s,box-shadow .2s}
+  .btn:hover,.fv:hover,.menu a:hover{transform:translateY(-2px)}
+  .gal img:hover,.pc:hover{transform:scale(1.03)}
+  /* muncul saat digulir (On visible) */
+  .reveal{opacity:0}
+  .reveal.on{opacity:1;animation:fadeUp .7s cubic-bezier(.2,.8,.2,1) backwards}
+  .reveal.zoom.on{animation-name:zoomIn}
+  @media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}.reveal{opacity:1}}
+</style>
+</head>
+<body>
+<div class="card">
+  <header class="hero">
+    <img class="mascot" src="../radar-komisi-extension/img/mascot.png" alt="Akira Yui character art">
+    <h1>Akira Yui</h1>
+    <p class="tag">Anime-style character artist for VTubers, PNGTubers, PFPs, chibi, emotes and furry characters</p>
+    <span class="pill"><i></i> Commissions open</span>
+    <div class="btns">
+      <a class="btn b1" href="#">💬 Message me on Reddit</a>
+      <a class="btn b2" href="#">Order on Fiverr</a>
+      <a class="btn b3" href="#">X @AkiraYui_12</a>
+    </div>
+  </header>
+
+  <nav class="menu">
+    <a href="#vtuber">🎭 VTuber</a><a href="#pngtuber">🎙️ PNGTuber</a><a href="#pfp">🦊 PFP &amp; furry</a><a href="#chibi">🧸 Chibi &amp; emotes</a><a href="#prices">💸 Prices</a>
+  </nav>
+
+  <section id="vtuber">
+    <div class="num">01 · VTUBER</div>
+    <h2>VTuber model art</h2>
+    <p>Anime-style VTuber model art for your debut or a new outfit, rigging available.</p>
+    <div class="gal">
+      <img class="wide" src="gambar/1-vtuber-01.jpg" alt=""><img src="gambar/1-vtuber-02.jpg" alt=""><img src="gambar/1-vtuber-03.jpg" alt=""><img src="gambar/1-vtuber-04.jpg" alt=""><img src="gambar/1-vtuber-05.jpg" alt="">
+    </div>
+    <span class="from">From $150</span>
+    <a class="fv" href="https://www.fiverr.com/akira_yui12/create-a-unique-live2d-vtuber-model-with-smooth-rigging" target="_blank" rel="noopener">Order VTuber model on Fiverr ↗</a>
+  </section>
+  <hr>
+
+  <section id="pngtuber">
+    <div class="num">02 · PNGTUBER</div>
+    <h2>PNGTuber</h2>
+    <p>Expressive PNGTuber avatars with talking and blinking frames, ready for streaming.</p>
+    <div class="gal">
+      <img class="wide" src="gambar/2-pngtuber-01.jpg" alt=""><img src="gambar/2-pngtuber-02.jpg" alt=""><img src="gambar/2-pngtuber-03.jpg" alt=""><img src="gambar/2-pngtuber-04.jpg" alt=""><img src="gambar/2-pngtuber-05.jpg" alt="">
+    </div>
+    <span class="from">From $45</span>
+    <a class="fv" href="https://www.fiverr.com/akira_yui12/draw-a-custom-anime-pngtuber-with-expressive-emotions" target="_blank" rel="noopener">Order PNGTuber on Fiverr ↗</a>
+  </section>
+  <hr>
+
+  <section id="pfp">
+    <div class="num">03 · PFP &amp; FURRY</div>
+    <h2>PFP and furry</h2>
+    <p>Profile pictures of your OC, fursona or furry character for Discord, Twitch, X and Reddit.</p>
+    <div class="gal">
+      <img src="gambar/3-pfp-01.jpg" alt=""><img src="gambar/3-pfp-02.jpg" alt=""><img src="gambar/6-furry-01.jpg" alt=""><img src="gambar/3-pfp-03.jpg" alt=""><img src="gambar/6-furry-02.jpg" alt=""><img src="gambar/3-pfp-04.jpg" alt="">
+    </div>
+    <span class="from">From $25</span>
+    <a class="fv" href="https://www.fiverr.com/akira_yui12/create-a-unique-anime-pfp-based-on-your-character" target="_blank" rel="noopener">Order PFP or furry art on Fiverr ↗</a>
+  </section>
+  <hr>
+
+  <section id="chibi">
+    <div class="num">04 · CHIBI &amp; EMOTES</div>
+    <h2>Chibi and emotes</h2>
+    <p>Cute chibi art, Twitch and Discord emotes, and sub badges.</p>
+    <div class="gal">
+      <img src="gambar/5-chibi-01.jpg" alt=""><img src="gambar/5-chibi-02.jpg" alt=""><img src="gambar/5-chibi-03.jpg" alt=""><img src="gambar/5-chibi-04.jpg" alt=""><img src="gambar/5-chibi-05.jpg" alt=""><img src="gambar/5-chibi-06.jpg" alt="">
+    </div>
+    <span class="from">Chibi VTuber from $80</span>
+    <a class="fv" href="https://www.fiverr.com/akira_yui12/design-custom-anime-emotes-for-your-streaming-channel" target="_blank" rel="noopener">Order chibi or emotes on Fiverr ↗</a>
+  </section>
+  <hr>
+
+  <section id="prices">
+    <div class="num">05 · PRICES</div>
+    <h2>Price list</h2>
+    <p>Prices in USD, same as my Fiverr packages. Message me for a custom quote.</p>
+    <div class="prices">
+      <div class="pc"><h3>🎭 VTuber Live2D</h3><div class="big">$150 <small>and up</small></div>
+        <ul><li>Bust-up<b>$150</b></li><li>Half body<b>$300</b></li><li>Full body<b>$400</b></li></ul><a class="go" href="https://www.fiverr.com/akira_yui12/create-a-unique-live2d-vtuber-model-with-smooth-rigging" target="_blank" rel="noopener">Order on Fiverr ↗</a></div>
+      <div class="pc"><h3>🎙️ PNGTuber</h3><div class="big">$45 <small>and up</small></div>
+        <ul><li>Bust-up<b>$45</b></li><li>Half body<b>$95</b></li><li>Full body<b>$130</b></li></ul><a class="go" href="https://www.fiverr.com/akira_yui12/draw-a-custom-anime-pngtuber-with-expressive-emotions" target="_blank" rel="noopener">Order on Fiverr ↗</a></div>
+      <div class="pc"><h3>🧸 Chibi VTuber</h3><div class="big">$80 <small>and up</small></div>
+        <ul><li>Model only<b>$80</b></li><li>Ready to rig<b>$150</b></li><li>With rigging<b>$200</b></li></ul><a class="go" href="https://www.fiverr.com/akira_yui12/design-custom-anime-emotes-for-your-streaming-channel" target="_blank" rel="noopener">Order on Fiverr ↗</a></div>
+      <div class="pc"><h3>🦊 PFP &amp; furry</h3><div class="big">$25 <small>and up</small></div>
+        <ul><li>Headshot<b>$25</b></li><li>Bust-up<b>$35</b></li><li>Half body + simple bg<b>$45</b></li></ul><a class="go" href="https://www.fiverr.com/akira_yui12/create-a-unique-anime-pfp-based-on-your-character" target="_blank" rel="noopener">Order on Fiverr ↗</a></div>
+    </div>
+    <p class="note">VTuber add-ons: extra outfit or hairstyle +$75, extra accessory or hand toggle +$50, CMO3 file +$50, VBridger +$350. PNGTuber full body includes 12 PNG files and 2 free expressions. Emotes: message me for a quote.</p>
+  </section>
+  <hr>
+
+  <section>
+    <div class="num">HOW TO ORDER</div>
+    <h2>How to commission me</h2>
+    <div class="steps">
+      <div class="st"><b>1</b><strong>Message me</strong><span>Chat me on Fiverr, X or Reddit, whichever you prefer</span></div>
+      <div class="st"><b>2</b><strong>Share your brief</strong><span>Send your references and project details: character, outfit, expressions, deadline</span></div>
+      <div class="st"><b>3</b><strong>Tell me your budget</strong><span>I suggest the best option for your budget, then we start</span></div>
+    </div>
+  </section>
+  <div class="end">
+    <h3>Message me on</h3>
+    <div class="btns">
+      <a class="btn b2" href="https://www.fiverr.com/akira_yui12" target="_blank" rel="noopener">🟢 Message me on Fiverr</a>
+      <a class="btn b4" href="https://x.com/AkiraYui_12" target="_blank" rel="noopener">𝕏 Message me on X</a>
+      <a class="btn b1" href="https://www.reddit.com/message/compose/?to=AkiraYui_12&amp;subject=Commission%20inquiry" target="_blank" rel="noopener">💬 Message me on Reddit</a>
+    </div>
+    <div class="copy">All artwork © Akira Yui. Please do not reuse or trace.</div>
+  </div>
+</div>
+<script>
+  // Meniru "On visible" Carrd: judul, teks, gambar dan kartu muncul satu per satu saat digulir ke layar.
+  (function () {
+    const items = [];
+    document.querySelectorAll('section').forEach((sec) => {
+      sec.querySelectorAll('.num, h2, :scope > p, .from, .fv, .note').forEach((el, i) => { el.classList.add('reveal'); el.style.animationDelay = (i * 0.08) + 's'; items.push(el); });
+      sec.querySelectorAll('.gal img, .pc, .st').forEach((el, i) => { el.classList.add('reveal', 'zoom'); el.style.animationDelay = (0.15 + i * 0.07) + 's'; items.push(el); });
+    });
+    if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('on')); return; }
+    const io = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: 0.15 });
+    items.forEach((el) => io.observe(el));
+  })();
+</script>
+</body>
+</html>
