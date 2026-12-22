@@ -207,7 +207,7 @@ Lead lama yang tidak lolos aturan ini otomatis hilang setelah ekstensi dimuat ul
 
 Syaratnya cuma satu: kamu sudah login di reddit.com di Chrome yang sama. Radar membaca Reddit memakai login itu, satu permintaan per menit, jadi aman dari batas Reddit.
 
-Reddit sering menolak permintaan yang datang langsung dari ekstensi. Kalau itu terjadi, radar membaca Reddit dari dalam tab reddit.com. Tab reddit.com yang sedang kamu buka dipakai kalau ada. Kalau tidak ada, radar membuka satu jendela old.reddit.com yang diminimalkan. Biarkan jendela itu terbuka. Kalau ditutup, radar membukanya lagi di pindai berikutnya. Kalau Reddit masih menolak, radar membaca halaman old.reddit.com biasa. Cara terakhir ini hanya mendapat judul postingan tanpa isinya, jadi lebih sedikit postingan yang lolos. Catatan pindai menunjukkan cara mana yang sedang dipakai.
+Reddit sering menolak permintaan yang datang langsung dari ekstensi. Kalau itu terjadi, radar membaca Reddit dari dalam tab reddit.com. Tab reddit.com yang sedang kamu buka dipakai kalau ada. Kalau tidak ada, radar membuka satu jendela old.reddit.com yang diminimalkan. Biarkan jendela itu terbuka. Kalau ditutup, radar membukanya lagi di pindai berikutnya. Kalau Reddit masih menolak, radar membaca halaman old.reddit.com biasa, lalu mengambil isi postingan dari feed RSS Reddit. Catatan pindai menulis berapa isi postingan yang didapat dari RSS, misalnya "isi 25 postingan dari RSS". Kalau tertulis "judul saja", RSS juga gagal dan hanya judul yang terbaca, jadi jauh lebih sedikit postingan yang lolos.
 
 Yang dibaca radar:
 

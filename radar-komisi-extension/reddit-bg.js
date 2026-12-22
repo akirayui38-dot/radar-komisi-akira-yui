@@ -36,7 +36,7 @@
   // dilewati selama 1 jam dan radar langsung pakai cara 2.
   // Cara 2: dari dalam tab reddit.com (tab kamu sendiri kalau ada, kalau tidak jendela kecil yang
   // diminimalkan). Reddit melihatnya sama seperti kamu membuka halaman itu sendiri.
-  // Cara 3: kalau .json tetap ditolak, baca halaman HTML old.reddit.com (tanpa isi postingan, hanya judul).
+  // Cara 3: kalau .json tetap ditolak, baca halaman HTML old.reddit.com, lalu ambil isi postingan dari feed RSS.
   let directOffUntil = 0;
   let lastWay = '';
 
@@ -106,7 +106,28 @@
         try { link = new URL(link, location.origin).pathname; } catch (e) { /* biarkan */ }
         kids.push({ kind: 't3', data: { name: el.dataset.fullname, subreddit: txt(el.querySelector('a.search-subreddit-link')).replace(/^\/?r\//, ''), title: txt(a), selftext: txt(el.querySelector('.search-result-body')), author: txt(el.querySelector('a.author')), link_flair_text: txt(el.querySelector('.linkflairlabel')), created_utc: t ? Date.parse(t.getAttribute('datetime')) / 1000 : 0, permalink: link, num_comments: parseInt(txt(el.querySelector('.search-comments')), 10) || 0, score: 0, over_18: !!el.querySelector('.nsfw-stamp') } });
       });
-      return { status: r.status, json: { data: { children: kids } }, html: true };
+      // Halaman HTML tidak memuat isi postingan. Feed RSS Reddit memuatnya, jadi isi diambil dari sana
+      // dan digabung berdasarkan ID postingan. Kalau RSS gagal, radar tetap memakai judul saja.
+      let bodies = 0;
+      try {
+        const u = new URL(location.origin + rel);
+        u.pathname = /^\/search/.test(u.pathname) ? '/search.rss' : u.pathname.replace(/\/?$/, '/.rss');
+        const fr = await fetch(u.toString(), { credentials: 'include', cache: 'no-store' });
+        if (fr.ok) {
+          const xml = new DOMParser().parseFromString(await fr.text(), 'application/xml');
+          const byId = {};
+          xml.querySelectorAll('entry').forEach((en) => {
+            const id = txt(en.querySelector('id'));
+            const html = en.querySelector('content') ? en.querySelector('content').textContent : '';
+            const part = new DOMParser().parseFromString(html, 'text/html');
+            const md = part.querySelector('.md');
+            const body = md ? md.textContent.replace(/\s+\n/g, '\n').trim() : '';
+            if (id && body) byId[id] = body;
+          });
+          kids.forEach((k) => { const b = byId[k.data.name]; if (b && b.length > (k.data.selftext || '').length) { k.data.selftext = b; bodies++; } });
+        }
+      } catch (e) { /* RSS gagal: tetap judul saja */ }
+      return { status: r.status, json: { data: { children: kids } }, html: true, bodies };
     } catch (e) { return { status: 0, error: String(e && e.message || e) }; }
   }
   async function viaTab(rel, wantHtml) {
@@ -183,7 +204,7 @@
           const posts = R.parseListing(r.json);
           entry.read = posts.length;
           entry.way = lastWay;
-          if (r.html) entry.info = 'dibaca dari halaman old.reddit.com (judul saja)';
+          if (r.html) entry.info = r.bodies ? `dibaca dari halaman old.reddit.com, isi ${r.bodies} postingan dari RSS` : 'dibaca dari halaman old.reddit.com (judul saja)';
           const fresh = (await ingest(v, posts)).filter((l) => !quiet(v, l.sub));
           await fetchRules(v, posts);
           entry.added = fresh.length;
