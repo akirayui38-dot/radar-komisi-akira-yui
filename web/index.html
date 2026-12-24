@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../radar-komisi-extension/icons/icon48.png">
 <link rel="apple-touch-icon" href="../radar-komisi-extension/img/logo.png">
-<link rel="stylesheet" href="app.css?v=3.16.0">
+<link rel="stylesheet" href="app.css?v=3.16.1">
 </head>
 <body>
 <header class="top">
@@ -43,6 +43,15 @@
   <section class="pushbar" id="pushBar" hidden></section>
   <nav class="tabs" id="tabs"></nav>
 
+  <details class="port" id="rdPort">
+    <summary>🔗 Portofolio Carrd</summary>
+    <p class="muted sm">Satu halaman portofolio untuk X, Reddit dan Fiverr: galeri per jasa, video showcase VTuber, kartu harga, cara pesan, dan tombol pesan Fiverr, X dan Reddit. Link Fiverr ada di dalam halamannya, jadi aman untuk subreddit yang melarang link Fiverr.</p>
+    <div id="rdPortList"></div>
+    <h4 class="port-h">🎬 Video showcase VTuber</h4>
+    <div id="portVideos"></div>
+    <a class="btn" id="rdPortOpen" href="#" target="_blank" rel="noopener">Buka halaman portofolio</a>
+  </details>
+
   <div id="paneX">
     <section class="safe" id="safe"></section>
     <input class="search" id="search" type="search" placeholder="Cari nama, @handle atau isi tweet...">
@@ -53,12 +62,6 @@
 
   <div id="paneRd" hidden>
     <section class="safe" id="rdStatus"></section>
-    <details class="port" id="rdPort">
-      <summary>🔗 Link portofolio untuk Reddit</summary>
-      <p class="muted sm">Banyak subreddit menghapus komentar berisi link Fiverr. Kirim link halaman portofolio ini. Link Fiverr ada di dalam halamannya.</p>
-      <div id="rdPortList"></div>
-      <a class="btn" id="rdPortOpen" href="#" target="_blank" rel="noopener">Buka halaman portofolio</a>
-    </details>
     <input class="search" id="rdSearch" type="search" placeholder="Cari judul, isi postingan, subreddit atau u/nama...">
     <nav class="chips" id="rdWant"></nav>
     <nav class="chips" id="rdChips"></nav>
@@ -103,10 +106,10 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="../radar-komisi-extension/core.js?v=3.16.0"></script>
-<script src="../radar-komisi-extension/sync.js?v=3.16.0"></script>
-<script src="../radar-komisi-extension/reddit-core.js?v=3.16.0"></script>
-<script src="../radar-komisi-extension/fiverr-core.js?v=3.16.0"></script>
-<script src="app.js?v=3.16.0"></script>
+<script src="../radar-komisi-extension/core.js?v=3.16.1"></script>
+<script src="../radar-komisi-extension/sync.js?v=3.16.1"></script>
+<script src="../radar-komisi-extension/reddit-core.js?v=3.16.1"></script>
+<script src="../radar-komisi-extension/fiverr-core.js?v=3.16.1"></script>
+<script src="app.js?v=3.16.1"></script>
 </body>
 </html>

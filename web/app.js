@@ -334,14 +334,14 @@
     $('#rdList').querySelectorAll('[data-a]').forEach((btn) => btn.addEventListener('click', (e) => { e.preventDefault(); rdAct(btn.closest('[data-id]').dataset.id, btn.dataset.a); }));
   }
   $('#rdSearch').addEventListener('input', (e) => { rdQuery = e.target.value; render(); });
-  // Daftar link portofolio, sama seperti di radar Reddit ekstensi: satu per bagian, masing-masing bisa disalin.
-  const PORT_PARTS = [['', 'Semua karya'], ['vtuber', 'VTuber'], ['pngtuber', 'PNGTuber'], ['pfp', 'PFP dan furry'], ['chibi', 'Chibi dan emote'], ['prices', 'Daftar harga']];
-  $('#rdPortList').innerHTML = PORT_PARTS.map(([h, name]) => {
-    const url = R.PORTFOLIO + (h ? '#' + h : '');
-    return `<div class="port-row"><span><b>${name}</b><small>${esc(url.replace('https://', ''))}</small></span><button class="btn" data-url="${esc(url)}">Salin</button></div>`;
-  }).join('');
+  // Kotak portofolio Carrd, tampil di semua tab: satu link per bagian dan video showcase, masing-masing bisa disalin.
+  const PORT_PARTS = [['', 'Semua karya'], ['vtuber', 'VTuber (galeri dan 3 video)'], ['pngtuber', 'PNGTuber'], ['pfp', 'PFP dan furry'], ['chibi', 'Chibi dan emote'], ['prices', 'Kartu harga']];
+  const PORT_VIDEOS = [['c3PEdOCODh8', 'Showcase 1'], ['UmCQoxbdYKU', 'Showcase 2'], ['CPm8N9cPH30', 'Showcase 3']];
+  const portRow = (url, name) => `<div class="port-row"><span><b>${esc(name)}</b><small>${esc(url.replace('https://', ''))}</small></span><button class="btn" data-url="${esc(url)}">Salin</button></div>`;
+  $('#rdPortList').innerHTML = PORT_PARTS.map(([h, name]) => portRow(R.PORTFOLIO + (h ? '#' + h : ''), name)).join('');
+  $('#portVideos').innerHTML = PORT_VIDEOS.map(([id, name]) => portRow('https://youtu.be/' + id, name)).join('');
   $('#rdPortOpen').href = R.PORTFOLIO;
-  $('#rdPortList').addEventListener('click', (e) => {
+  $('#rdPort').addEventListener('click', (e) => {
     const b = e.target.closest('[data-url]'); if (!b) return;
     copy(b.dataset.url).then(() => toast('Link disalin.'), () => toast('Gagal menyalin.'));
   });
@@ -438,7 +438,8 @@
       const ks = d.keywords.filter((k) => k.svc === s.key);
       if (!ks.length) return '';
       const g = s.gig && d.gigs[s.gig];
-      return `<section class="grp"><h3>${s.icon} ${esc(s.name)}</h3>${g ? `<div class="muted sm grp-gig">${esc(g)}</div>` : ''}${ks.map(fvCard).join('')}</section>`;
+      const carrd = R.PORTFOLIO + '#' + ({ vtuber: 'vtuber', chibi: 'chibi', pngtuber: 'pngtuber', furry: 'pfp' }[s.key] || '');
+      return `<section class="grp"><h3>${s.icon} ${esc(s.name)}</h3>${g ? `<div class="muted sm grp-gig">${esc(g)}</div>` : ''}<div class="portlink"><span>🔗 Carrd</span><a href="${esc(carrd)}" target="_blank" rel="noopener">${esc(carrd.replace('https://', ''))}</a></div>${ks.map(fvCard).join('')}</section>`;
     }).join('') || '<div class="empty"><p>Belum ada kata kunci.</p></div>';
     $('#fvList').querySelectorAll('.kw[data-q]').forEach((el) => el.addEventListener('click', (e) => {
       if (e.target.closest('a')) return;
