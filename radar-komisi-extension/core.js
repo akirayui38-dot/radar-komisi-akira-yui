@@ -566,10 +566,10 @@
     // Character design: OC bust, half body, full body, PFP dan furry. Layout VTuber tidak ikut, karena itu jasa yang berbeda.
     const DESIGN = ['design-4.jpg', 'design-1.jpg', ...L(12), 'furry-1.jpg', 'design-3.jpg', ...L(13), 'pfp-1.jpg', 'design-2.jpg', ...L(14, 15)];
     const SAMPLE_SETS = [
-      { key: 'emote', label: 'Emote', re: /\b(emotes?|sub ?badges?|stickers?)\b/i, files: [...L(11), 'emote-1.jpg', ...L(9, 5), 'chibi-1.jpg'] },
-      { key: 'chibi', label: 'Chibi', re: /\bchibi\b/i, files: [...L(5, 9, 6, 10, 7, 11, 8), 'chibi-1.jpg', 'chibi-2.jpg', 'chibi-3.jpg', 'chibi-4.jpg'] },
+      { key: 'emote', label: 'Emote', re: /\b(emotes?|sub ?badges?|stickers?)\b/i, files: [...L(11), 'emote-1.jpg', ...L(9), 'chibi-1.jpg'] },
+      { key: 'chibi', label: 'Chibi', re: /\bchibi\b/i, files: [...L(9, 6, 10, 7, 11, 8), 'chibi-1.jpg', 'chibi-2.jpg', 'chibi-3.jpg', 'chibi-4.jpg'] },
       { key: 'pngtuber', label: 'PNGTuber', re: /\b(png ?tuber|gif ?tuber)s?\b/i, files: [...L(16, 17, 18), 'pngtuber-1.jpg', 'pngtuber-2.jpg', 'pngtuber-3.jpg', 'pngtuber-4.jpg'] },
-      { key: 'furry', label: 'Furry', re: /\b(furry|fursona|kemono|anthro|kemonomimi|cat ?girl|cat ?boy|wolf ?(girl|boy)|neko)\b/i, files: [...L(7, 5, 6, 10), 'furry-1.jpg', 'furry-2.jpg'] },
+      { key: 'furry', label: 'Furry', re: /\b(furry|fursona|kemono|anthro|kemonomimi|cat ?girl|cat ?boy|wolf ?(girl|boy)|neko)\b/i, files: [...L(7, 6, 10), 'furry-1.jpg', 'furry-2.jpg'] },
       { key: 'pfp', label: 'PFP', re: /\b(pfp|icons?|profile (pic|picture)|avatar art)\b/i, files: [...L(12, 13, 14, 15), 'pfp-1.jpg', 'pfp-2.jpg', 'pfp-3.jpg', 'pfp-4.jpg'] },
       { key: 'design', label: 'Character design', re: /\b(ref(erence)? ?sheets?|chara(cter)? ?design(s|er|ers|ing)?|design (for |of )?(my|our) (oc|ocs|character|sona|persona)|(my|our|an?) (own )?(oc|ocs|original character)|splash art|illustration|ilustrasi|fan ?art|full ?body|half ?body|bust ?up|key ?visual|desain karakter)\b/i, files: DESIGN },
       { key: 'vtuber', label: 'VTuber model', re: /\b(v ?tuber|live ?2d|model|rig(ged|ging)?)\b/i, files: [...L(1, 2, 3, 4), 'vtuber-1.jpg', 'vtuber-2.jpg', 'vtuber-3.jpg', 'vtuber-4.jpg'] },

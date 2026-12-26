@@ -101,7 +101,7 @@ Urutan gambar yang dipakai di contoh:
 | VTuber | `1-vtuber-01` sampai `05` |
 | PNGTuber | `2-pngtuber-01` sampai `05` |
 | PFP & furry | `3-pfp-01`, `3-pfp-02`, `6-furry-01`, `3-pfp-03`, `6-furry-02`, `3-pfp-04` |
-| Chibi & emotes | `5-chibi-01` sampai `06` |
+| Chibi & emotes | `5-chibi-02` sampai `06`, `5-chibi-10` |
 
 ### Langkah 5. Daftar harga
 

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Radar Komisi Akira Yui",
   "short_name": "Radar Komisi",
-  "version": "3.17.0",
+  "version": "3.17.1",
   "description": "Mencari orang yang cari jasa VTuber art, PNGtuber, PFP, chibi dan character design di X dan Reddit, menyaring bot, dan memetakan posisi gig Fiverr.",
   "action": {
     "default_title": "Buka Radar Komisi",
