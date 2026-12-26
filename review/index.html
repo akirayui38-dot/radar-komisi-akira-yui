@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave a review · Akira Yui</title>
+<meta name="description" content="Ordered art from Akira Yui? Leave a star rating and a short review.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1E3A5F;--sky:#4AA8E8;--soft:#EAF5FD;--line:#DCEBF8;--muted:#6B7D92;--gold:#FFB400;--green:#1DBF73;--red:#E5484D}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:var(--navy);
+    background:linear-gradient(180deg,#9FD3F7 0%,#DDF0FD 45%,#fff 100%);display:flex;justify-content:center;padding:32px 16px}
+  .card{width:100%;max-width:560px;background:#fff;border-radius:28px;box-shadow:0 18px 40px rgba(74,168,232,.18);padding:32px 28px;animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .top{text-align:center;margin-bottom:22px}
+  .top img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 6px 18px rgba(74,168,232,.3)}
+  .eyebrow{color:var(--sky);font-weight:700;font-size:13px;letter-spacing:.08em;margin:14px 0 4px}
+  h1{font-family:Fredoka,sans-serif;font-weight:600;font-size:30px;margin:0}
+  .top p{color:var(--muted);margin:8px 0 0}
+  label{display:block;font-weight:700;font-size:14px;margin:18px 0 6px}
+  label small{font-weight:400;color:var(--muted)}
+  input,select,textarea{width:100%;font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;outline:none;transition:border-color .2s,box-shadow .2s}
+  input:focus,select:focus,textarea:focus{border-color:var(--sky);box-shadow:0 0 0 4px rgba(74,168,232,.15)}
+  textarea{min-height:130px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:480px){.row{grid-template-columns:1fr}.card{padding:26px 20px}}
+  .stars{display:flex;gap:6px;flex-direction:row-reverse;justify-content:flex-end}
+  .stars input{display:none}
+  .stars label{margin:0;font-size:38px;line-height:1;color:#D6E2EE;cursor:pointer;transition:transform .15s,color .15s}
+  .stars label:hover,.stars label:hover~label,.stars input:checked~label{color:var(--gold)}
+  .stars label:hover{transform:scale(1.15)}
+  .hint{color:var(--muted);font-size:13px;margin-top:6px}
+  .count{float:right;font-weight:400;color:var(--muted)}
+  button{margin-top:24px;width:100%;border:0;border-radius:999px;padding:15px;font:700 16px Nunito,sans-serif;color:#fff;background:var(--green);cursor:pointer;transition:transform .15s,filter .15s}
+  button:hover{transform:translateY(-2px);filter:brightness(1.05)}
+  button:disabled{opacity:.6;cursor:wait;transform:none}
+  .msg{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:14px;display:none}
+  .msg.err{display:block;background:#FDECEC;color:var(--red)}
+  .done{display:none;text-align:center;padding:10px 0}
+  .done .big{font-size:56px}
+  .done h2{font-family:Fredoka,sans-serif;font-size:26px;margin:8px 0}
+  .done p{color:var(--muted)}
+  .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .links a{text-decoration:none;font-weight:700;border-radius:999px;padding:10px 18px;background:var(--soft);color:var(--navy)}
+  .links a.green{background:var(--green);color:#fff}
+  .hp{position:absolute;left:-9999px}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="top">
+    <img src="../carrd/gambar/00-avatar.png" alt="Akira Yui" onerror="this.style.display='none'">
+    <div class="eyebrow">CLIENT REVIEW</div>
+    <h1>How was your order?</h1>
+    <p>Thank you for commissioning me! Your review helps other people find my work.</p>
+  </div>
+
+  <form id="f" novalidate>
+    <label>Your rating</label>
+    <div class="stars" role="radiogroup" aria-label="Rating">
+      <input type="radio" name="rating" id="s5" value="5"><label for="s5" title="5 stars">★</label>
+      <input type="radio" name="rating" id="s4" value="4"><label for="s4" title="4 stars">★</label>
+      <input type="radio" name="rating" id="s3" value="3"><label for="s3" title="3 stars">★</label>
+      <input type="radio" name="rating" id="s2" value="2"><label for="s2" title="2 stars">★</label>
+      <input type="radio" name="rating" id="s1" value="1"><label for="s1" title="1 star">★</label>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="name">Name or username</label>
+        <input id="name" maxlength="60" autocomplete="nickname" placeholder="e.g. mochi_vt">
+      </div>
+      <div>
+        <label for="country">Country <small>(optional)</small></label>
+        <input id="country" maxlength="60" autocomplete="country-name" placeholder="e.g. Canada">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="order">What did you order?</label>
+        <select id="order">
+          <option value="">Choose one</option>
+          <option>VTuber model</option>
+          <option>PNGTuber</option>
+          <option>Chibi VTuber</option>
+          <option>PFP / furry art</option>
+          <option>Emotes</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div>
+        <label for="ref">Ordered via <small>(optional)</small></label>
+        <select id="ref">
+          <option value="">Choose one</option>
+          <option>Fiverr</option>
+          <option>X / Twitter</option>
+          <option>Reddit</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="comment">Your review <span class="count" id="cnt">0 / 1500</span></label>
+    <textarea id="comment" maxlength="1500" placeholder="What did you like about working with me and the final art?"></textarea>
+    <div class="hint">Your name, country, rating and review may be shown on my portfolio.</div>
+
+    <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <button id="send" type="submit">Send review ★</button>
+    <div class="msg" id="msg"></div>
+  </form>
+
+  <div class="done" id="done">
+    <div class="big">💙</div>
+    <h2>Thank you so much!</h2>
+    <p>Your review was sent. I read every one of them.</p>
+    <div class="links">
+      <a href="https://akirayui.carrd.co/">Back to portfolio</a>
+      <a class="green" href="https://www.fiverr.com/akira_yui12">My Fiverr</a>
+    </div>
+  </div>
+
+  <div class="foot">Akira Yui · anime &amp; furry character artist</div>
+</main>
+
+<script>
+(function(){
+  var SB = { url: 'https://pzaxbjbazcdcpkglfqkn.supabase.co', key: 'sb_publishable_-AwGX-BDtBOwg89G5fdFBQ_pxLeoOCj' };
+  var f = document.getElementById('f'), msg = document.getElementById('msg'), btn = document.getElementById('send');
+  var cm = document.getElementById('comment'), cnt = document.getElementById('cnt');
+  var q = new URLSearchParams(location.search);
+  if (q.get('order')) { var o = document.getElementById('order'); for (var i = 0; i < o.options.length; i++) if (o.options[i].text.toLowerCase().indexOf(q.get('order').toLowerCase()) === 0) o.selectedIndex = i; }
+  if (q.get('via')) { var r = document.getElementById('ref'); for (var j = 0; j < r.options.length; j++) if (r.options[j].text.toLowerCase().indexOf(q.get('via').toLowerCase()) === 0) r.selectedIndex = j; }
+  cm.addEventListener('input', function(){ cnt.textContent = cm.value.length + ' / 1500'; });
+  function err(t){ msg.className = 'msg err'; msg.textContent = t; }
+  f.addEventListener('submit', function(e){
+    e.preventDefault(); msg.className = 'msg';
+    if (document.getElementById('website').value) return;
+    var star = f.querySelector('input[name=rating]:checked');
+    var name = document.getElementById('name').value.trim();
+    var order = document.getElementById('order').value;
+    var text = cm.value.trim();
+    if (!star) return err('Please choose a star rating.');
+    if (!name) return err('Please enter your name or username.');
+    if (!order) return err('Please choose what you ordered.');
+    if (text.length < 5) return err('Please write a few words about your order.');
+    if (localStorage.getItem('ay-review-sent') && Date.now() - +localStorage.getItem('ay-review-sent') < 60000) return err('You just sent a review. Please wait a minute before sending another one.');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    fetch(SB.url + '/rest/v1/client_reviews', {
+      method: 'POST',
+      headers: { apikey: SB.key, Authorization: 'Bearer ' + SB.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        name: name, country: document.getElementById('country').value.trim() || null,
+        order_type: order, order_ref: document.getElementById('ref').value || null,
+        rating: +star.value, comment: text
+      })
+    }).then(function(res){
+      if (!res.ok) return res.text().then(function(t){ throw new Error(res.status + ' ' + t); });
+      localStorage.setItem('ay-review-sent', Date.now());
+      f.style.display = 'none'; document.getElementById('done').style.display = 'block';
+    }).catch(function(x){
+      console.error(x); err('Sorry, the review could not be sent. Please try again, or message me on Fiverr.');
+      btn.disabled = false; btn.textContent = 'Send review ★';
+    });
+  });
+})();
+</script>
+</body>
+</html>

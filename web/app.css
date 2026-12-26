@@ -155,3 +155,10 @@ button,input{font:inherit;color:inherit}
 .portlink a{color:var(--sky2);font-weight:700;word-break:break-all}
 .port-h{margin:14px 0 2px;font-size:13px}
 .grp .portlink{margin:4px 0 8px}
+.rev-badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:#FF7A45;color:#fff;font-size:11px;font-weight:700}
+.rev-filter{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.rev{padding:10px 0;border-top:1px solid var(--line)}
+.rev-top{font-size:14px}
+.rev-stars{color:#FFB400;letter-spacing:1px}
+.rev p{margin:6px 0;font-size:14px;white-space:pre-wrap}
+.rev-act{display:flex;gap:6px;flex-wrap:wrap}

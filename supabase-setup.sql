@@ -67,3 +67,26 @@ grant select, insert, update, delete on public.radar_push to authenticated;
 alter table public.radar_push enable row level security;
 drop policy if exists "pemilik saja" on public.radar_push;
 create policy "pemilik saja" on public.radar_push for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+
+-- Form review klien (review/index.html). Aman dijalankan ulang.
+-- Pengunjung tanpa login hanya boleh MENGIRIM review (status selalu 'pending'), tidak bisa membaca.
+-- Pemilik yang login bisa membaca, menyetujui (approved) atau menyembunyikan (hidden).
+create table if not exists public.client_reviews (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  name text not null check (char_length(name) between 1 and 60),
+  country text check (country is null or char_length(country) <= 60),
+  order_type text not null check (char_length(order_type) between 1 and 60),
+  order_ref text check (order_ref is null or char_length(order_ref) <= 120),
+  rating smallint not null check (rating between 1 and 5),
+  comment text not null check (char_length(comment) between 5 and 1500),
+  status text not null default 'pending' check (status in ('pending', 'approved', 'hidden'))
+);
+revoke all on public.client_reviews from anon;
+grant insert (name, country, order_type, order_ref, rating, comment) on public.client_reviews to anon;
+grant select, update, delete on public.client_reviews to authenticated;
+alter table public.client_reviews enable row level security;
+drop policy if exists "kirim review" on public.client_reviews;
+drop policy if exists "pemilik kelola review" on public.client_reviews;
+create policy "kirim review" on public.client_reviews for insert to anon with check (status = 'pending');
+create policy "pemilik kelola review" on public.client_reviews for all to authenticated using (true) with check (true);

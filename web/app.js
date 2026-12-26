@@ -124,6 +124,7 @@
       state = st[0] || null;
       render();
       paintPush();
+      loadReviews();
       focusLead();
     } catch (e) {
       if (/belum login|invalid|JWT/i.test(e.message)) return showLogin('Sesi habis, silakan masuk lagi.');
@@ -346,6 +347,38 @@
     copy(b.dataset.url).then(() => toast('Link disalin.'), () => toast('Gagal menyalin.'));
   });
   function copy(text) { try { return navigator.clipboard.writeText(text); } catch (e) { return Promise.reject(e); } }
+  // Review klien dari form review/ (tabel client_reviews). Pemilik menyetujui, menyembunyikan, atau menyalin teks siap tempel untuk Carrd.
+  let reviews = [], revFilter = 'pending';
+  const REV_F = [['pending', 'Baru'], ['approved', 'Disetujui'], ['hidden', 'Disembunyikan'], ['all', 'Semua']];
+  const stars = (n) => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
+  const carrdText = (r) => '**[' + (r.rating === 5 ? '★★★★★' : stars(r.rating) + ' ' + r.rating) + ']{#FFB400}**\n[“' + r.comment + '”]{#4B5B70}\n**[' + r.name + ']{#1E3A5F}**' + (r.country ? ' [· ' + r.country + ']{#8A99AD}' : '') + ' **[✔ ' + (r.order_ref || 'Client') + ' order]{#1DBF73}**';
+  async function loadReviews() {
+    try { reviews = await cloud.req('client_reviews?select=*&order=created_at.desc&limit=200'); }
+    catch (e) { $('#revList').innerHTML = `<p class="muted sm">${esc(/Tabel belum dibuat/.test(e.message) ? e.message : 'Gagal memuat review: ' + e.message)}</p>`; return; }
+    paintReviews();
+  }
+  function paintReviews() {
+    const n = reviews.filter((r) => r.status === 'pending').length;
+    $('#revBadge').hidden = !n; $('#revBadge').textContent = n + ' baru';
+    $('#revFilter').innerHTML = REV_F.map(([k, t]) => `<button class="chip${k === revFilter ? ' on' : ''}" data-rf="${k}">${t} (${k === 'all' ? reviews.length : reviews.filter((r) => r.status === k).length})</button>`).join('');
+    const list = reviews.filter((r) => revFilter === 'all' || r.status === revFilter);
+    $('#revList').innerHTML = list.length ? list.map((r) => `<div class="rev" data-rid="${r.id}">
+      <div class="rev-top"><span class="rev-stars">${stars(r.rating)}</span> <b>${esc(r.name)}</b>${r.country ? ' · ' + esc(r.country) : ''} <small class="muted">${esc(r.order_type)}${r.order_ref ? ' via ' + esc(r.order_ref) : ''} · ${ago(ms(r.created_at))}</small></div>
+      <p>${esc(r.comment)}</p>
+      <div class="rev-act">${r.status !== 'approved' ? '<button class="btn pri" data-ra="approved">Setujui</button>' : ''}${r.status !== 'hidden' ? '<button class="btn" data-ra="hidden">Sembunyikan</button>' : ''}<button class="btn" data-ra="copy">Salin untuk Carrd</button></div>
+    </div>`).join('') : '<p class="muted sm">Belum ada review di sini.</p>';
+  }
+  $('#revBox').addEventListener('click', async (e) => {
+    const f = e.target.closest('[data-rf]'); if (f) { revFilter = f.dataset.rf; paintReviews(); return; }
+    const b = e.target.closest('[data-ra]'); if (!b) return;
+    const r = reviews.find((x) => String(x.id) === b.closest('[data-rid]').dataset.rid); if (!r) return;
+    if (b.dataset.ra === 'copy') { copy(carrdText(r)).then(() => toast('Teks review disalin. Tempel di kartu review baru di Carrd.'), () => toast('Gagal menyalin.')); return; }
+    try {
+      await cloud.req(`client_reviews?id=eq.${r.id}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: b.dataset.ra } });
+      r.status = b.dataset.ra; paintReviews();
+      toast(b.dataset.ra === 'approved' ? 'Review disetujui. Salin lalu tempel di Carrd supaya tampil.' : 'Review disembunyikan.');
+    } catch (err) { toast('Gagal menyimpan: ' + err.message); }
+  });
   function rdAct(id, a) {
     const r = rdLeads.get(id); if (!r) return;
     const l = r.data, want = (l.a && l.a.want) || [];
