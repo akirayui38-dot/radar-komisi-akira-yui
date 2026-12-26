@@ -66,6 +66,7 @@ Di **Settings** (ikon roda gigi) lalu **Page**:
    - `💬 Message me on Reddit`, latar `#FF7A45`
    - `Order on Fiverr`, latar `#1DBF73`
    - `X @AkiraYui_12`, latar `#E8F4FD`, teks `#2F4258`
+   - `Instagram @akirayui38`, latar `#FCE4EF`, teks `#B0246B`
 
 ### Langkah 3. Menu
 
@@ -152,20 +153,21 @@ Headshot $25 · Bust-up $35 · Half body + simple bg $45
 
 | Nomor | Judul | Kalimat |
 |---|---|---|
-| `1` | `Message me` | `Chat me on Fiverr, X or Reddit, whichever you prefer` |
+| `1` | `Message me` | `Chat me on Fiverr, X, Reddit or Instagram, whichever you prefer` |
 | `2` | `Share your brief` | `Send your references and project details: character, outfit, expressions, deadline` |
 | `3` | `Tell me your budget` | `I suggest the best option for your budget, then we start` |
 
 3. **Text** kecil Fredoka: `Message me on`.
-4. **Buttons** tiga tombol lebar penuh, sudut `1rem`, nyalakan **Open in new tab**:
+4. **Buttons** empat tombol lebar penuh, sudut `1rem`, nyalakan **Open in new tab**:
 
 | Tombol | Warna | Link |
 |---|---|---|
 | `🟢 Message me on Fiverr` | `#1DBF73` | `https://www.fiverr.com/akira_yui12` |
 | `𝕏 Message me on X` | `#14171A` | `https://x.com/AkiraYui_12` |
 | `💬 Message me on Reddit` | `#FF7A45` | `https://www.reddit.com/message/compose/?to=AkiraYui_12&subject=Commission%20inquiry` |
+| `📷 Message me on Instagram` | `#C13584` | `https://www.instagram.com/akirayui38/` |
 
-   Tombol Fiverr dan X membuka profil, karena di sana ada tombol pesan (Contact me di Fiverr, ikon surat di X). Tombol Reddit langsung membuka halaman kirim pesan yang sudah terisi.
+   Tombol Fiverr, X dan Instagram membuka profil, karena di sana ada tombol pesan (Contact me di Fiverr, ikon surat di X, Message di Instagram). Tombol Reddit langsung membuka halaman kirim pesan yang sudah terisi.
 5. **Text** kecil hak cipta.
 
 ### Langkah 7. Animasi saat halaman dibuka
@@ -293,6 +295,7 @@ Label kecil:
 | Message me on Reddit | `https://www.reddit.com/message/compose/?to=AkiraYui_12&subject=Commission%20inquiry` |
 | Reddit profile u/AkiraYui_12 | `https://www.reddit.com/user/AkiraYui_12/` |
 | X @AkiraYui_12 | `https://x.com/AkiraYui_12` |
+| Instagram @akirayui38 | `https://www.instagram.com/akirayui38/` |
 
 ### Teks per bagian
 
