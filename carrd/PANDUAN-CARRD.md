@@ -33,7 +33,7 @@ Situs yang tayang sekarang memakai Carrd Pro Lite, jadi batas elemen akun gratis
 
 ### Jasa Anime character
 
-Bagiannya ada setelah Chibi & emotes, alamatnya `akirayui.carrd.co/#anime`. Harganya: bust-up $35, half body $55, full body $85. Add-on latar: sederhana +$80, detail +$150. Jasa ini belum punya gig di Fiverr, jadi tombolnya membuka profil. Kalau gig-nya sudah ada, ganti link di dua tombol "Message me on Fiverr" (di bagian karya dan di kartu harga).
+Bagiannya ada setelah Chibi & emotes, alamatnya `akirayui.carrd.co/#anime`. Harganya: bust-up $35, half body $55, full body $85. Add-on latar: sederhana +$80, detail +$150. Jasa ini belum punya gig di Fiverr, jadi tombolnya membuka profil. Kalau gig-nya sudah ada, ganti link di dua tombol "Custom order on Fiverr" (di bagian karya dan di kartu harga).
 
 ### Batas elemen akun gratis
 
