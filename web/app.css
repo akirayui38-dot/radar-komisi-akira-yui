@@ -156,9 +156,15 @@ button,input{font:inherit;color:inherit}
 .port-h{margin:14px 0 2px;font-size:13px}
 .grp .portlink{margin:4px 0 8px}
 .rev-badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:#FF7A45;color:#fff;font-size:11px;font-weight:700}
-.rev-filter{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.rev-filter{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0 8px}
 .rev{padding:10px 0;border-top:1px solid var(--line)}
 .rev-top{font-size:14px}
 .rev-stars{color:#FFB400;letter-spacing:1px}
 .rev p{margin:6px 0;font-size:14px;white-space:pre-wrap}
 .rev-act{display:flex;gap:6px;flex-wrap:wrap}
+.views{display:flex;gap:8px;max-width:760px;margin:0 auto;padding:12px 14px 0}
+.views a{flex:1;text-align:center;text-decoration:none;color:var(--ink);background:#fff;border-radius:14px;padding:11px 8px;font-weight:700;font-size:14px;box-shadow:0 3px 12px rgba(74,168,232,.1)}
+.views a.on{background:var(--ink);color:#fff}
+.rev-h{margin:2px 0 4px;font-size:20px}
+.rev-sum{font-size:14px;margin-bottom:6px}
+.rev-open{display:inline-block;margin-top:12px;text-decoration:none}

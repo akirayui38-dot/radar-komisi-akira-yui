@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../radar-komisi-extension/icons/icon48.png">
 <link rel="apple-touch-icon" href="../radar-komisi-extension/img/logo.png">
-<link rel="stylesheet" href="app.css?v=3.20.0">
+<link rel="stylesheet" href="app.css?v=3.21.0">
 </head>
 <body>
 <header class="top">
@@ -38,6 +38,11 @@
   </section>
 </main>
 
+<nav class="views" id="views" hidden>
+  <a href="#radar" data-view="radar">📡 Radar</a>
+  <a href="#review" data-view="review">⭐ Review klien <span class="rev-badge" id="revBadge" hidden></span></a>
+</nav>
+
 <main id="app" class="wrap" hidden>
   <section class="status" id="status"></section>
   <section class="pushbar" id="pushBar" hidden></section>
@@ -50,13 +55,6 @@
     <h4 class="port-h">🎬 Video showcase VTuber</h4>
     <div id="portVideos"></div>
     <a class="btn" id="rdPortOpen" href="#" target="_blank" rel="noopener">Buka halaman portofolio</a>
-  </details>
-
-  <details class="port" id="revBox">
-    <summary>⭐ Review klien <span class="rev-badge" id="revBadge" hidden></span></summary>
-    <p class="muted sm">Review yang dikirim klien lewat tombol "★ Leave a review" di Carrd (form: <a href="../review/" target="_blank" rel="noopener">halaman review</a>). Review baru tidak langsung tampil di Carrd. Tekan <b>Setujui</b> untuk menandai yang mau dipajang, lalu <b>Salin untuk Carrd</b> dan tempel di kartu review baru di editor Carrd.</p>
-    <div class="rev-filter" id="revFilter"></div>
-    <div id="revList"><p class="muted sm">Memuat…</p></div>
   </details>
 
   <div id="paneX">
@@ -83,6 +81,17 @@
     <section id="fvList"></section>
     <p class="foot muted">Peta SEO dicek oleh laptop. Kata kunci, gig dan audit lengkap diatur di halaman Radar SEO Fiverr pada ekstensi.</p>
   </div>
+</main>
+
+<main id="revPage" class="wrap" hidden>
+  <section class="card" id="revBox">
+    <h1 class="rev-h">Review klien</h1>
+    <div class="rev-sum" id="revSum"></div>
+    <p class="muted sm">Review dari tombol "★ Leave a review" di Carrd (<a href="../review/" target="_blank" rel="noopener">buka form review</a>). Review baru tidak langsung tampil di Carrd. Tekan <b>Setujui</b> untuk menandai yang mau dipajang, lalu <b>Salin untuk Carrd</b> dan tempel di kartu review baru di editor Carrd.</p>
+    <div class="rev-filter" id="revFilter"></div>
+    <div id="revList"><p class="muted sm">Memuat…</p></div>
+    <a class="btn rev-open" href="https://akirayui.carrd.co/#reviews" target="_blank" rel="noopener">Lihat review di Carrd</a>
+  </section>
 </main>
 
 <div class="sheet" id="sheet" hidden>
@@ -113,10 +122,10 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="../radar-komisi-extension/core.js?v=3.20.0"></script>
-<script src="../radar-komisi-extension/sync.js?v=3.20.0"></script>
-<script src="../radar-komisi-extension/reddit-core.js?v=3.20.0"></script>
-<script src="../radar-komisi-extension/fiverr-core.js?v=3.20.0"></script>
-<script src="app.js?v=3.20.0"></script>
+<script src="../radar-komisi-extension/core.js?v=3.21.0"></script>
+<script src="../radar-komisi-extension/sync.js?v=3.21.0"></script>
+<script src="../radar-komisi-extension/reddit-core.js?v=3.21.0"></script>
+<script src="../radar-komisi-extension/fiverr-core.js?v=3.21.0"></script>
+<script src="app.js?v=3.21.0"></script>
 </body>
 </html>

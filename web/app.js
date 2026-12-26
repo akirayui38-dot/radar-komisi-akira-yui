@@ -52,7 +52,7 @@
 
   /* ---------- login ---------- */
   function showLogin(msg) {
-    $('#app').hidden = true; $('#login').hidden = false;
+    $('#app').hidden = true; $('#revPage').hidden = true; $('#views').hidden = true; $('#login').hidden = false;
     $('#refresh').hidden = true; $('#menuBtn').hidden = true;
     $('#lUrl').value = localStorage.getItem('rw_url') || RadarSync.PROJECT.url;
     $('#lKey').value = localStorage.getItem('rw_key') || RadarSync.PROJECT.key;
@@ -132,8 +132,16 @@
     }
   }
 
+  // Dua halaman terpisah: radar (#radar) dan review klien (#review).
+  function paintView() {
+    const rev = location.hash === '#review';
+    $('#app').hidden = rev; $('#revPage').hidden = !rev;
+    document.querySelectorAll('#views [data-view]').forEach((a) => a.classList.toggle('on', (a.dataset.view === 'review') === rev));
+  }
+  window.addEventListener('hashchange', () => { if (cloud.on() && $('#login').hidden) { paintView(); window.scrollTo({ top: 0 }); } });
+
   function start() {
-    $('#login').hidden = true; $('#app').hidden = false;
+    $('#login').hidden = true; $('#views').hidden = false; paintView();
     $('#refresh').hidden = false; $('#menuBtn').hidden = false;
     load(true);
     clearInterval(timer);
@@ -351,7 +359,7 @@
   let reviews = [], revFilter = 'pending';
   const REV_F = [['pending', 'Baru'], ['approved', 'Disetujui'], ['hidden', 'Disembunyikan'], ['all', 'Semua']];
   const stars = (n) => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
-  const carrdText = (r) => '**[' + (r.rating === 5 ? '★★★★★' : stars(r.rating) + ' ' + r.rating) + ']{#FFB400}**\n[“' + r.comment + '”]{#4B5B70}\n**[' + r.name + ']{#1E3A5F}**' + (r.country ? ' [· ' + r.country + ']{#8A99AD}' : '') + ' **[✔ ' + (r.order_ref || 'Client') + ' order]{#1DBF73}**';
+  const carrdText = (r) => '**[' + (r.rating === 5 ? '★★★★★' : stars(r.rating) + ' ' + r.rating) + ']{#FFB400}**\n[“' + r.comment + '”]{#4B5B70}\n**[' + r.name + ']{#1E3A5F}**' + ' [· ' + (r.country || r.order_type) + ']{#8A99AD} **[✔ ' + (r.order_ref && r.order_ref !== 'Other' ? r.order_ref : 'Client') + ' order]{#1DBF73}**';
   async function loadReviews() {
     try { reviews = await cloud.req('client_reviews?select=*&order=created_at.desc&limit=200'); }
     catch (e) { $('#revList').innerHTML = `<p class="muted sm">${esc(/Tabel belum dibuat/.test(e.message) ? e.message : 'Gagal memuat review: ' + e.message)}</p>`; return; }
@@ -360,6 +368,7 @@
   function paintReviews() {
     const n = reviews.filter((r) => r.status === 'pending').length;
     $('#revBadge').hidden = !n; $('#revBadge').textContent = n + ' baru';
+    $('#revSum').innerHTML = reviews.length ? `<b>${(reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1)}</b> <span class="rev-stars">★</span> dari ${reviews.length} review lewat form` : '';
     $('#revFilter').innerHTML = REV_F.map(([k, t]) => `<button class="chip${k === revFilter ? ' on' : ''}" data-rf="${k}">${t} (${k === 'all' ? reviews.length : reviews.filter((r) => r.status === k).length})</button>`).join('');
     const list = reviews.filter((r) => revFilter === 'all' || r.status === revFilter);
     $('#revList').innerHTML = list.length ? list.map((r) => `<div class="rev" data-rid="${r.id}">
@@ -664,6 +673,7 @@
   if (focusId) history.replaceState(null, '', location.pathname + location.search);
   function focusLead() {
     if (!focusId || !leads.has(focusId)) return;
+    if (location.hash === '#review') { history.replaceState(null, '', '#radar'); paintView(); }
     if (tab !== 'x') { tab = 'x'; render(); }
     let el = document.querySelector(`[data-id="${CSS.escape(focusId)}"]`);
     if (!el) { filter = 'all'; query = ''; $('#search').value = ''; render(); el = document.querySelector(`[data-id="${CSS.escape(focusId)}"]`); }
