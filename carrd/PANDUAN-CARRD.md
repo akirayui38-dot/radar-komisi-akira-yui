@@ -35,6 +35,10 @@ Situs yang tayang sekarang memakai Carrd Pro Lite, jadi batas elemen akun gratis
 
 Bagiannya ada setelah Chibi & emotes, alamatnya `akirayui.carrd.co/#anime`. Harganya: bust-up $35, half body $55, full body $85. Add-on latar: sederhana +$80, detail +$150. Jasa ini belum punya gig di Fiverr, jadi tombolnya membuka profil. Kalau gig-nya sudah ada, ganti link di dua tombol "Custom order on Fiverr" (di bagian karya dan di kartu harga).
 
+### Jasa Stream overlay
+
+Bagiannya ada setelah Anime character, alamatnya `akirayui.carrd.co/#stream`. Isinya lima gambar pesanan Benjabun (`8-overlay-01` sampai `05`), semuanya bertanda "Client order". Harga Stream package mulai $150, tombolnya "Custom order on Fiverr" ke profil.
+
 ### Batas elemen akun gratis
 
 Akun gratis Carrd kabarnya dibatasi sekitar 50 elemen. Satu **Gallery** dihitung satu elemen walau berisi banyak gambar, jadi mengganti gambar-gambar satuan dengan Gallery justru menghemat. Kalau Carrd bilang elemen sudah penuh, buang dulu label kecil "01 · VTUBER" di atas judul tiap bagian, lalu garis pemisah.
