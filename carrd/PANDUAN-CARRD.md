@@ -127,8 +127,8 @@ Bust-up $45 · Half body $95 · Full body $130
 
 ```
 🧸 Chibi VTuber
-$80 and up
-Model only $80 · Ready to rig $150 · With rigging $200
+$40 and up
+Model, ready to rig $40 · With rigging $150 · Rigging + toggle + PFP $200
 ```
 
 ```
