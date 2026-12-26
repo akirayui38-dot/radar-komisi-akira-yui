@@ -336,7 +336,7 @@
   }
   $('#rdSearch').addEventListener('input', (e) => { rdQuery = e.target.value; render(); });
   // Kotak portofolio Carrd, tampil di semua tab: satu link per bagian dan video showcase, masing-masing bisa disalin.
-  const PORT_PARTS = [['', 'Semua karya'], ['vtuber', 'VTuber (galeri dan 3 video)'], ['pngtuber', 'PNGTuber'], ['pfp', 'PFP dan furry'], ['chibi', 'Chibi dan emote'], ['prices', 'Kartu harga']];
+  const PORT_PARTS = [['', 'Semua karya'], ['vtuber', 'VTuber (galeri dan 3 video)'], ['pngtuber', 'PNGTuber'], ['pfp', 'PFP dan furry'], ['chibi', 'Chibi dan emote'], ['anime', 'Anime character (full background)'], ['prices', 'Kartu harga']];
   const PORT_VIDEOS = [['c3PEdOCODh8', 'Showcase 1'], ['UmCQoxbdYKU', 'Showcase 2'], ['CPm8N9cPH30', 'Showcase 3']];
   const portRow = (url, name) => `<div class="port-row"><span><b>${esc(name)}</b><small>${esc(url.replace('https://', ''))}</small></span><button class="btn" data-url="${esc(url)}">Salin</button></div>`;
   $('#rdPortList').innerHTML = PORT_PARTS.map(([h, name]) => portRow(R.PORTFOLIO + (h ? '#' + h : ''), name)).join('');

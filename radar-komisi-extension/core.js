@@ -5,7 +5,7 @@
   const FIVERR = 'fiverr.com/akira_yui12';
   // Halaman portofolio Carrd. Setiap balasan berlink ikut membawa link ke bagian yang cocok dengan jenis jasa.
   const CARRD = 'akirayui.carrd.co';
-  const CARRD_PART = { 'VTuber model': 'vtuber', PNGTuber: 'pngtuber', Chibi: 'chibi', Emote: 'chibi', Furry: 'pfp', PFP: 'pfp', 'Character design': 'pfp' };
+  const CARRD_PART = { 'VTuber model': 'vtuber', PNGTuber: 'pngtuber', Chibi: 'chibi', Emote: 'chibi', Furry: 'pfp', PFP: 'pfp', 'Character design': 'anime' };
   const CARRD_LABEL = { es: 'Portafolio:', pt: 'Portfólio:' };
   function carrdUrl(setLabel) { const part = CARRD_PART[setLabel]; return CARRD + (part ? '/#' + part : ''); }
 
@@ -564,7 +564,7 @@
     // Layout promosi (folder LAYOUT) didahulukan, lalu karya lain sebagai cadangan.
     const L = (...n) => n.map((x) => `layout-${x}.jpg`);
     // Character design: OC bust, half body, full body, PFP dan furry. Layout VTuber tidak ikut, karena itu jasa yang berbeda.
-    const DESIGN = ['design-4.jpg', 'design-1.jpg', ...L(12), 'furry-1.jpg', 'design-3.jpg', ...L(13), 'pfp-1.jpg', 'design-2.jpg', ...L(14, 15)];
+    const DESIGN = ['design-4.jpg', 'design-1.jpg', 'design-5.jpg', ...L(12), 'furry-1.jpg', 'design-3.jpg', ...L(13), 'pfp-1.jpg', 'design-2.jpg', ...L(14, 15)];
     const SAMPLE_SETS = [
       { key: 'emote', label: 'Emote', re: /\b(emotes?|sub ?badges?|stickers?)\b/i, files: [...L(11), 'emote-1.jpg', ...L(9), 'chibi-1.jpg'] },
       { key: 'chibi', label: 'Chibi', re: /\bchibi\b/i, files: [...L(9, 6, 10, 7, 11, 8), 'chibi-1.jpg', 'chibi-2.jpg', 'chibi-3.jpg', 'chibi-4.jpg'] },

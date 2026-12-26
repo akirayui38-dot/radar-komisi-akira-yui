@@ -10,7 +10,7 @@
   const PORTFOLIO = 'https://akirayui.carrd.co/';
   // Bagian portofolio yang dibuka lebih dulu, mengikuti jasa yang dicari. Yang lebih spesifik didahulukan.
   // Situs Carrd tidak punya bagian furry dan character sheet: furry ada di bagian PFP, sheet diarahkan ke VTuber.
-  const PORT_ORDER = [['furry', 'pfp'], ['pngtuber', 'pngtuber'], ['pfp', 'pfp'], ['sheet', 'vtuber'], ['vtuber', 'vtuber'], ['anime', 'chibi']];
+  const PORT_ORDER = [['furry', 'pfp'], ['pngtuber', 'pngtuber'], ['pfp', 'pfp'], ['sheet', 'vtuber'], ['vtuber', 'vtuber'], ['anime', 'anime']];
   function portfolioUrl(want) {
     const hit = PORT_ORDER.find(([k]) => (want || []).includes(k));
     return PORTFOLIO + (hit ? '#' + hit[1] : '');
