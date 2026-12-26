@@ -5,7 +5,7 @@
   const FIVERR = 'fiverr.com/akira_yui12';
   // Halaman portofolio Carrd. Setiap balasan berlink ikut membawa link ke bagian yang cocok dengan jenis jasa.
   const CARRD = 'akirayui.carrd.co';
-  const CARRD_PART = { 'VTuber model': 'vtuber', PNGTuber: 'pngtuber', Chibi: 'chibi', Emote: 'chibi', Furry: 'pfp', PFP: 'pfp', 'Character design': 'anime' };
+  const CARRD_PART = { 'VTuber model': 'vtuber', PNGTuber: 'pngtuber', Chibi: 'chibi', Emote: 'chibi', Furry: 'pfp', PFP: 'pfp', 'Character design': 'anime', 'Stream overlay': 'stream' };
   const CARRD_LABEL = { es: 'Portafolio:', pt: 'Portfólio:' };
   function carrdUrl(setLabel) { const part = CARRD_PART[setLabel]; return CARRD + (part ? '/#' + part : ''); }
 
@@ -18,7 +18,7 @@
       'pngtuber', 'png tuber', 'character design', 'character designer', 'character sheet',
       'ref sheet', 'reference sheet', 'model sheet', 'oc', 'ocs', 'fursona', 'furry', 'chibi', 'pfp',
       'icon', 'emote', 'emotes', 'anime art', 'anime artist', 'artist', 'illustrator', 'illustration',
-      'ilustrator', 'ilustrasi', 'avatar', 'mascot', 'maskot'
+      'ilustrator', 'ilustrasi', 'avatar', 'mascot', 'maskot', 'stream overlay', 'twitch overlay', 'stream package'
     ],
     intentWords: [
       'looking for', 'lf', 'lfa', 'lfm', 'need a', 'need an', 'need someone', 'need some', 'i need art',
@@ -58,6 +58,7 @@
       { name: 'Character design', on: true, q: '("looking for" OR "need" OR lf OR lfa OR commission OR budget) ("character design" OR "ref sheet" OR "reference sheet" OR "my oc") artist -"comms open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Furry', on: true, q: '("looking for" OR "need" OR lf OR lfa OR commission OR budget) (fursona OR furry) (artist OR art OR "ref sheet") -"comms open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Pembeli umum', on: true, q: '("looking to commission" OR "want to commission" OR "commission an artist" OR "looking for an artist" OR "need an artist" OR "lf artist" OR #wtb) -"comms open" -"commissions open" -"lf client" -moots -artmoots -mutuals -#artshare -filter:retweets' },
+      { name: 'Stream overlay', on: true, q: '("looking for" OR "need" OR "anyone know" OR lf OR commission OR budget) ("stream overlay" OR "twitch overlay" OR "stream overlays" OR "twitch overlays" OR "vtuber overlay" OR "stream package" OR "stream assets") -"comms open" -"commissions open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Hashtag LFA', on: true, q: '(#lookingforartist OR #commissionsearch OR #vtubercommission OR #lfartist) -"comms open" -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Minta digambar', on: true, q: '("need someone to draw" OR "want someone to draw" OR "looking for someone to draw" OR "can someone draw" OR "taking offers" OR "my budget") (oc OR character OR pfp OR vtuber OR fursona OR "ref sheet" OR emote OR chibi OR art) -"comms open" -"commissions open" -adopt -moots -artmoots -mutuals -#artshare -filter:retweets' },
       { name: 'Ref sheet commission', on: true, q: '("ref sheet" OR "reference sheet") (commission OR budget OR "looking for" OR "taking offers" OR paying OR "need someone") -"comms open" -"commissions open" -adopt -moots -artmoots -mutuals -#artshare -filter:retweets' },
@@ -219,6 +220,8 @@
     /* ---- Penilaian niat: benar-benar mencari artist untuk jasa yang Akira Yui kerjakan? ---- */
     // Jasa yang dikerjakan. Label tampil di kartu lead.
     const WANT_SETS = [
+      // not: pertanyaan teknis soal overlay (OBS error, cara pasang), bukan mencari pembuatnya.
+      { label: 'Stream overlay', re: /\b(stream(ing)?|twitch|kick|youtube|obs)('?s)? (overlays?|packages?|packs?|layouts?|screens?|scenes?|panels?|graphics|assets?)\b|\b(starting soon|brb|be right back|stream (starting|ending)|intermission) (screens?|scenes?)\b|\b(stream\w*|twitch|vtub\w+|obs)\b[\s\S]*\boverlays?\b|\boverlays?\b[\s\S]*\b(stream\w*|twitch|vtub\w+|obs)\b/i, not: /\bhow (do|does|to|can|did) (i |you |u |we )?(make|fix|add|use|install|set ?up|create|remove|resize|change|turn)\b|\b(not working|isn'?t working|won'?t (load|show|work)|plug-?ins?|crash(es|ed|ing)?|glitch(es|ed|ing|y)?|error|discord overlay|steam overlay|free (stream |twitch )?overlays?)\b/i },
       { label: 'VTuber model', re: /\b(v ?tuber|vtubing)\b[^.!?\n]{0,25}\b(model|avatar|art|design|assets?|debut|art ?work)|\blive ?2d\b(?![^.!?\n]{0,20}\brigg?(ing|er)\b)|\b(vtuber|model) art\b|\bmodel (art|design|sheet)\b/i },
       { label: 'PNGTuber', re: /\b(png ?tubers?|gif ?tubers?|pngvtuber)\b/i },
       { label: 'Chibi', re: /\bchibis?\b/i },
@@ -230,14 +233,16 @@
     // Jasa yang tidak dikerjakan. Tanpa jasa yang cocok, tweet dibuang.
     const OFF_RE = /\b(3d|three ?d|vrm|vroid|blender|low ?poly|rigg?(ing|er|ers)?|animators?|animation|animated|video|editors?|editing|thumbnails?|logos?|graphic design(er)?|posters?|pubmats?|infographics?|ppt|powerpoint|backgrounds?|nfts?|comics?|manga|webtoon|music|mixer|producer|songs?|beats?|tattoos?|figures?|cosplay|roblox|minecraft|game ?dev|developers?|programmers?|voice ?actors?|writers?|scripts?|academic|analy[sz]e|tower defense|ui ?\/? ?ux|web ?design|merch printing|photograph(y|er))\b/i;
     // Kalimat permintaan yang jelas dari pembeli.
-    const ASK_RE = /(\b(looking|wanting|want(ing)?|wanna|tryna|trying|planning|hoping) to commission\b|\bcommission (an?|some|one|someone|somebody|artists?)\b|\b(looking|searching|hunting) for (an? |some |new |more |the )?([\w'-]+ ){0,4}(artists?|illustrators?|designers?)\b|\b(looking|searching|hunting) for (someone|somebody|people) (to|who|that|i can)\b|\b(looking|searching) for (an? |some |new |my next )*(pfp|icon|chibi|emotes?|ref ?sheet|vtuber (model|art)|pngtuber|character design|commission)\b|\bneed (an? |some |someone|somebody)?\s?(artists?|illustrators?|someone to draw|somebody to draw|designers?)\b|\bneed (an? |some )?(new )?(pfp|icon|chibi|emotes?|ref ?sheet|vtuber model|pngtuber( model)?|character design)\b|\bhiring (an? )?(artists?|illustrators?)\b|\b(need|want|looking for) (someone|somebody) to draw\b|\bcan (someone|somebody|anyone|any artists?) draw\b|\btaking (art )?offers (for|on) (an? |my |some )|\bmy budget (is|for)\b|\bartists? (wanted|needed)\b|#?\bwtb\b|#lookingforartists?\b|#commissionsearch\b|#artsearch\b|#lfa\b|\blfa\b|\blf ?(an? )?(artists?|illustrators?|someone)\b|\b(anyone|any ?one) (know|recommend|have recs?|has recs?|open for)\b|\brecs? for (an? )?(artist|pfp|chibi|vtuber)|\b(lagi|lg|aku|mau|mo) (cari|nyari)\b|\bcari (artist|ilustrator|yang bisa)\b|\bbutuh (artist|jasa|ilustrator)\b|\bmau (komis|komisi|commission|order)\b|\bopen budget\b|!art\b)/i;
+    const ASK_RE = /(\b(looking|wanting|want(ing)?|wanna|tryna|trying|planning|hoping) to commission\b|\bcommission (an?|some|one|someone|somebody|artists?)\b|\b(looking|searching|hunting) for (an? |some |new |more |the )?([\w'-]+ ){0,4}(artists?|illustrators?|designers?)\b|\b(looking|searching|hunting) for (someone|somebody|people) (to|who|that|i can)\b|\b(looking|searching) for (an? |some |new |my next )*(pfp|icon|chibi|emotes?|ref ?sheet|vtuber (model|art)|pngtuber|character design|commission)\b|\bneed (an? |some |someone|somebody)?\s?(artists?|illustrators?|someone to draw|somebody to draw|designers?)\b|\bneed (an? |some )?(new )?(pfp|icon|chibi|emotes?|ref ?sheet|vtuber model|pngtuber( model)?|character design)\b|\bhiring (an? )?(artists?|illustrators?)\b|\b(need|want|looking for) (someone|somebody) to draw\b|\bcan (someone|somebody|anyone|any artists?) draw\b|\btaking (art )?offers (for|on) (an? |my |some )|\bmy budget (is|for)\b|\bartists? (wanted|needed)\b|#?\bwtb\b|#lookingforartists?\b|#commissionsearch\b|#artsearch\b|#lfa\b|\blfa\b|\blf ?(an? )?(artists?|illustrators?|someone)\b|\b(anyone|any ?one) (know|recommend|have recs?|has recs?|open for)\b|\brecs? for (an? )?(artist|pfp|chibi|vtuber)|\b(lagi|lg|aku|mau|mo) (cari|nyari)\b|\bcari (artist|ilustrator|yang bisa)\b|\bbutuh (artist|jasa|ilustrator)\b|\bmau (komis|komisi|commission|order)\b|\bopen budget\b|!art\b|\b(need|want|looking for|searching for|lf|commission(ing)?) (an? |some |someone for |my |new |custom |cute |animated )*((stream(ing)?|twitch|vtuber|kick|youtube|obs) )*(overlays?|(stream|twitch) (packages?|packs?|layouts?|screens?|panels?|graphics|assets?))\b)/i;
     // Artist yang menawarkan jasa, menjual, atau pamer hasil.
     const OFFER_RE = /(\blooking for (people|someone|anyone) (who|that) (are |is )?(want|need)|\blf ?(clients?|commissioners?|comms?|orders?)\b|\blooking (for|to get) (more |new )?(commissions?|clients?|work|projects?|customers?)\b|\blooking to be commissioned\b|\b(available|open) for (commissions?|comms?|work|orders?)\b|\b(selling|for sale|looking for a (new )?home)\b|\bpromo\b|\bget \d+ free\b|\brecent creations?\b|\bportfolio ?[:🖇]|\bdm for (any )?inquir|\bif anyone need|\bhmu if (any ?one|you)|\bfor your (own )?(fursona|oc|ocs|character|vtuber|channel|stream)\b|\b(bring|turn|give) your\b|\blet'?s (turn|give|bring|create|make)\b|#newprofilepic|\bthank(s| you)( so much)? (to )?@|\bmade my\b|^\s*(are you |)looking for (an? |some |new )?[^.?!\n]{0,70}\?)/i;
+    // Penjual overlay: "Need a stream overlay? ..."
+    const OFFER_OVERLAY_RE = /(^|[.!\n])\s*(do you )?(need|want|looking for) [^.?!\n]{0,40}\b(overlays?|stream (package|pack|assets)s?)\b[^.?!,\n]{0,30}\?/i;
     // Bukan permintaan jasa (cari teman, minta masukan, curhat).
     const NOTREQ_RE = /\blooking for (some |more |new |genuine )?(feedback|friends?|buddys|buddies|moots|mutuals|people to (play|game|stream)|players?|teammates?|a team)\b|\bi wish there was\b|\bthinking about whether\b|\bconvince people\b|\bai bros\b|\b(adopts?|ota|bta)\b/i;
     const CJK_RE = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9f]/g;
     // Artist yang menawarkan jasa dengan kalimat "kalau kamu butuh ..., aku bisa". Dibuang walau ada kata "need emotes".
-    const OFFER2_RE = /(\bif (you|u|ya|y'?all|anyone|any ?one|someone|somebody|people)( guys| all)? (ever )?(need|needs|want|wants|are looking for|r looking for|looking for) (an? |some |any |new |cute )?(custom )?(emotes?|chibis?|art|artwork|pfps?|icons?|vtuber|pngtuber|refs?|ref sheets?|characters?|designs?|commissions?|illustrations?|drawings?|sub badges?|stickers?)\b|\bi (got ?(chu|cha|you|u))\b|\bi gotchu\b|\b(lowering|lowered|lower|raising|raised|new|updated|cheap|cheaper|discounted|reduced?) (my |the )?(prices?|rates?|commission prices?)\b|\bmy (prices?|rates?|price ?list|pricelist|price ?sheet|tos|menu|shop|store|slots?|queue|waitlist)\b|\b(verified|reviews?|rating|shop|store|profile) on (drawmarket|vgen|ko-?fi|fiverr|skeb|artistree|etsy)\b|\b(taking|accepting|doing) (commissions?|comms?|orders?|requests?)\b|\bmy commissions? (info|sheet)\b|\bcommissions? (info )?(in|on) (my )?(bio|pinned)\b|\bcheck (out )?my (pinned|portfolio|work|art|shop|carrd)\b|\bkalau (kamu|kalian|ada yang) (butuh|mau|perlu)\b|\bharga (murah|terjangkau|promo|turun)\b|#(commissions?|comms?)open\b|#opencomm?(ission)?s?\b)/i;
+    const OFFER2_RE = /(\bif (you|u|ya|y'?all|anyone|any ?one|someone|somebody|people)( guys| all)? (ever )?(need|needs|want|wants|are looking for|r looking for|looking for) (an? |some |any |new |cute )?(custom )?((stream |twitch )?overlays?|stream packages?|emotes?|chibis?|art|artwork|pfps?|icons?|vtuber|pngtuber|refs?|ref sheets?|characters?|designs?|commissions?|illustrations?|drawings?|sub badges?|stickers?)\b|\bi (got ?(chu|cha|you|u))\b|\bi gotchu\b|\b(lowering|lowered|lower|raising|raised|new|updated|cheap|cheaper|discounted|reduced?) (my |the )?(prices?|rates?|commission prices?)\b|\bmy (prices?|rates?|price ?list|pricelist|price ?sheet|tos|menu|shop|store|slots?|queue|waitlist)\b|\b(verified|reviews?|rating|shop|store|profile) on (drawmarket|vgen|ko-?fi|fiverr|skeb|artistree|etsy)\b|\b(taking|accepting|doing) (commissions?|comms?|orders?|requests?)\b|\bmy commissions? (info|sheet)\b|\bcommissions? (info )?(in|on) (my )?(bio|pinned)\b|\bcheck (out )?my (pinned|portfolio|work|art|shop|carrd)\b|\bkalau (kamu|kalian|ada yang) (butuh|mau|perlu)\b|\bharga (murah|terjangkau|promo|turun)\b|#(commissions?|comms?)open\b|#opencomm?(ission)?s?\b)/i;
     // Nama atau bio akun yang jelas akun jualan jasa.
     const SELLER_PROFILE_RE = /((comms?|commissions?|komisi) (are |is )?(open|opened|buka)|\bopen (comms?|commissions?|komisi)\b|\bdrawmarket\b|\bvgen\b|\bskeb\b|\bartistree\b|\bcommissions? (info|in bio)|\bc:\s?open\b|\bcomms?:\s?open\b)/i;
     // Kalimat pembeli yang kuat: tetap lolos walau nama akunnya mirip akun jualan.
@@ -261,7 +266,7 @@
     const ASK_ML_RE = /(\bbusco (a )?(un |una )?(artistas?|ilustrador(a|es)?|dibujante)|\bbuscando (a )?(un |una )?(artistas?|ilustrador)|\bquiero (comisionar|encargar)|\bcomisionar (a )?(un|una|alguien)|\bnecesito (un |una )?(artistas?|ilustrador|dibujante)|\bprocuro (um |uma )?(artistas?|ilustrador|desenhista)|\bprocurando (um |uma )?(artistas?|ilustrador)|\bquero (comissionar|encomendar)|\bpreciso de (um |uma )?(artistas?|ilustrador|desenhista)|\b(je )?(cherche|recherche) (un |une )?(artistes?|illustrat|dessinat)|\bbesoin d'?un(e)? (artiste|illustrat|dessinat)|\b(ich )?suche (einen |eine )?(künstler|kuenstler|zeichner|illustrator)|\bbrauche (einen |eine )?(künstler|kuenstler|zeichner)|\bin auftrag geben\b|\bcerco (un |una )?(artist[ai]|illustrat|disegnat)|\bvorrei commissionare|\bho bisogno di (un |una )?(artist[ai]|illustrat))/i;
     const CHAR_ML_RE = /\b(personajes?|personage(m|ns)|personnages?|charakter(e|design|s)?|personaggi?o?|dise[ñn]o de personaje|ficha de referencia|fiche de r[ée]f[ée]rence|referenzblatt|mi oc|meu oc|mon oc|mein oc|il mio oc)\b/i;
     function wants(text) {
-      const w = WANT_SETS.filter((s) => s.re.test(text)).map((s) => s.label);
+      const w = WANT_SETS.filter((s) => s.re.test(text) && !(s.not && s.not.test(text))).map((s) => s.label);
       if (!w.includes('Character design') && CHAR_ML_RE.test(text)) w.push('Character design');
       if (!w.includes('VTuber model') && /\bmodel[oe]s? (de |para |da |do |pra )?(mi |meu |minha |um |una? )?(vtuber|live ?2d)\b|\b(vtuber|live ?2d) model[oe]\b/i.test(text)) w.push('VTuber model');
       return w;
@@ -284,14 +289,16 @@
         // Artist sering memasang #lookingforartist di postingan karyanya, jadi tagar tidak dihitung sebagai permintaan kuat.
         const strongAsk = STRONG_ASK_RE.test(text.replace(/#\w+/g, ' '));
         const artistProfile = SELLER_PROFILE_RE.test(prof) || ARTIST_BIO_RE.test((t.user && t.user.bio) || '') || ARTIST_NAME_RE.test((t.user && t.user.name) || '');
-        const offer = OFFER_RE.test(text) || OFFER2_RE.test(text) || SELLER_RE.test(text.replace(/#zonauang/gi, '')) || hits(text, cfg.sellerWords).length > 0
+        const offer = OFFER_RE.test(text) || OFFER2_RE.test(text) || OFFER_OVERLAY_RE.test(text) || SELLER_RE.test(text.replace(/#zonauang/gi, '')) || hits(text, cfg.sellerWords).length > 0
           || ARTIST_TEXT_RE.test(text) || (artistProfile && !strongAsk);
         if (NFT_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['NFT atau kripto'] });
         if (SPORT_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['tweet olahraga'] });
         if (MERCH_RE.test(text) && !ARTWORD_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['beli barang, bukan art'] });
         if (FINDART_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['mencari artist sebuah gambar'] });
         if (NEGASK_RE.test(text)) return Object.assign(base, { score: 0, exclude: ['tidak sedang mencari artist'] });
-        const off = (text.match(OFF_RE) || [])[0];
+        // Untuk stream overlay, "graphic designer" dan "stream background" masih termasuk jasa kamu.
+        const offText = want.includes('Stream overlay') ? text.replace(/\b(graphic design(er)?s?|backgrounds?)\b/gi, ' ') : text;
+        const off = (offText.match(OFF_RE) || [])[0];
         const reply = t.isReply || /^\s*@\w/.test(text);
         if (!ask || offer || reply || NOTREQ_RE.test(text) || (NONASK_RE.test(text) && !/\bwtb\b/i.test(text))) return Object.assign(base, { score: 0, seller: offer ? ['offer'] : [] });
         if (!want.length) return Object.assign(base, { score: 0, exclude: off ? [off] : ['jenis tidak jelas'] });
@@ -531,6 +538,11 @@
       }
     };
 
+    const OVERLAY_TEXT = [
+      ["I'd love to help bring your character to life", "I'd love to help with your stream setup"],
+      ['I {do|draw} {jenis} art in a cute anime style', 'I make {stream overlays|overlays and stream screens} in a cute anime style'],
+      ['{Chibi, PFP or full character art|PFPs, chibis and character art}, {I can do all of those|those are my favorite things to draw}', '{Overlays, screens and panels|Starting, BRB and ending screens, overlays and panels}, {I can do all of those|I can make them as a matching set}']
+    ];
     function fillTemplate(tpl, t, opts) {
       const raw = (t.user && t.user.name) || '';
       let name = raw.split(/[|•·(\[【「@#/]|comms|commissions/i)[0].replace(/[^\p{L}\p{N} '\-]/gu, '').trim();
@@ -539,7 +551,10 @@
       // Tweet berbahasa lain (Spanyol, Portugis, Prancis, Jerman, Italia): pakai template dalam bahasa itu.
       const lang = opts && (opts.lang === 'auto' ? detectLang(t.text) : opts.lang);
       const LR = lang && LANG_REPLY[lang];
-      if (LR) tpl = LR.t[(opts.tplIndex || 0) % LR.t.length];
+      const overlay = !!(opts && opts.setLabel === 'Stream overlay');
+      if (LR) tpl = LR.t[overlay ? 0 : (opts.tplIndex || 0) % LR.t.length];
+      // Template bawaan membahas karakter. Untuk stream overlay kalimatnya disesuaikan; template yang sudah kamu ubah tidak tersentuh.
+      else if (overlay) tpl = OVERLAY_TEXT.reduce((s, [a, b]) => s.replace(a, b), tpl);
       let out = tpl.replace(/\{name\}/g, name).replace(/\{handle\}/g, '@' + ((t.user && t.user.handle) || ''));
       if (opts) {
         const jenis = (LR && opts.setLabel && LR.jenis[opts.setLabel]) || opts.jenis || 'character';
@@ -566,6 +581,7 @@
     // Character design: OC bust, half body, full body, PFP dan furry. Layout VTuber tidak ikut, karena itu jasa yang berbeda.
     const DESIGN = ['design-4.jpg', 'design-1.jpg', 'design-5.jpg', ...L(12), 'furry-1.jpg', 'design-3.jpg', ...L(13), 'pfp-1.jpg', 'design-2.jpg', ...L(14, 15)];
     const SAMPLE_SETS = [
+      { key: 'stream', label: 'Stream overlay', re: /\b(stream|twitch|obs|vtuber) ?(overlay|package|panel|screen|layout)s?\b/i, files: ['stream-1.jpg', 'stream-4.jpg', 'stream-5.jpg', 'stream-2.jpg', 'stream-3.jpg'] },
       { key: 'emote', label: 'Emote', re: /\b(emotes?|sub ?badges?|stickers?)\b/i, files: [...L(11), 'emote-1.jpg', ...L(9), 'chibi-1.jpg'] },
       { key: 'chibi', label: 'Chibi', re: /\bchibi\b/i, files: [...L(9, 6, 10, 7, 11, 8), 'chibi-1.jpg', 'chibi-2.jpg', 'chibi-3.jpg', 'chibi-4.jpg'] },
       { key: 'pngtuber', label: 'PNGTuber', re: /\b(png ?tuber|gif ?tuber)s?\b/i, files: [...L(16, 17, 18), 'pngtuber-1.jpg', 'pngtuber-2.jpg', 'pngtuber-3.jpg', 'pngtuber-4.jpg'] },
@@ -577,10 +593,12 @@
     ];
     // Contoh gambar mengikuti jasa yang dicari (sama dengan label "Cari jasa kamu" di kartu).
     // Kalau beberapa jasa disebut, yang lebih spesifik didahulukan. VTuber model paling akhir.
-    const WANT_PRIORITY = [['Emote', 'emote'], ['Chibi', 'chibi'], ['PNGTuber', 'pngtuber'], ['Furry', 'furry'], ['PFP', 'pfp'], ['Character design', 'design'], ['VTuber model', 'vtuber']];
+    // Stream overlay didahulukan, kecuali kalau tweet itu juga memesan model VTuber.
+    const MODEL_RE = /\b(vtuber|live ?2d) model\b|\bmodel art\b/i;
+    const WANT_PRIORITY = [['Stream overlay', 'stream'], ['Emote', 'emote'], ['Chibi', 'chibi'], ['PNGTuber', 'pngtuber'], ['Furry', 'furry'], ['PFP', 'pfp'], ['Character design', 'design'], ['VTuber model', 'vtuber']];
     function samplesFor(text) {
       const w = wants(text || '');
-      const hit = WANT_PRIORITY.find(([label]) => w.includes(label));
+      const hit = WANT_PRIORITY.find(([label]) => w.includes(label) && !(label === 'Stream overlay' && MODEL_RE.test(text || '')));
       const set = (hit && SAMPLE_SETS.find((x) => x.key === hit[1])) || SAMPLE_SETS.find((x) => x.re.test(text || '')) || SAMPLE_SETS[SAMPLE_SETS.length - 1];
       return { key: set.key, label: set.label, files: set.files.slice() };
     }

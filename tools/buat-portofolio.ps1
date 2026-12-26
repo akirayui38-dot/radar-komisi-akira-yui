@@ -27,7 +27,7 @@ $n = 0
 foreach ($key in $sets.Keys) {
   $set = $sets[$key]; $label = $set.label
   # Bagian Carrd yang cocok dengan jenis jasa (sama dengan CARRD_PART di core.js).
-  $part = @{ vtuber = 'vtuber'; pngtuber = 'pngtuber'; chibi = 'chibi'; emote = 'chibi'; furry = 'pfp'; pfp = 'pfp'; design = 'anime' }[$key]
+  $part = @{ vtuber = 'vtuber'; pngtuber = 'pngtuber'; chibi = 'chibi'; emote = 'chibi'; furry = 'pfp'; pfp = 'pfp'; design = 'anime'; stream = 'stream' }[$key]
   $carrd = 'https://akirayui.carrd.co/' + $(if ($part) { "#$part" } else { '' })
   foreach ($f in $set.files) {
     $name = "$key-" + [IO.Path]::GetFileNameWithoutExtension($f)

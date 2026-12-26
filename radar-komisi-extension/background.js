@@ -9,7 +9,7 @@ const cloud = RadarSync.create({ load: () => get('cloud', null), save: (v) => se
 const iso = RadarSync.iso;
 
 // Pencarian yang ditambahkan belakangan, supaya ikut masuk ke daftar pencarian yang sudah tersimpan.
-const NEW_QUERIES = ['Pembeli umum', 'Minta digambar', 'Ref sheet commission', 'Hashtag komisi', 'Bahasa Spanyol', 'Bahasa Portugis'];
+const NEW_QUERIES = ['Pembeli umum', 'Minta digambar', 'Ref sheet commission', 'Hashtag komisi', 'Bahasa Spanyol', 'Bahasa Portugis', 'Stream overlay'];
 
 // Jeda pindai mengikuti jam ramai pembeli Amerika (21.00 sampai 09.00 WIB). Di jam sepi jedanya lebih longgar.
 // Kalau X membatasi (429), jedanya dilipatgandakan selama 20 menit.

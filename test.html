@@ -48,6 +48,30 @@ const checks = [
   ['pizza bukan lead', results.x.lead.score === 0],
   ['nama template bersih', C.fillTemplate('{name}', tweets[1]) === 'Mochi'],
 ];
+// Stream overlay: [harus masuk, teks]
+[
+  [1, 'Looking for an artist to make a stream overlay for my Twitch channel, budget $150'],
+  [1, 'need a custom twitch overlay and panels, any recs?'],
+  [1, 'looking for a graphic designer for my stream overlays! budget $200'],
+  [1, 'Anyone know someone who does vtuber overlays? debuting in march'],
+  [1, 'want to commission a stream package: starting soon, brb and ending screens'],
+  [0, 'Need a stream overlay? I can make one for you, DM me!'],
+  [0, 'if you need overlays for your stream my commissions are open'],
+  [0, 'anyone know why my stream overlay is not working in OBS'],
+  [0, 'anyone know how to make an overlay for twitch'],
+  [0, 'anyone know where to find free stream overlays'],
+  [0, 'the overlay on this stream is so pretty'],
+].forEach(([want, text], i) => {
+  const s = C.leadScore({ text, user: { name: 'Mika', bio: 'streamer' } }, window.RADAR_DEFAULTS);
+  checks.push([`overlay ${i + 1} ${want ? 'masuk' : 'dibuang'} (${s.score}): ${text}`, (s.score >= 45) === !!want && (!want || s.want.includes('Stream overlay'))]);
+});
+checks.push(['contoh overlay', C.samplesFor('need a stream overlay for my vtuber debut').key === 'stream']);
+checks.push(['pesan model VTuber + overlay: contoh model', C.samplesFor('need a vtuber model and stream overlay').key === 'vtuber']);
+window.RADAR_DEFAULTS.templates.forEach((tp) => {
+  const s = C.fillTemplate(tp.text, { text: 'need a stream overlay', user: { name: 'Mika' } }, { jenis: 'stream overlay', setLabel: 'Stream overlay', withLink: true, lang: 'auto' });
+  out += '\n' + s + '\n';
+  checks.push([`balasan overlay "${tp.name}" pas dan berlink #stream`, /carrd\.co\/#stream/.test(s) && !/[{}]|chibi|your character/i.test(s)]);
+});
 out += '\n' + checks.map(([n, ok]) => (ok ? 'LULUS  ' : 'GAGAL  ') + n).join('\n');
 document.getElementById('out').textContent = out;
 window.__result = out;

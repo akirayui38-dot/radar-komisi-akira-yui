@@ -10,9 +10,9 @@
   const PORTFOLIO = 'https://akirayui.carrd.co/';
   // Bagian portofolio yang dibuka lebih dulu, mengikuti jasa yang dicari. Yang lebih spesifik didahulukan.
   // Situs Carrd tidak punya bagian furry dan character sheet: furry ada di bagian PFP, sheet diarahkan ke VTuber.
-  const PORT_ORDER = [['furry', 'pfp'], ['pngtuber', 'pngtuber'], ['pfp', 'pfp'], ['sheet', 'vtuber'], ['vtuber', 'vtuber'], ['anime', 'anime']];
+  const PORT_ORDER = [['stream', 'stream'], ['furry', 'pfp'], ['pngtuber', 'pngtuber'], ['pfp', 'pfp'], ['sheet', 'vtuber'], ['vtuber', 'vtuber'], ['anime', 'anime']];
   function portfolioUrl(want) {
-    const hit = PORT_ORDER.find(([k]) => (want || []).includes(k));
+    const hit = PORT_ORDER.find(([k]) => (want || []).includes(k) && !(k === 'stream' && want.includes('vtuber')));
     return PORTFOLIO + (hit ? '#' + hit[1] : '');
   }
   // Template bawaan lama (masih menyebut harga dan dulu berisi link Fiverr). Diganti otomatis kalau belum kamu ubah.
@@ -31,7 +31,8 @@
     { name: 'Cari: VTuber artist', on: true, everyMin: 15, path: '/search?q=' + encodeURIComponent('(vtuber OR "vtuber model") (artist OR commission) (hiring OR "looking for" OR budget OR paid)') },
     { name: 'Cari: PNGTuber', on: true, everyMin: 15, path: '/search?q=' + encodeURIComponent('pngtuber (hiring OR "looking for" OR commission OR budget OR paid)') },
     { name: 'Cari: PFP dan anime', on: true, everyMin: 15, path: '/search?q=' + encodeURIComponent('(pfp OR "profile picture" OR "anime art" OR "anime style") (hiring OR "looking for an artist" OR budget OR paid)') },
-    { name: 'Cari: character sheet', on: true, everyMin: 15, path: '/search?q=' + encodeURIComponent('("character sheet" OR "ref sheet" OR "reference sheet" OR "character design") (hiring OR "looking for" OR budget OR paid)') }
+    { name: 'Cari: character sheet', on: true, everyMin: 15, path: '/search?q=' + encodeURIComponent('("character sheet" OR "ref sheet" OR "reference sheet" OR "character design") (hiring OR "looking for" OR budget OR paid)') },
+    { name: 'Cari: stream overlay', on: true, everyMin: 15, path: '/search?q=' + encodeURIComponent('("stream overlay" OR "twitch overlay" OR "stream package" OR "stream overlays" OR "twitch overlays") (hiring OR "looking for" OR commission OR budget OR paid)') }
   ];
 
   const DEFAULTS = {
@@ -53,16 +54,18 @@
   };
 
   /* ---------- jenis jasa yang dicari ---------- */
-  // Hanya lima jasa ini. Postingan tanpa salah satunya tidak dianggap calon klien.
+  // Hanya jasa ini. Postingan tanpa salah satunya tidak dianggap calon klien.
   const WANT = [
     { key: 'vtuber', label: 'VTuber', re: /\b(v ?tubers?|vtubing|live ?2d)\b(?![^.!?\n]{0,25}\b(3d|vrm|vroid)\b)/i },
     { key: 'pngtuber', label: 'PNGTuber', re: /\b(png ?tubers?|gif ?tubers?|pngvtuber|png model|png avatar)\b/i },
     { key: 'pfp', label: 'PFP', re: /\b(pfps?|profile (pic|picture|art|image)s?|icons? art|discord (icon|avatar|pfp)|headshots?|avatar art|twitch (icon|avatar))\b/i },
     { key: 'sheet', label: 'Character sheet', re: /\b(character (sheet|design|ref(erence)?)s?|ref(erence)? ?sheets?|model sheets?|turn ?arounds?|chara(cter)? design|oc (sheet|design|ref)|design (for|of) my (oc|character))\b/i },
     { key: 'furry', label: 'Furry', re: /\b(furry|furries|fursonas?|anthro|kemono(mimi)?|protogens?|sergals?|scalie|avali|my sona)\b/i },
-    { key: 'anime', label: 'Anime art', re: /\b(anime|manga[- ]style|chibis?|waifu|husbando|genshin|honkai|hoyoverse|blue archive|jjk|my hero academia|mha)\b(?![^.!?\n]{0,15}\b(review|episode|season|recommend)\b)/i }
+    { key: 'anime', label: 'Anime art', re: /\b(anime|manga[- ]style|chibis?|waifu|husbando|genshin|honkai|hoyoverse|blue archive|jjk|my hero academia|mha)\b(?![^.!?\n]{0,15}\b(review|episode|season|recommend)\b)/i },
+    // not: pertanyaan teknis soal overlay (OBS error, cara pasang), bukan mencari pembuatnya.
+    { key: 'stream', label: 'Stream overlay', re: /\b(stream(ing)?|twitch|kick|youtube|obs)('?s)? (overlays?|packages?|packs?|layouts?|screens?|scenes?|panels?|graphics|assets?)\b|\b(starting soon|brb|be right back|stream (starting|ending)|intermission) (screens?|scenes?)\b|\b(stream\w*|twitch|vtub\w+|obs)\b[\s\S]*\boverlays?\b|\boverlays?\b[\s\S]*\b(stream\w*|twitch|vtub\w+|obs)\b/i, not: /\bhow (do|does|to|can|did) (i |you |u |we )?(make|fix|add|use|install|set ?up|create|remove|resize|change|turn)\b|\b(not working|isn'?t working|won'?t (load|show|work)|plug-?ins?|crash(es|ed|ing)?|glitch(es|ed|ing|y)?|error|discord overlay|steam overlay|free (stream |twitch )?overlays?)\b/i }
   ];
-  function wants(text) { return WANT.filter((w) => w.re.test(text)).map((w) => w.key); }
+  function wants(text) { return WANT.filter((w) => w.re.test(text) && !(w.not && w.not.test(text))).map((w) => w.key); }
 
   /* ---------- harus karakter bergaya anime ---------- */
   // Kata yang jelas menunjuk gaya anime. Hanya kata ini yang bisa mengalahkan tanda gaya lain.
@@ -78,12 +81,14 @@
     const furry = FURRY_RE.test(text);
     const non = (text.match(NONANIME_RE) || [])[0];
     const streamer = want.includes('vtuber') || want.includes('pngtuber');
-    if (non && !anime && !furry) return { drop: 'bukan gaya anime: ' + non.trim() };
+    // Paket stream sering menyebut logo, jadi hanya gaya gambar lain yang membuatnya dibuang.
+    const stream = want.includes('stream');
+    if (non && !anime && !furry && !(stream && /logo|emblem/i.test(non))) return { drop: 'bukan gaya anime: ' + non.trim() };
     if (anime || furry) return { anime: true, furry, flag: non ? 'Juga menyebut ' + non.trim() + ', cek gayanya' : '' };
     // VTuber dan PNGTuber hampir selalu bergaya anime, jadi boleh lolos tanpa kata "anime".
     if (streamer) return { anime: true };
     // PFP dan character sheet tanpa kata anime: harus jelas karakter, dan diberi tanda untuk dicek.
-    if (CHAR_RE.test(text)) return { anime: false, flag: 'Gaya belum disebut, cek dulu apakah anime' };
+    if (stream || CHAR_RE.test(text)) return { anime: false, flag: 'Gaya belum disebut, cek dulu apakah anime' };
     return { drop: 'bukan karakter anime' };
   }
   const labelOf = (k) => (WANT.find((w) => w.key === k) || { label: k }).label;
@@ -95,7 +100,7 @@
   // Penjual yang menawarkan jasa: dibuang.
   const SELLER_TAG_RE = /^\s*[\[(]\s*(for hire|fh|fhire|forhire|offer(ing)?|selling|open|comms? open|commissions? open|artist|portfolio|ych|adopts?|sale)\s*[\])]/i;
   const SELLER_FLAIR_RE = /\b(for hire|offering|selling|artist|portfolio|commissions open|art share|oc art|fan ?art|my art|artwork|showcase|meme|discussion|humor)\b/i;
-  const ASK_RE = /(\b(looking|wanting|want(ing)?|wanna|planning|hoping|trying) to (commission|hire|get)\b|\bcommission (an?|some|one|someone|somebody|artists?)\b|\bhir(e|ing) (an? |some )?(artists?|illustrators?|someone|designers?)\b|\b(looking|searching|hunting) for (an? |some |new |the |a good |an affordable )?([\w'-]+ ){0,4}(artists?|illustrators?|designers?|commission)\b|\b(looking|searching) for (someone|somebody|people) (to|who|that)\b|\bneed (an? |some )?(artists?|illustrators?|designers?|someone to (draw|design|make))\b|\bneed (an? |some |my )?(new )?(pfp|icon|vtuber model|pngtuber|ref ?sheet|character (sheet|design)|model art)\b|\b(where|how) (can|do|should) i (find|get|commission|hire)\b[^.?!\n]{0,40}\b(artists?|vtuber|pngtuber|pfp|model|art)\b|\b(anyone|any ?one|any artists?) (know|recommend|open|available|interested|willing|able)\b|\brecommend (me )?(an? |some )?artists?\b|\bcan (someone|somebody|anyone) (draw|make|design)\b|\bmy budget (is|for)\b|\bbudget\s*[:=]|\bpaying \$?\d|\bwilling to pay\b|\bartists? (wanted|needed)\b|\btaking offers\b|#?\bwtb\b|\blfa\b|\blf (an? )?artists?\b)/i;
+  const ASK_RE = /(\b(looking|wanting|want(ing)?|wanna|planning|hoping|trying) to (commission|hire|get)\b|\bcommission (an?|some|one|someone|somebody|artists?)\b|\bhir(e|ing) (an? |some )?(artists?|illustrators?|someone|designers?)\b|\b(looking|searching|hunting) for (an? |some |new |the |a good |an affordable )?([\w'-]+ ){0,4}(artists?|illustrators?|designers?|commission)\b|\b(looking|searching) for (someone|somebody|people) (to|who|that)\b|\bneed (an? |some )?(artists?|illustrators?|designers?|someone to (draw|design|make))\b|\bneed (an? |some |my )?(new )?(pfp|icon|vtuber model|pngtuber|ref ?sheet|character (sheet|design)|model art)\b|\b(where|how) (can|do|should) i (find|get|commission|hire)\b[^.?!\n]{0,40}\b(artists?|vtuber|pngtuber|pfp|model|art)\b|\b(anyone|any ?one|any artists?) (know|recommend|open|available|interested|willing|able)\b|\brecommend (me )?(an? |some )?artists?\b|\bcan (someone|somebody|anyone) (draw|make|design)\b|\bmy budget (is|for)\b|\bbudget\s*[:=]|\bpaying \$?\d|\bwilling to pay\b|\bartists? (wanted|needed)\b|\btaking offers\b|#?\bwtb\b|\blfa\b|\blf (an? )?artists?\b|\b(need|want|looking for|searching for|lf|commission(ing)?) (an? |some |someone for |my |new |custom |cute |animated )*((stream(ing)?|twitch|vtuber|kick|youtube|obs) )*(overlays?|(stream|twitch) (packages?|packs?|layouts?|screens?|panels?|graphics|assets?))\b)/i;
   // Bukan permintaan bayaran atau bukan mencari artist.
   const UNPAID_RE = /\b(unpaid|for free|free of charge|no budget|can'?t pay|cannot pay|exposure|rev(enue)? share|profit share|royalt(y|ies) only|paid in (exposure|credit)|collab(oration)? only|volunteer|for fun only|art trade|trade only)\b/i;
   const NONASK_RE = /(\bi (just )?(finished|made|drew|commissioned|got)\b(?![^.?!\n]{0,30}\b(looking|need|want)\b)|\bcheck out my\b|\bwhat do you (guys )?think\b|\brate my\b|\bscam(med|mer|s)?\b|\bpsa\b|\brant\b|\bhow much (should|do|would) (i|you) charge\b|\bpricing advice\b|\bam i (charging|overcharging)\b|\bas an artist\b|\bdebut(ed)? (today|tonight|last)\b|\bthank(s| you) (to|for)\b)/i;
@@ -179,7 +184,7 @@
     if (DETAIL_RE.test(text) || p.image) { s += 8; res.good.push(p.image ? 'Melampirkan gambar referensi' : 'Menjelaskan detail proyek'); }
 
     const off = (text.match(OFF_RE) || [])[0];
-    if (off) { s -= 20; res.flags.push('Juga minta di luar jasa kamu: ' + off); }
+    if (off) { s -= res.want.includes('stream') && /^logo$/i.test(off) ? 8 : 20; res.flags.push('Juga minta di luar jasa kamu: ' + off); }
     if (SCAM_RE.test(text)) { s -= 30; res.flags.push('Menyebut Telegram, WhatsApp, kripto, cek atau email (pola penipu)'); }
     if (UNPAID_RE.test(text)) { s -= 15; res.flags.push('Menyebut kata seperti exposure atau revenue share'); }
 

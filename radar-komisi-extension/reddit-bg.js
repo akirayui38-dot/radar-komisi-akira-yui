@@ -396,6 +396,12 @@
           const ha = v.subs.hungryartists;
           if (ha && !ha.manual) ha.manual = 'aman';
         }
+        // Pencarian stream overlay ditambahkan sekali ke sumber yang sudah tersimpan. Kalau kamu hapus, tidak muncul lagi.
+        if (!v.streamSrc) {
+          v.streamSrc = true;
+          const ss = R.SOURCES.find((s) => s.name === 'Cari: stream overlay');
+          if (ss && !v.cfg.sources.some((s) => s.name === ss.name)) v.cfg.sources.push(Object.assign({}, ss));
+        }
         // Aturan berubah: nilai ulang, dan buang lead yang tidak lolos lagi (kecuali yang sudah kamu balas).
         v.leads.forEach((l) => { l.a = R.analyze(l, v.cfg, v.authors[l.author]); });
         v.leads = v.leads.filter((l) => l.repliedAt || l.a.score >= v.cfg.minScore);

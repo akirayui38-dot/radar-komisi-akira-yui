@@ -43,6 +43,14 @@ const CASES = [
   [0, 'HungryArtists', 'Hiring', '[Hiring] Need a new PFP', 'Budget $30, something cool.'],
   [0, 'HungryArtists', 'Hiring', '[Hiring] Disney style character sheet', 'Budget $90 for my OC.'],
   [1, 'characterdrawing', 'Paid', 'Looking to commission a ref sheet for my character', 'Budget is 60 EUR, refs attached in comments.'],
+  // Stream overlay
+  [1, 'commissions', '', '[Hiring] Stream overlay and panels for my Twitch channel', 'Budget $150, starting soon, BRB and ending screens.'],
+  [1, 'vtubers', '', 'Looking for someone to make a stream overlay', 'I debut in March, budget around $200.'],
+  [1, 'HungryArtists', 'Hiring', '[Hiring] Twitch overlay and logo', 'Paying $180 for the full package.'],
+  [0, 'vtubers', 'Question', 'How do I add an overlay in OBS?', 'Anyone know why my stream overlay is not working?'],
+  [0, 'vtubers', '', 'Anyone know where to get free stream overlays?', 'Just starting out.'],
+  [0, 'commissions', '', '[For Hire] Stream overlays and Twitch panels', 'Prices start at $50.'],
+  [0, 'HungryArtists', 'Hiring', '[Hiring] Pixel art stream overlay', 'Budget $100.'],
 ];
 const t = document.getElementById('t');
 let pass = 0;
@@ -110,6 +118,7 @@ const extra = [
   })(),
   ['link portofolio mengikuti jasa', RedditCore.portfolioUrl(['vtuber', 'furry']) === 'https://akirayui.carrd.co/#pfp' && RedditCore.portfolioUrl(['sheet']).endsWith('#vtuber') && RedditCore.portfolioUrl(['anime']).endsWith('#anime') && RedditCore.portfolioUrl([]) === 'https://akirayui.carrd.co/'],
   ['template memakai link portofolio, tanpa Fiverr', (function () { const t = RedditCore.fill(RedditCore.DEFAULTS.comment + ' ' + RedditCore.DEFAULTS.dm, { author: 'bob', sub: 'x' }, ['pngtuber']); return t.includes('akirayui.carrd.co/#pngtuber') && !/fiverr/i.test(t); })()],
+  ['link stream overlay, kecuali juga memesan VTuber', RedditCore.portfolioUrl(['stream']).endsWith('#stream') && RedditCore.portfolioUrl(['vtuber', 'stream']).endsWith('#vtuber')],
   ['commentedPostIds', RedditCore.commentedPostIds({ data: { children: [{ kind: 't1', data: { link_id: 't3_abc', created_utc: 1 } }] } })[0].id === 't3_abc'],
 ];
 extra.forEach(([n, ok]) => { if (ok) pass++; const tr = document.createElement('tr'); tr.className = ok ? 'ok' : 'bad'; tr.innerHTML = `<td colspan="7">${n}: ${ok ? 'lulus' : 'GAGAL'}</td>`; t.appendChild(tr); });
