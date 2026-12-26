@@ -1,0 +1,83 @@
+<!-- Embed global (Hidden, Head): gaya dan lightbox untuk semua embed lain di halaman Carrd. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+.ay{--navy:#1E3A5F;--ink:#2f4258;--muted:#5a6b80;--sky:#4AA8E8;--sky2:#7CC4F2;--soft:#EAF5FD;--line:#DCEBF8;--coral:#FF7A45;--green:#1DBF73;--blue:#1D9BF0;font-family:Nunito,"Segoe UI",system-ui,sans-serif;color:var(--ink);text-align:left;width:100%}
+.ay *{box-sizing:border-box}
+.ay h3{font-family:Fredoka,Nunito,sans-serif;color:var(--navy);margin:0}
+/* galeri tanpa terpotong: gambar tampil utuh dengan tinggi aslinya */
+.ay-gal{columns:3 240px;column-gap:14px}
+.ay-gal figure{position:relative;margin:0 0 14px;break-inside:avoid;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 6px 20px rgba(74,168,232,.18);cursor:zoom-in;transition:transform .25s,box-shadow .25s}
+.ay-gal figure:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(74,168,232,.28)}
+.ay-gal img{display:block;width:100%;height:auto}
+.ay-badge{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.94);color:var(--navy);font:800 12px/1 Nunito,sans-serif;padding:6px 10px 6px 6px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.ay-badge svg{width:18px;height:18px;flex:none}
+/* lightbox */
+.ay-lb{position:fixed;inset:0;z-index:99999;background:rgba(14,28,46,.92);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+.ay-lb.on{display:flex}
+.ay-lb img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.ay-lb button{position:absolute;top:14px;right:16px;border:0;background:#fff;color:var(--navy);width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer}
+/* review */
+.ay-sum{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px 22px;margin-bottom:16px}
+.ay-sum b{font:700 44px/1 Fredoka,sans-serif;color:var(--navy)}
+.ay-stars{color:#FFB400;letter-spacing:2px;font-size:18px}
+.ay-sum small{display:block;color:var(--muted);font-weight:700}
+.ay-sum .bars{flex:1;min-width:220px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:13px;color:var(--muted);font-weight:700}
+.ay-sum .bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden}
+.ay-sum .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--sky2));border-radius:9px}
+.ay-revs{columns:3 260px;column-gap:14px}
+.ay-rev{break-inside:avoid;margin:0 0 14px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 18px}
+.ay-rev p{margin:8px 0 12px;line-height:1.55;color:var(--ink);font-size:15px}
+.ay-rev .who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.ay-rev .who img,.ay-rev .who span.av{width:34px;height:34px;border-radius:50%;flex:none;object-fit:cover}
+.ay-rev .who span.av{display:grid;place-items:center;background:var(--soft);color:var(--navy);font-weight:800}
+.ay-rev .who b{display:block;color:var(--navy);font-size:14px}
+.ay-ver{display:inline-flex;align-items:center;gap:4px;color:var(--green);font-weight:800;font-size:12px}
+/* kartu harga */
+.ay-prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.ay-card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;box-shadow:0 6px 20px rgba(74,168,232,.12)}
+.ay-card .from{font:700 30px/1.1 Fredoka,sans-serif;color:var(--coral);margin:8px 0 2px}
+.ay-card .from small{font:700 14px Nunito,sans-serif;color:#8A99AD}
+.ay-card ul{list-style:none;padding:0;margin:10px 0 16px;flex:1}
+.ay-card li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
+.ay-card li b{color:var(--navy)}
+.ay-btn{display:inline-flex;justify-content:center;align-items:center;gap:6px;text-decoration:none;font-weight:800;font-size:14px;padding:11px 16px;border-radius:12px;color:#fff;background:var(--green);transition:transform .2s,filter .2s}
+.ay-btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.ay-btn.ghost{background:var(--soft);color:var(--navy)}
+.ay-note{margin:14px 0 0;color:#8A99AD;font-size:13px;line-height:1.5}
+/* cara pesan */
+.ay-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.ay-step{background:var(--soft);border-radius:20px;padding:20px}
+.ay-step .n{width:40px;height:40px;border-radius:50%;background:#fff;color:var(--sky);display:grid;place-items:center;font:700 20px Fredoka,sans-serif;box-shadow:0 3px 10px rgba(74,168,232,.2);margin-bottom:10px}
+.ay-step p{margin:6px 0 0;color:var(--muted);line-height:1.5;font-size:14px}
+/* video */
+.ay-vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+.ay-vid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0e1c2e;box-shadow:0 6px 20px rgba(74,168,232,.18)}
+.ay-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media (prefers-reduced-motion:reduce){.ay-gal figure,.ay-btn{transition:none}}
+</style>
+<script>
+(function () {
+  // Lightbox: klik gambar galeri untuk melihat ukuran penuh.
+  function lb() {
+    var el = document.querySelector('.ay-lb');
+    if (el) return el;
+    el = document.createElement('div');
+    el.className = 'ay ay-lb';
+    el.innerHTML = '<button type="button" aria-label="Close">×</button><img alt="">';
+    el.addEventListener('click', function () { el.classList.remove('on'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') el.classList.remove('on'); });
+    document.body.appendChild(el);
+    return el;
+  }
+  document.addEventListener('click', function (e) {
+    var f = e.target.closest && e.target.closest('.ay-gal figure');
+    if (!f) return;
+    var img = f.querySelector('img');
+    var box = lb();
+    box.querySelector('img').src = img.getAttribute('data-full') || img.src;
+    box.querySelector('img').alt = img.alt;
+    box.classList.add('on');
+  });
+})();
+</script>

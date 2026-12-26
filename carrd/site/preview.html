@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratinjau embed Carrd</title>
+<style>
+body{margin:0;background:linear-gradient(180deg,#BFE3FB,#F6FBFF 600px);font-family:Nunito,sans-serif}
+.page{max-width:1100px;margin:30px auto;background:#fff;border-radius:28px;padding:40px 36px;box-shadow:0 10px 40px rgba(74,168,232,.2)}
+h2{font-family:Fredoka,sans-serif;color:#1E3A5F;text-align:center;margin:46px 0 16px}
+@media (max-width:600px){.page{margin:12px;padding:24px 16px}}
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script>
+// Pratinjau lokal: memuat potongan embed dan memakai gambar dari folder img di laptop.
+const parts = [['global', ''], ['gallery-vtuber', 'VTuber'], ['gallery-pngtuber', 'PNGTuber'], ['gallery-pfp', 'PFP & furry'], ['gallery-chibi', 'Chibi & emotes'], ['reviews', 'Client reviews'], ['prices', 'Price list'], ['steps', 'How to commission me']];
+(async () => {
+  const page = document.getElementById('page');
+  for (const [f, title] of parts) {
+    let html = await (await fetch(f + '.html')).text();
+    html = html.split('https://akirayui38-dot.github.io/radar-komisi-akira-yui/carrd/site/img').join('img');
+    const box = document.createElement('section');
+    box.innerHTML = (title ? `<h2>${title}</h2>` : '') + html;
+    page.appendChild(box);
+    box.querySelectorAll('script').forEach((s) => { const n = document.createElement('script'); n.textContent = s.textContent; s.replaceWith(n); });
+    box.querySelectorAll('link,style').forEach((s) => document.head.appendChild(s));
+  }
+})();
+</script>
+</body>
+</html>

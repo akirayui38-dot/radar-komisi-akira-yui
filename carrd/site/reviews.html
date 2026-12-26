@@ -1,0 +1,43 @@
+<!-- Embed review (Inline). Isi diambil dari review asli di fiverr.com/akira_yui12 (12 review, Desember 2026). -->
+<div class="ay">
+  <div class="ay-sum">
+    <div><b>5.0</b></div>
+    <div><div class="ay-stars">★★★★★</div><small>12 verified reviews on Fiverr</small></div>
+    <div class="bars">
+      <span>Communication</span><span class="bar"><i style="width:100%"></i></span><span>5.0</span>
+      <span>Quality of delivery</span><span class="bar"><i style="width:98%"></i></span><span>4.9</span>
+      <span>Value for money</span><span class="bar"><i style="width:100%"></i></span><span>5.0</span>
+    </div>
+  </div>
+  <div class="ay-revs" id="ayRevs"></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px">
+    <a class="ay-btn" href="https://www.fiverr.com/akira_yui12" target="_blank" rel="noopener">See all reviews on Fiverr ↗</a>
+    <a class="ay-btn ghost" href="#leave-review">Ordered from me? Leave a review</a>
+  </div>
+</div>
+<script>
+(function () {
+  var R = [
+    ['astarix_x', 'Canada', 5, 'My first time working with this seller and they were amazing. I was impressed with just how quickly they finished everything, they were very quick to respond at all hours and were incredibly patient with my suggestions and asks!'],
+    ['unbearabledrawz', 'United States', 5, 'absolutely everything i wanted!! theres not a lot of people who execute my oc Gorebite like they do!!! … i highly recommend them if you want someone who listens to what you\'re looking for and someone who knows how to above and beyond!'],
+    ['benjabun', 'Germany', 5, 'The model was made to my full satisfaction and included every detail i wanted in there. The rigging is done very well and fits the model perfectly. …'],
+    ['techthecat', 'United Kingdom', 5, 'Akira Yui, asked lots of good questions about the work which I had not initially thought about and really helped my clients\' piece come to life. I could not recommend her enough for this kind of work. Thank you Akira!!'],
+    ['schmebi', 'Austria', 5, 'I\'m happy with the result and I will order again if I need something. :) She also made some changes so it fits my needs. I can definitely recommend for emotes, thanks a lot ❤️'],
+    ['crossoutishere', 'United States', 5, 'fantastic work with this creator as always. always responsive and crates great works with a cute style of art.'],
+    ['lime_mail16539', 'United States', 5, 'This was a wonderful chance of working with Yui again.. from the fast communication to delivering the request on time! Would commission again in the future!'],
+    ['benjabun', 'Germany', 5, 'Akira did a great job drawing my new PfP. i will commission them in the future because of how much i value an artist i can trust'],
+    ['stephaniessc', 'United States', 5, 'accuracy, Uniqueness, Great follow up and very outstanding.'],
+    ['schmebi', 'Austria', 4.7, 'I ordered the stream package for my girlfriend, she is really happy with the result. 😊 I will order again if I need something. :)'],
+    ['drivenambition', 'United States', 5, 'Great work! Exactly what I asked for'],
+    ['nqiex1', 'United Kingdom', 5, 'Easy to work with! Had no issues whatsoever!']
+  ];
+  var tick = '<svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="11" fill="#1DBF73"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var box = document.getElementById('ayRevs');
+  if (box) box.innerHTML = R.map(function (r) {
+    return '<div class="ay-rev"><div class="ay-stars">★★★★★ <small style="color:#8A99AD;letter-spacing:0;font-size:12px">' + r[2].toFixed(1) + '</small></div>'
+      + '<p>“' + esc(r[3]) + '”</p><div class="who"><span class="av">' + esc(r[0][0].toUpperCase()) + '</span>'
+      + '<div><b>' + esc(r[0]) + '</b>' + esc(r[1]) + ' · <span class="ay-ver">' + tick + 'Fiverr order</span></div></div></div>';
+  }).join('');
+})();
+</script>
