@@ -21,6 +21,15 @@ Yang berubah dibanding situs sekarang:
 | Daftar harga teks polos | Empat kartu harga dalam **Container** dua kolom |
 | Langkah pesan berupa daftar | Tiga kotak bernomor berdampingan |
 
+### Gambar tidak terpotong dan tanda "Client order"
+
+Situs yang tayang sekarang memakai Carrd Pro Lite, jadi batas elemen akun gratis di bawah tidak berlaku lagi.
+
+- **Saat mengunggah gambar**, Carrd membuka alat potong dengan bidang yang lebih kecil dari gambarnya. Klik ikon potong di kiri atas dua kali sampai bidangnya hilang, baru klik **Accept**. Kalau langsung Accept, pinggir gambar hilang.
+- **Pengaturan Gallery**: style `Default`, ukuran gambar `15`. Dengan ukuran itu galeri tetap dua kolom di layar selebar 1280.
+- **Tanda centang biru "Client order"** ditempel langsung di file gambar. Hasilnya ada di `carrd/site/order/`. Karya yang sudah ditandai: VTuber kelinci, PFP rambut ungu, PFP berkacamata, dan chibi bertanduk pink. Tiga video VTuber diberi teks "Client order" di bawahnya.
+- Tanda ini hanya untuk karya yang benar-benar dipesan klien.
+
 ### Batas elemen akun gratis
 
 Akun gratis Carrd kabarnya dibatasi sekitar 50 elemen. Satu **Gallery** dihitung satu elemen walau berisi banyak gambar, jadi mengganti gambar-gambar satuan dengan Gallery justru menghemat. Kalau Carrd bilang elemen sudah penuh, buang dulu label kecil "01 · VTUBER" di atas judul tiap bagian, lalu garis pemisah.
