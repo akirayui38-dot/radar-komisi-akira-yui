@@ -7,7 +7,7 @@ $core = [IO.File]::ReadAllText("$root\radar-komisi-extension\core.js")
 # Daftar gambar yang ditulis sebagai konstanta (misalnya const DESIGN = [...]) disalin ke tempat pemakaiannya.
 foreach ($c in [regex]::Matches($core, "const ([A-Z_]+) = (\[[^\]\n]*\]);")) { $core = $core.Replace("files: $($c.Groups[1].Value) }", "files: $($c.Groups[2].Value) }") }
 $out = "$root\p"
-if (Test-Path $out) { Get-ChildItem $out -Filter *.html | Remove-Item }
+if (Test-Path $out) { Get-ChildItem $out -Filter *.html | Where-Object { $_.Name -notlike '*-layout-5.html' } | Remove-Item }
 New-Item -ItemType Directory -Force $out | Out-Null
 
 function Esc($t) { [System.Net.WebUtility]::HtmlEncode($t) }

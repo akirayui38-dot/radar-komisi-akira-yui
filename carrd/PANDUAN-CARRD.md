@@ -29,6 +29,7 @@ Situs yang tayang sekarang memakai Carrd Pro Lite, jadi batas elemen akun gratis
 - **Pengaturan Gallery**: style `Default`, ukuran gambar `15`. Dengan ukuran itu galeri tetap dua kolom di layar selebar 1280.
 - **Tanda centang biru "Client order"** ditempel langsung di file gambar. Hasilnya ada di `carrd/site/order/`. Karya yang sudah ditandai: VTuber kelinci, PFP rambut ungu, PFP berkacamata, dan chibi bertanduk pink. Tiga video VTuber diberi teks "Client order" di bawahnya.
 - Ilustrasi berlatar penuh `7-illustration-01` juga sudah ditandai.
+- **Thumbnail VTuber, PNGTuber, PFP dan chibi** memakai desain dari folder `LAYOUT BARU` sejak 27 Desember 2026. Versi 1600x900 ada di `carrd/site/img/`, versi bertanda ada di `carrd/site/order/`. Di desain ini tanda "Client order" ada di kiri bawah, supaya logo di kiri atas tidak tertutup.
 - Tanda ini hanya untuk karya yang benar-benar dipesan klien.
 
 ### Jasa Anime character
