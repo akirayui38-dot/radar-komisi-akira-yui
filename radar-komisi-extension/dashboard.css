@@ -39,7 +39,7 @@ button{font:inherit}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .crumb{color:var(--muted);font-size:12px;letter-spacing:.5px}
 .crumb b{color:#34465c}
-.pages{display:flex;gap:22px;align-items:center}
+.pages{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
 .pages a{color:#6c7f94;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.6px}
 .pages a.on,.pages a:hover{color:var(--orange2)}
 .row-search{display:flex;align-items:center;gap:14px;margin:16px 0 10px;flex-wrap:wrap}
