@@ -52,7 +52,7 @@
 
   /* ---------- login ---------- */
   function showLogin(msg) {
-    $('#app').hidden = true; $('#revPage').hidden = true; $('#views').hidden = true; $('#login').hidden = false;
+    $('#app').hidden = true; $('#homePage').hidden = true; $('#revPage').hidden = true; $('#views').hidden = true; $('#login').hidden = false;
     $('#refresh').hidden = true; $('#menuBtn').hidden = true;
     $('#lUrl').value = localStorage.getItem('rw_url') || RadarSync.PROJECT.url;
     $('#lKey').value = localStorage.getItem('rw_key') || RadarSync.PROJECT.key;
@@ -132,12 +132,13 @@
     }
   }
 
-  // Dua halaman terpisah: radar (#radar) dan review klien (#review).
+  // Tiga halaman terpisah: portofolio (halaman awal), radar (#radar), dan review klien (#review).
   function paintView() {
-    const rev = location.hash === '#review';
-    $('#app').hidden = rev; $('#revPage').hidden = !rev;
-    document.querySelectorAll('#views [data-view]').forEach((a) => a.classList.toggle('on', (a.dataset.view === 'review') === rev));
+    const v = location.hash === '#review' ? 'review' : location.hash === '#radar' ? 'radar' : 'home';
+    $('#homePage').hidden = v !== 'home'; $('#app').hidden = v !== 'radar'; $('#revPage').hidden = v !== 'review';
+    document.querySelectorAll('#views [data-view]').forEach((a) => a.classList.toggle('on', a.dataset.view === v));
   }
+  function goRadar() { if (location.hash !== '#radar') { history.replaceState(null, '', '#radar'); paintView(); } }
   window.addEventListener('hashchange', () => { if (cloud.on() && $('#login').hidden) { paintView(); window.scrollTo({ top: 0 }); } });
 
   function start() {
@@ -208,6 +209,7 @@
     $('#tabs').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; localStorage.setItem('rw_tab', tab); render(); window.scrollTo({ top: 0 }); }));
     $('#paneX').hidden = tab !== 'x'; $('#paneRd').hidden = tab !== 'rd'; $('#paneFv').hidden = tab !== 'fv';
     const todo = xTodo + rTodo;
+    $('#radBadge').hidden = !todo; $('#radBadge').textContent = todo;
     document.title = (todo ? `(${todo}) ` : '') + 'Radar Komisi Akira Yui';
   }
 
@@ -343,14 +345,15 @@
     $('#rdList').querySelectorAll('[data-a]').forEach((btn) => btn.addEventListener('click', (e) => { e.preventDefault(); rdAct(btn.closest('[data-id]').dataset.id, btn.dataset.a); }));
   }
   $('#rdSearch').addEventListener('input', (e) => { rdQuery = e.target.value; render(); });
-  // Kotak portofolio Carrd, tampil di semua tab: satu link per bagian dan video showcase, masing-masing bisa disalin.
-  const PORT_PARTS = [['', 'Semua karya'], ['vtuber', 'VTuber (galeri dan 3 video)'], ['pngtuber', 'PNGTuber'], ['pfp', 'PFP dan furry'], ['chibi', 'Chibi dan emote'], ['anime', 'Anime character (full background)'], ['stream', 'Stream overlay dan package'], ['prices', 'Kartu harga']];
+  // Halaman awal: portofolio Carrd per jasa dan video showcase, masing-masing bisa dibuka atau disalin link-nya.
+  const PORT_IMG = '../carrd/site/';
+  const PORT_PARTS = [['vtuber', 'VTuber', 'order/1-vtuber-01-order.jpg'], ['pngtuber', 'PNGTuber', 'img/pngtuber-01-utuh.jpg'], ['pfp', 'PFP dan furry', 'order/3-pfp-01-order.jpg'], ['chibi', 'Chibi dan emote', 'order/5-chibi-02-order.jpg'], ['anime', 'Anime character', 'order/7-illustration-01-order.jpg'], ['stream', 'Stream overlay', 'order/8-overlay-01-order.jpg']];
   const PORT_VIDEOS = [['c3PEdOCODh8', 'Showcase 1'], ['UmCQoxbdYKU', 'Showcase 2'], ['CPm8N9cPH30', 'Showcase 3']];
-  const portRow = (url, name) => `<div class="port-row"><span><b>${esc(name)}</b><small>${esc(url.replace('https://', ''))}</small></span><button class="btn" data-url="${esc(url)}">Salin</button></div>`;
-  $('#rdPortList').innerHTML = PORT_PARTS.map(([h, name]) => portRow(R.PORTFOLIO + (h ? '#' + h : ''), name)).join('');
-  $('#portVideos').innerHTML = PORT_VIDEOS.map(([id, name]) => portRow('https://youtu.be/' + id, name)).join('');
-  $('#rdPortOpen').href = R.PORTFOLIO;
-  $('#rdPort').addEventListener('click', (e) => {
+  const portCard = (url, name, img) => `<article class="gcard"><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(img)}" alt="${esc(name)}" loading="lazy"></a><div><b>${esc(name)}</b><button class="btn" data-url="${esc(url)}">Salin link</button></div></article>`;
+  $('#rdPortList').innerHTML = PORT_PARTS.map(([h, name, img]) => portCard(R.PORTFOLIO + '#' + h, name, PORT_IMG + img)).join('');
+  $('#portVideos').innerHTML = PORT_VIDEOS.map(([id, name]) => portCard('https://youtu.be/' + id, name, `https://i.ytimg.com/vi/${id}/mqdefault.jpg`)).join('');
+  $('#rdPortOpen').href = R.PORTFOLIO; $('#portAll').dataset.url = R.PORTFOLIO; $('#portPrices').href = R.PORTFOLIO + '#prices';
+  $('#homePage').addEventListener('click', (e) => {
     const b = e.target.closest('[data-url]'); if (!b) return;
     copy(b.dataset.url).then(() => toast('Link disalin.'), () => toast('Gagal menyalin.'));
   });
@@ -670,10 +673,10 @@
 
   // Notifikasi diketuk: buka kartu lead yang dimaksud.
   let focusId = hp.get('lead');
-  if (focusId) history.replaceState(null, '', location.pathname + location.search);
+  if (focusId) history.replaceState(null, '', '#radar'); // notifikasi lead langsung membuka radar
   function focusLead() {
     if (!focusId || !leads.has(focusId)) return;
-    if (location.hash === '#review') { history.replaceState(null, '', '#radar'); paintView(); }
+    goRadar();
     if (tab !== 'x') { tab = 'x'; render(); }
     let el = document.querySelector(`[data-id="${CSS.escape(focusId)}"]`);
     if (!el) { filter = 'all'; query = ''; $('#search').value = ''; render(); el = document.querySelector(`[data-id="${CSS.escape(focusId)}"]`); }
@@ -685,7 +688,7 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => {
     if (!e.data || e.data.type !== 'open') return;
     try { focusId = new URLSearchParams(new URL(e.data.url).hash.slice(1)).get('lead'); } catch (err) { focusId = null; }
-    if (cloud.on()) load(false);
+    if (cloud.on()) { if (focusId) goRadar(); load(false); }
   });
 
   /* ---------- mulai ---------- */

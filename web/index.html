@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../radar-komisi-extension/icons/icon48.png">
 <link rel="apple-touch-icon" href="../radar-komisi-extension/img/logo.png">
-<link rel="stylesheet" href="app.css?v=3.21.0">
+<link rel="stylesheet" href="app.css?v=3.22.0">
 </head>
 <body>
 <header class="top">
@@ -39,23 +39,27 @@
 </main>
 
 <nav class="views" id="views" hidden>
-  <a href="#radar" data-view="radar">📡 Radar</a>
-  <a href="#review" data-view="review">⭐ Review klien <span class="rev-badge" id="revBadge" hidden></span></a>
+  <a href="#home" data-view="home">🎨 Portofolio</a>
+  <a href="#radar" data-view="radar">📡 Radar <span class="rev-badge" id="radBadge" hidden></span></a>
+  <a href="#review" data-view="review">⭐ Review <span class="rev-badge" id="revBadge" hidden></span></a>
 </nav>
+
+<main id="homePage" class="wrap" hidden>
+  <section class="card hero">
+    <img src="../radar-komisi-extension/img/logo.png" alt="">
+    <div><h1>Akira Yui</h1><p class="muted">Portofolio, harga dan cara pesan ada di satu halaman Carrd.</p>
+    <div class="hero-act"><a class="btn pri" id="rdPortOpen" href="#" target="_blank" rel="noopener">Buka portofolio</a><button class="btn" id="portAll">Salin link</button><a class="btn" id="portPrices" href="#" target="_blank" rel="noopener">Lihat harga</a></div></div>
+  </section>
+  <h2 class="home-h">Karya per jasa</h2>
+  <div class="gal" id="rdPortList"></div>
+  <h2 class="home-h">Video showcase VTuber</h2>
+  <div class="gal vids" id="portVideos"></div>
+</main>
 
 <main id="app" class="wrap" hidden>
   <section class="status" id="status"></section>
   <section class="pushbar" id="pushBar" hidden></section>
   <nav class="tabs" id="tabs"></nav>
-
-  <details class="port" id="rdPort">
-    <summary>🔗 Portofolio Carrd</summary>
-    <p class="muted sm">Satu halaman portofolio untuk X, Reddit dan Fiverr: galeri per jasa, video showcase VTuber, kartu harga, cara pesan, dan tombol pesan Fiverr, X dan Reddit. Link Fiverr ada di dalam halamannya, jadi aman untuk subreddit yang melarang link Fiverr.</p>
-    <div id="rdPortList"></div>
-    <h4 class="port-h">🎬 Video showcase VTuber</h4>
-    <div id="portVideos"></div>
-    <a class="btn" id="rdPortOpen" href="#" target="_blank" rel="noopener">Buka halaman portofolio</a>
-  </details>
 
   <div id="paneX">
     <section class="safe" id="safe"></section>
@@ -122,10 +126,10 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="../radar-komisi-extension/core.js?v=3.21.0"></script>
-<script src="../radar-komisi-extension/sync.js?v=3.21.0"></script>
-<script src="../radar-komisi-extension/reddit-core.js?v=3.21.0"></script>
-<script src="../radar-komisi-extension/fiverr-core.js?v=3.21.0"></script>
-<script src="app.js?v=3.21.0"></script>
+<script src="../radar-komisi-extension/core.js?v=3.22.0"></script>
+<script src="../radar-komisi-extension/sync.js?v=3.22.0"></script>
+<script src="../radar-komisi-extension/reddit-core.js?v=3.22.0"></script>
+<script src="../radar-komisi-extension/fiverr-core.js?v=3.22.0"></script>
+<script src="app.js?v=3.22.0"></script>
 </body>
 </html>
