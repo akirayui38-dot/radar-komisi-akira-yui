@@ -24,7 +24,7 @@
   /* ---------- portofolio ---------- */
   const SITE = 'https://akirayui.carrd.co/';
   const PARTS = [['vtuber', 'VTuber'], ['pngtuber', 'PNGTuber'], ['pfp', 'PFP dan furry'], ['chibi', 'Chibi dan emote'], ['anime', 'Anime character'], ['stream', 'Stream overlay']];
-  const VIDEOS = [['uW3-RmcSeDE', 'VTuber'], ['h3hi7FZmzQc', 'PNGTuber'], ['uPr5kWl4CiM', 'Chibi VTuber'], ['c3PEdOCODh8', 'VTuber kelinci'], ['UmCQoxbdYKU', 'Chibi pelangi'], ['CPm8N9cPH30', 'Chibi iblis']];
+  const VIDEOS = [['uW3-RmcSeDE', 'VTuber'], ['h3hi7FZmzQc', 'PNGTuber'], ['uPr5kWl4CiM', 'Chibi VTuber']];
   const card = (url, name, img) => `<article class="p-card"><a href="${url}" target="_blank" rel="noopener"><img src="${img}" alt="${name}" loading="lazy"></a><div><b>${name}</b><button class="btn sm" data-url="${url}">Salin link</button></div></article>`;
   $('#pGal').innerHTML = PARTS.map(([k, n]) => card(SITE + '#' + k, n, `img/home/${k}.jpg`)).join('');
   $('#pVid').innerHTML = VIDEOS.map(([id, n]) => card('https://youtu.be/' + id, n, `https://i.ytimg.com/vi/${id}/mqdefault.jpg`)).join('');

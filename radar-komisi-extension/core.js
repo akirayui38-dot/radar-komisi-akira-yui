@@ -583,7 +583,7 @@
     const SAMPLE_SETS = [
       { key: 'stream', label: 'Stream overlay', re: /\b(stream|twitch|obs|vtuber) ?(overlay|package|panel|screen|layout)s?\b/i, files: ['stream-6.jpg', 'stream-1.jpg', 'stream-4.jpg', 'stream-5.jpg', 'stream-2.jpg', 'stream-3.jpg'] },
       { key: 'emote', label: 'Emote', re: /\b(emotes?|sub ?badges?|stickers?)\b/i, files: [...L(11), 'emote-1.jpg', ...L(9), 'chibi-1.jpg'] },
-      { key: 'chibi', label: 'Chibi', re: /\bchibi\b/i, files: [...L(9, 19, 6, 10, 7, 11, 8), 'chibi-1.jpg', 'chibi-2.jpg', 'chibi-3.jpg', 'chibi-4.jpg'] },
+      { key: 'chibi', label: 'Chibi', re: /\bchibi\b/i, files: [...L(9, 19, 6, 10, 7, 11), 'chibi-1.jpg', 'chibi-2.jpg', 'chibi-3.jpg', 'chibi-4.jpg'] },
       { key: 'pngtuber', label: 'PNGTuber', re: /\b(png ?tuber|gif ?tuber)s?\b/i, files: [...L(16, 17, 18), 'pngtuber-1.jpg', 'pngtuber-2.jpg', 'pngtuber-3.jpg', 'pngtuber-4.jpg'] },
       { key: 'furry', label: 'Furry', re: /\b(furry|fursona|kemono|anthro|kemonomimi|cat ?girl|cat ?boy|wolf ?(girl|boy)|neko)\b/i, files: [...L(21, 19, 7, 6, 10), 'furry-1.jpg', 'furry-2.jpg'] },
       { key: 'pfp', label: 'PFP', re: /\b(pfp|icons?|profile (pic|picture)|avatar art)\b/i, files: [...L(12, 20, 13, 14, 15, 21), 'pfp-1.jpg', 'pfp-2.jpg', 'pfp-3.jpg', 'pfp-4.jpg'] },
