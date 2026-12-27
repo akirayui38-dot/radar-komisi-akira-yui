@@ -581,7 +581,7 @@
     // Character design: OC bust, half body, full body, PFP dan furry. Layout VTuber tidak ikut, karena itu jasa yang berbeda.
     const DESIGN = ['design-4.jpg', 'design-1.jpg', 'design-5.jpg', ...L(12), 'furry-1.jpg', 'design-3.jpg', ...L(13), 'pfp-1.jpg', 'design-2.jpg', ...L(14, 15)];
     const SAMPLE_SETS = [
-      { key: 'stream', label: 'Stream overlay', re: /\b(stream|twitch|obs|vtuber) ?(overlay|package|panel|screen|layout)s?\b/i, files: ['stream-1.jpg', 'stream-4.jpg', 'stream-5.jpg', 'stream-2.jpg', 'stream-3.jpg'] },
+      { key: 'stream', label: 'Stream overlay', re: /\b(stream|twitch|obs|vtuber) ?(overlay|package|panel|screen|layout)s?\b/i, files: ['stream-6.jpg', 'stream-1.jpg', 'stream-4.jpg', 'stream-5.jpg', 'stream-2.jpg', 'stream-3.jpg'] },
       { key: 'emote', label: 'Emote', re: /\b(emotes?|sub ?badges?|stickers?)\b/i, files: [...L(11), 'emote-1.jpg', ...L(9), 'chibi-1.jpg'] },
       { key: 'chibi', label: 'Chibi', re: /\bchibi\b/i, files: [...L(9, 19, 6, 10, 7, 11, 8), 'chibi-1.jpg', 'chibi-2.jpg', 'chibi-3.jpg', 'chibi-4.jpg'] },
       { key: 'pngtuber', label: 'PNGTuber', re: /\b(png ?tuber|gif ?tuber)s?\b/i, files: [...L(16, 17, 18), 'pngtuber-1.jpg', 'pngtuber-2.jpg', 'pngtuber-3.jpg', 'pngtuber-4.jpg'] },

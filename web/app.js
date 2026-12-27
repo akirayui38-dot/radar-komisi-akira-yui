@@ -347,8 +347,8 @@
   $('#rdSearch').addEventListener('input', (e) => { rdQuery = e.target.value; render(); });
   // Halaman awal: portofolio Carrd per jasa dan video showcase, masing-masing bisa dibuka atau disalin link-nya.
   const PORT_IMG = '../carrd/site/';
-  const PORT_PARTS = [['vtuber', 'VTuber', 'order/1-vtuber-01-order.jpg'], ['pngtuber', 'PNGTuber', 'img/pngtuber-01.jpg'], ['pfp', 'PFP dan furry', 'order/3-pfp-01-order.jpg'], ['chibi', 'Chibi dan emote', 'order/5-chibi-02-order.jpg'], ['anime', 'Anime character', 'order/7-illustration-01-order.jpg'], ['stream', 'Stream overlay', 'order/8-overlay-01-order.jpg']];
-  const PORT_VIDEOS = [['c3PEdOCODh8', 'Showcase 1'], ['UmCQoxbdYKU', 'Showcase 2'], ['CPm8N9cPH30', 'Showcase 3']];
+  const PORT_PARTS = [['vtuber', 'VTuber', 'order/1-vtuber-01-order.jpg'], ['pngtuber', 'PNGTuber', 'img/pngtuber-01.jpg'], ['pfp', 'PFP dan furry', 'order/3-pfp-01-order.jpg'], ['chibi', 'Chibi dan emote', 'order/5-chibi-02-order.jpg'], ['anime', 'Anime character', 'order/7-illustration-01-order.jpg'], ['stream', 'Stream overlay', 'order/8-overlay-paket-order.jpg']];
+  const PORT_VIDEOS = [['uW3-RmcSeDE', 'VTuber'], ['h3hi7FZmzQc', 'PNGTuber'], ['uPr5kWl4CiM', 'Chibi VTuber'], ['c3PEdOCODh8', 'VTuber kelinci'], ['UmCQoxbdYKU', 'Chibi pelangi'], ['CPm8N9cPH30', 'Chibi iblis']];
   const portCard = (url, name, img) => `<article class="gcard"><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(img)}" alt="${esc(name)}" loading="lazy"></a><div><b>${esc(name)}</b><button class="btn" data-url="${esc(url)}">Salin link</button></div></article>`;
   $('#rdPortList').innerHTML = PORT_PARTS.map(([h, name, img]) => portCard(R.PORTFOLIO + '#' + h, name, PORT_IMG + img)).join('');
   $('#portVideos').innerHTML = PORT_VIDEOS.map(([id, name]) => portCard('https://youtu.be/' + id, name, `https://i.ytimg.com/vi/${id}/mqdefault.jpg`)).join('');
