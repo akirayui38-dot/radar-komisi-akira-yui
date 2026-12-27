@@ -1,6 +1,6 @@
 # Radar Komisi Akira Yui (ekstensi Chrome)
 
-Klik ikon Radar di toolbar Chrome, dashboard langsung terbuka di tab sendiri. Isinya orang yang sedang cari jasa VTuber art, PNGtuber, PFP, chibi, character design atau fursona.
+Klik ikon Radar di toolbar Chrome, dashboard langsung terbuka di tab sendiri. Halaman awalnya **Portofolio**. Pindah ke **Radar** atau **Review** lewat menu kiri; notifikasi lead langsung membuka Radar. Halaman Radar berisi orang yang sedang cari jasa VTuber art, PNGtuber, PFP, chibi, character design atau fursona.
 
 Pemindai jalan di latar belakang selama Chrome terbuka. Tab X dan tab dashboard tidak perlu dibuka. Kalau ada calon klien baru, muncul notifikasi desktop dan angka merah muda di ikon Radar.
 

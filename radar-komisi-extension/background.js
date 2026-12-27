@@ -58,20 +58,21 @@ chrome.storage.onChanged.addListener((ch, area) => {
 });
 chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'scan') scan(false); if (a.name === 'remind') remind(); if (a.name === 'sync') cloudSync(); });
 
-async function openDash() {
-  const url = DASH();
+// Ikon ekstensi membuka halaman awal (portofolio). Notifikasi lead langsung ke halaman radar.
+async function openDash(radar) {
+  const url = DASH(), go = url + (radar ? '#radar' : '');
   try {
     const tabs = await chrome.tabs.query({ url });
     if (tabs.length) {
-      await chrome.tabs.update(tabs[0].id, { active: true });
+      await chrome.tabs.update(tabs[0].id, radar ? { active: true, url: go } : { active: true });
       await chrome.windows.update(tabs[0].windowId, { focused: true });
       return;
     }
   } catch (e) { /* buka tab baru */ }
-  chrome.tabs.create({ url });
+  chrome.tabs.create({ url: go });
 }
-chrome.action.onClicked.addListener(openDash);
-chrome.notifications.onClicked.addListener((id) => { if (id.startsWith('fv-') || id.startsWith('rd-')) return; chrome.notifications.clear(id); openDash(); });
+chrome.action.onClicked.addListener(() => openDash(false));
+chrome.notifications.onClicked.addListener((id) => { if (id.startsWith('fv-') || id.startsWith('rd-')) return; chrome.notifications.clear(id); openDash(true); });
 
 /* ---------- memindai ---------- */
 let busy = false;
@@ -247,7 +248,7 @@ chrome.notifications.onButtonClicked.addListener(async (id, btn) => {
   const map = (await chrome.storage.session.get('notifMap')).notifMap || {};
   chrome.notifications.clear(id);
   if (btn === 1 && map[id]) chrome.tabs.create({ url: map[id] });
-  else openDash();
+  else openDash(true);
 });
 
 // Pengingat: lead bagus yang belum dilihat dan belum dibalas setelah sekian menit.
@@ -305,6 +306,15 @@ async function handle(m) {
   }
   if (m.type === 'cloudLogout') { await cloud.logout(); await set({ cloudStatus: null }); return { ok: true }; }
   if (m.type === 'cloudSync') return cloudSync(true);
+  if (m.type === 'reviews' || m.type === 'reviewSet') {
+    await cloud.ready;
+    if (!cloud.on()) return { ok: false, off: true };
+    try {
+      if (m.type === 'reviews') return { ok: true, rows: await cloud.req('client_reviews?select=*&order=created_at.desc&limit=200') };
+      await cloud.req(`client_reviews?id=eq.${encodeURIComponent(m.id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: m.status } });
+      return { ok: true };
+    } catch (e) { return { ok: false, error: e.message }; }
+  }
   if (m.type === 'testNotify') {
     const cfg = await getCfg();
     chrome.notifications.create('rkx-test-' + Date.now(), { type: 'basic', iconUrl: 'icons/icon128.png', title: '🔔 Tes notifikasi Radar', message: 'Kalau ini muncul, notifikasi desktop sudah jalan.', contextMessage: 'Radar Komisi Akira Yui', buttons: [{ title: 'Buka dashboard' }], requireInteraction: cfg.stickyNotify !== false, priority: 2 });

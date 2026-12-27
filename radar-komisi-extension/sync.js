@@ -104,5 +104,9 @@
   // Project Supabase milik Akira Yui. URL dan publishable key memang boleh publik: tabel hanya bisa dibuka setelah login.
   const PROJECT = { url: 'https://pzaxbjbazcdcpkglfqkn.supabase.co', key: 'sb_publishable_-AwGX-BDtBOwg89G5fdFBQ_pxLeoOCj' };
 
-  g.RadarSync = { create, packLead, iso, ms, PROJECT };
+  // Review klien: bintang dan teks siap tempel untuk kartu review di Carrd.
+  const stars = (n) => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
+  const carrdReview = (r) => '**[' + (r.rating === 5 ? '★★★★★' : stars(r.rating) + ' ' + r.rating) + ']{#FFB400}**\n[“' + r.comment + '”]{#4B5B70}\n**[' + r.name + ']{#1E3A5F}**' + ' [· ' + (r.country || r.order_type) + ']{#8A99AD} **[✔ ' + (r.order_ref && r.order_ref !== 'Other' ? r.order_ref : 'Client') + ' order]{#1DBF73}**';
+
+  g.RadarSync = { create, packLead, iso, ms, stars, carrdReview, PROJECT };
 })(typeof self !== 'undefined' ? self : this);

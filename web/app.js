@@ -361,8 +361,7 @@
   // Review klien dari form review/ (tabel client_reviews). Pemilik menyetujui, menyembunyikan, atau menyalin teks siap tempel untuk Carrd.
   let reviews = [], revFilter = 'pending';
   const REV_F = [['pending', 'Baru'], ['approved', 'Disetujui'], ['hidden', 'Disembunyikan'], ['all', 'Semua']];
-  const stars = (n) => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
-  const carrdText = (r) => '**[' + (r.rating === 5 ? '★★★★★' : stars(r.rating) + ' ' + r.rating) + ']{#FFB400}**\n[“' + r.comment + '”]{#4B5B70}\n**[' + r.name + ']{#1E3A5F}**' + ' [· ' + (r.country || r.order_type) + ']{#8A99AD} **[✔ ' + (r.order_ref && r.order_ref !== 'Other' ? r.order_ref : 'Client') + ' order]{#1DBF73}**';
+  const stars = RadarSync.stars, carrdText = RadarSync.carrdReview;
   async function loadReviews() {
     try { reviews = await cloud.req('client_reviews?select=*&order=created_at.desc&limit=200'); }
     catch (e) { $('#revList').innerHTML = `<p class="muted sm">${esc(/Tabel belum dibuat/.test(e.message) ? e.message : 'Gagal memuat review: ' + e.message)}</p>`; return; }

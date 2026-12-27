@@ -168,6 +168,7 @@
     const chips = [['perlu', 'Perlu dibalas'], ['asli', 'Beneran cari'], ['waspada', 'Waspada'], ['engagement', 'Cari engagement'], ['bot', 'Bot atau pancingan'], ['dibalas', 'Sudah dibalas'], ['semua', 'Semua'], ['dibuang', 'Dibuang']];
     const ICO = { perlu: '🏠', asli: '💙', waspada: '⚠️', engagement: '📣', bot: '🤖', dibalas: '💬', semua: '⭐', dibuang: '🗑️' };
     $('#chips').innerHTML = chips.map(([k, t]) => `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}"><span class="ico">${ICO[k]}</span>${t}<span class="ct">${n[k]}</span></button>`).join('');
+    $('#radN').textContent = n.perlu;
     $('#tags').innerHTML = [['perlu', 'PERLU DIBALAS', 'o'], ['asli', 'ASLI', 'b'], ['waspada', 'CEK DULU', 'o'], ['dibalas', 'DIBALAS', 'b']]
       .map(([k, t, c]) => `<button class="tag ${c}" data-f="${k}">${t} ${n[k]}</button>`).join('');
     $('#tags').querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.f; render(); }));

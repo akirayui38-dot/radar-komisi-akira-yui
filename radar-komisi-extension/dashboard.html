@@ -15,10 +15,15 @@
       <img src="img/logo.png" alt="">
       <div><b>Akira Yui.</b><small>radar komisi</small></div>
     </div>
-    <div class="menu" id="chips"></div>
-    <div class="bell"><span class="bell-ico">🔔</span><span class="bell-tag" id="bellTag">Notifikasi</span></div>
-    <div class="safe" id="safeBox"></div>
-    <div class="tools">
+    <div class="menu views" id="views">
+      <a class="chip" href="#home" data-view="home"><span class="ico">🎨</span>Portofolio</a>
+      <a class="chip" href="#radar" data-view="radar"><span class="ico">📡</span>Radar<span class="ct" id="radN">0</span></a>
+      <a class="chip" href="#review" data-view="review"><span class="ico">⭐</span>Review<span class="ct" id="revN" hidden></span></a>
+    </div>
+    <div class="menu r-only" id="chips"></div>
+    <div class="bell r-only"><span class="bell-ico">🔔</span><span class="bell-tag" id="bellTag">Notifikasi</span></div>
+    <div class="safe r-only" id="safeBox"></div>
+    <div class="tools r-only">
       <button class="tool" id="pauseBtn" title="Jeda atau lanjutkan pemindai">⏸</button>
       <button class="tool" id="nextBtn" title="Pindai sekarang">⟳</button>
       <a class="tool" id="xBtn" href="https://x.com/home" target="_blank" title="Buka X">𝕏</a>
@@ -31,9 +36,39 @@
     <div class="topbar">
       <div class="crumb">DASHBOARD / <b>Akira Yui.</b></div>
       <nav class="pages">
-        <a href="#leadsTop" class="on">LEAD</a><a href="#pemindai">PEMINDAI</a><a href="#notif" class="hot">🔔 NOTIFIKASI</a><a href="#online">ONLINE</a><a href="#pencarian">PENCARIAN</a><a href="#template">TEMPLATE</a><a href="#setelan">SETELAN</a><a href="#data">DATA</a><a href="reddit.html" class="hot">REDDIT</a><a href="fiverr.html" class="hot">FIVERR SEO</a>
+        <a href="#leadsTop" class="r-only on">LEAD</a><a href="#pemindai" class="r-only">PEMINDAI</a><a href="#notif" class="r-only hot">🔔 NOTIFIKASI</a><a href="#online" class="r-only">ONLINE</a><a href="#pencarian" class="r-only">PENCARIAN</a><a href="#template" class="r-only">TEMPLATE</a><a href="#setelan" class="r-only">SETELAN</a><a href="#data" class="r-only">DATA</a><a href="reddit.html" class="hot">REDDIT</a><a href="fiverr.html" class="hot">FIVERR SEO</a>
       </nav>
     </div>
+    <!-- halaman awal: portofolio -->
+    <section id="homePage" hidden>
+      <div class="panel p-hero">
+        <div>
+          <h1>Akira Yui</h1>
+          <p>Portofolio, harga dan cara pesan ada di satu halaman Carrd.</p>
+          <div class="row"><a class="btn pri" id="pOpen" href="#" target="_blank" rel="noopener">Buka portofolio</a><button class="btn" id="pCopy">Salin link</button><a class="btn" id="pPrice" href="#" target="_blank" rel="noopener">Lihat harga</a></div>
+        </div>
+        <img src="img/mascot.png" alt="">
+      </div>
+      <h2 class="p-h">Karya per jasa</h2>
+      <div class="p-gal" id="pGal"></div>
+      <h2 class="p-h">Video showcase VTuber</h2>
+      <div class="p-gal" id="pVid"></div>
+    </section>
+
+    <!-- halaman review klien -->
+    <section id="revPage" hidden>
+      <div class="panel">
+        <h2 class="p-h" style="margin-top:0">Review klien</h2>
+        <div id="revSum"></div>
+        <p class="note">Review dari tombol "★ Leave a review" di Carrd. Review baru tidak langsung tampil di Carrd. Tekan <b>Setujui</b>, lalu <b>Salin untuk Carrd</b> dan tempel di kartu review baru di editor Carrd.</p>
+        <div class="tags" id="revFilter"></div>
+        <div id="revList"><p class="note">Memuat...</p></div>
+        <div class="row"><a class="btn sm" href="https://akirayui.carrd.co/#reviews" target="_blank" rel="noopener">Lihat review di Carrd</a><a class="btn sm" href="https://akirayui38-dot.github.io/radar-komisi-akira-yui/review/" target="_blank" rel="noopener">Buka form review</a></div>
+      </div>
+    </section>
+
+    <!-- halaman radar -->
+    <div id="radarPage" hidden>
     <div class="row-search">
       <input type="search" id="search" placeholder="Cari nama, @handle atau isi tweet...">
       <div class="tags" id="tags"></div>
@@ -61,15 +96,6 @@
           <button class="mode" id="nextBtn2"><span>🌙</span><b>Pindai sekarang</b></button>
         </div>
         <div class="note log" id="scanNote"></div>
-      </div>
-
-      <div class="panel album">
-        <div class="album-head"><b>01.</b><a class="mini" href="https://www.fiverr.com/akira_yui12" target="_blank" title="Buka Fiverr">↗</a></div>
-        <small>Akira Yui<br>Portofolio</small>
-        <div class="thumbs">
-          <img src="img/port1.png" alt=""><img src="img/port2.png" alt=""><img src="img/port3.png" alt="">
-          <img src="img/port4.png" alt=""><img src="img/port5.png" alt=""><a class="add" href="https://www.fiverr.com/akira_yui12" target="_blank">+</a>
-        </div>
       </div>
 
       <img class="mascot" src="img/mascot.png" alt="">
@@ -154,10 +180,12 @@
         </div>
       </aside>
     </div>
+    </div>
   </main>
 </div>
 <script src="core.js"></script>
 <script src="sync.js"></script>
 <script src="dashboard.js"></script>
+<script src="home.js"></script>
 </body>
 </html>
