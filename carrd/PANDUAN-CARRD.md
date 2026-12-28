@@ -123,13 +123,13 @@ Urutan gambar yang dipakai di contoh:
 ```
 🎭 VTuber Live2D
 $150 and up
-Bust-up $150 · Half body $300 · Full body $400
+Bust-up $150 · Half body $250 · Full body $350
 ```
 
 ```
 🎙️ PNGTuber
-$45 and up
-Bust-up $45 · Half body $95 · Full body $130
+$35 and up
+Bust-up $35 · Half body $55 · Full body $80
 ```
 
 ```
@@ -146,7 +146,7 @@ Headshot $25 · Bust-up $35 · Half body + simple bg $45
 
 3. Appearance kartu: latar putih, garis `#DCEBF8` setebal 2px, sudut `1.25rem`, bayangan `#4AA8E81F`, padding `1.5rem`. Carrd menyimpan ini sebagai **Style** yang dipakai bersama, jadi mengubah satu kartu mengubah keempatnya.
 4. Di bawah teks tiap kartu, tambahkan tombol kecil hijau `Order on Fiverr ↗` dengan link gig yang sama seperti di tabel "Tombol Fiverr per jasa" (kartu Chibi VTuber memakai link gig chibi). Kalau elemen sudah hampir penuh, lewati tombol di kartu harga ini, karena tiap bagian karya sudah punya tombolnya.
-5. Di bawahnya satu **Text** kecil untuk tambahan (add-on VTuber, isi PNGTuber full body, emote minta harga).
+5. Di bawahnya satu **Text** kecil untuk tambahan (add-on VTuber, ekspresi PNGTuber, emote minta harga).
 
 ### Langkah 6. Cara pesan dan penutup
 
