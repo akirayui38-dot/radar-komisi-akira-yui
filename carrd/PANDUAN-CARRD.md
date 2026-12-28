@@ -14,7 +14,7 @@ Yang berubah dibanding situs sekarang:
 
 | Sekarang | Tampilan baru |
 |---|---|
-| Foto profil kecil | Foto profil lingkaran yang sama dengan media sosial (`carrd/site/img/avatar.jpg`) |
+| Foto profil kecil | Foto profil lingkaran yang sama dengan media sosial (`carrd/site/img/avatar-zoom.jpg`) |
 | Font bawaan sistem | Judul pakai **Fredoka**, teks pakai **Nunito** |
 | Tidak ada menu | Tombol menu bulat ke tiap bagian dan ke daftar harga |
 | Gambar satu kolom, kecil | **Gallery** dua kolom; gambar pertama tiap bagian dibuat lebar |
@@ -59,7 +59,7 @@ Di **Settings** (ikon roda gigi) lalu **Page**:
 
 ### Langkah 2. Bagian atas
 
-1. Ganti foto profil dengan **Image** berisi `carrd/site/img/avatar.jpg`, sama dengan foto di Fiverr, X, Instagram dan YouTube. Bentuk lingkaran, Width `10rem`. Supaya fotonya tidak terpotong: ubah Shape ke Rectangle, matikan Crop di menu Edit, lalu kembalikan Shape ke Circle.
+1. Ganti foto profil dengan **Image** berisi `carrd/site/img/avatar-zoom.jpg` (versi dekat ke wajah), karakter yang sama dengan foto di Fiverr, X, Instagram dan YouTube. Bentuk lingkaran, Width `10rem`. Supaya fotonya tidak terpotong: ubah Shape ke Rectangle, matikan Crop di menu Edit, lalu kembalikan Shape ke Circle.
 2. Taruh gambar itu, nama, dan tombol di dalam satu **Container** dengan latar Gradient `#9FD3F7` ke `#FFFFFF` (atas ke bawah), supaya karakternya berdiri di atas langit biru.
 3. **Text** nama: `Akira Yui`, font Fredoka Bold, ukuran `3rem`.
 4. **Text** keterangan: `Anime-style character artist for VTubers, PNGTubers, PFPs, chibi, emotes and furry characters`, warna `#6F8299`.
@@ -220,7 +220,7 @@ Semua gambar sudah disiapkan di folder `carrd/gambar`, diberi nomor sesuai uruta
 
 | File | Bagian |
 |---|---|
-| `avatar.jpg` | Foto profil di bagian atas |
+| `avatar-zoom.jpg` | Foto profil di bagian atas |
 | `1-vtuber-01` sampai `06` | VTuber model art |
 | `2-pngtuber-01` sampai `07` | PNGTuber |
 | `3-pfp-01` sampai `08` | PFP and icons |
@@ -240,7 +240,7 @@ Teks yang perlu ditempel ada di bagian "Teks siap tempel" di bawah. Teksnya berb
 
 Isi bagian paling atas dengan:
 
-1. **Image**: unggah `avatar.jpg`, bentuk lingkaran.
+1. **Image**: unggah `avatar-zoom.jpg`, bentuk lingkaran.
 2. **Text** (judul): nama dan keterangan dari "Kepala halaman".
 3. **Buttons**: tiga tombol dari "Tombol kontak".
 4. **Buttons** kedua sebagai menu: VTuber, PNGTuber, PFP, Sheets, Chibi, Furry. Arahkan tiap tombol ke `#vtuber`, `#pngtuber`, `#pfp`, `#sheet`, `#chibi` dan `#furry`.
