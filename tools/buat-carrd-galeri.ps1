@@ -11,7 +11,7 @@ $base = 'https://akirayui38-dot.github.io/radar-komisi-akira-yui/carrd/site/img'
 $badge = '<span class="ay-badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1D9BF0"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Client order</span>'
 $alt = @{ vtuber = 'VTuber model art'; pngtuber = 'PNGTuber art'; pfp = 'PFP and furry art'; chibi = 'Chibi and emote art' }
 # Video showcase VTuber ikut di galeri VTuber.
-$videos = @('uW3-RmcSeDE')
+$videos = @('Dxiw3xLgCGo')
 
 foreach ($set in $alt.Keys) {
   $files = Get-ChildItem $img -Filter "$set-*.jpg" | Sort-Object Name
