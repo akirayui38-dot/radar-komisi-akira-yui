@@ -208,8 +208,26 @@ body:not(.v-radar) .r-only{display:none!important}
 .wip-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:4px 16px 18px}
 .wip h3{margin:0 0 8px;font-size:14px}
 .wip-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.wip-item{display:block;text-decoration:none;color:inherit;font-size:13px;text-align:center}
+.wip-item{font-size:13px;text-align:center}
 .wip-row img,.wip-row video{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#eef7fe;border-radius:12px;margin-bottom:5px}
 @media(max-width:700px){.wip-list{grid-template-columns:1fr}}
 .wip-vid{position:relative}
-.wip-vid button{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border:0;border-radius:50%;background:rgba(36,60,88,.82);color:#fff;font-size:20px;padding:0 0 0 4px;cursor:pointer}
+.wip-play{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border:0;border-radius:50%;background:rgba(36,60,88,.82);color:#fff;font-size:20px;padding:0 0 0 4px;cursor:pointer}
+.wip-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 2px 12px}
+.wip-head h2{margin:0;font-size:16px}
+.wip-form{background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(74,168,232,.12);padding:16px;margin-bottom:14px}
+.wip-form .btn{background-color:#eef7fe}
+.wip-tip{margin:0 0 12px;font-size:14px}
+.wip-btns{display:flex;gap:8px;flex-wrap:wrap}
+.wip-btns .btn:disabled{opacity:.5;cursor:default}
+.wip-queue{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:14px 0}
+.wip-queue:empty{margin:0 0 14px}
+.wip-queue>div{text-align:center}
+.wip-queue img,.wip-queue video{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#eef7fe;border-radius:12px}
+.wip-form select,.wip-name input{width:100%;box-sizing:border-box;border:1px solid #cfe2f1;border-radius:10px;padding:9px 10px;background:#fff;color:inherit;font:inherit;font-size:16px;margin-top:6px}
+.wip-name{display:block;font-size:13px;font-weight:700;max-width:420px}
+.wip-name input{font-weight:400}
+.wip-msg{margin:10px 0;font-size:13px;min-height:1.3em}
+.wip-msg.bad{color:#c0304a}
+.wip-del{border:0;background:none;color:#c0304a;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:6px 4px}
+.wip-none{aspect-ratio:1;display:grid;place-items:center;background:#eef7fe;border-radius:12px;color:#5f7389}

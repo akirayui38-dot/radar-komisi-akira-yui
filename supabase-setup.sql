@@ -90,3 +90,30 @@ drop policy if exists "kirim review" on public.client_reviews;
 drop policy if exists "pemilik kelola review" on public.client_reviews;
 create policy "kirim review" on public.client_reviews for insert to anon with check (status = 'pending');
 create policy "pemilik kelola review" on public.client_reviews for all to authenticated using (true) with check (true);
+
+-- Upload folder WIP dari dashboard (versi 3.31). Aman dijalankan ulang.
+-- File disimpan di bucket privat: hanya akun pemilik yang bisa mengunggah, melihat, dan menghapus.
+create table if not exists public.wip_files (
+  id bigint generated always as identity primary key,
+  owner uuid not null default auth.uid() references auth.users on delete cascade,
+  created_at timestamptz not null default now(),
+  name text not null check (char_length(name) between 1 and 60),
+  step text not null check (char_length(step) between 1 and 40),
+  kind text not null check (kind in ('image', 'video')),
+  path text not null unique,
+  cover text
+);
+revoke all on public.wip_files from anon;
+grant select, insert, update, delete on public.wip_files to authenticated;
+alter table public.wip_files enable row level security;
+drop policy if exists "pemilik saja" on public.wip_files;
+create policy "pemilik saja" on public.wip_files for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('wip', 'wip', false, 52428800, array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "wip pemilik saja" on storage.objects;
+create policy "wip pemilik saja" on storage.objects for all to authenticated
+  using (bucket_id = 'wip' and (storage.foldername(name))[1] = auth.uid()::text)
+  with check (bucket_id = 'wip' and (storage.foldername(name))[1] = auth.uid()::text);

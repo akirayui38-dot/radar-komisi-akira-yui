@@ -52,6 +52,7 @@
 
   /* ---------- login ---------- */
   function showLogin(msg) {
+    RadarWip.stop();
     $('#app').hidden = true; $('#homePage').hidden = true; $('#revPage').hidden = true; $('#views').hidden = true; $('#login').hidden = false;
     $('#refresh').hidden = true; $('#menuBtn').hidden = true;
     $('#lUrl').value = localStorage.getItem('rw_url') || RadarSync.PROJECT.url;
@@ -144,6 +145,7 @@
   function start() {
     $('#login').hidden = true; $('#views').hidden = false; paintView();
     $('#refresh').hidden = false; $('#menuBtn').hidden = false;
+    RadarWip.start(async () => { const token = await cloud.token(); return Object.assign({ token }, cloud.info()); });
     load(true);
     clearInterval(timer);
     timer = setInterval(() => { if (!document.hidden) load(false); }, 30000);

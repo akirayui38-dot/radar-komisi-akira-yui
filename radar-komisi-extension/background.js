@@ -306,6 +306,11 @@ async function handle(m) {
   }
   if (m.type === 'cloudLogout') { await cloud.logout(); await set({ cloudStatus: null }); return { ok: true }; }
   if (m.type === 'cloudSync') return cloudSync(true);
+  if (m.type === 'cloudToken') { // untuk upload WIP dari dashboard
+    await cloud.ready;
+    if (!cloud.on()) return { ok: false, error: 'Hubungkan dashboard online dulu lewat tombol ONLINE.' };
+    try { const token = await cloud.token(); return Object.assign({ ok: true, token }, cloud.info()); } catch (e) { return { ok: false, error: e.message }; }
+  }
   if (m.type === 'reviews' || m.type === 'reviewSet') {
     await cloud.ready;
     if (!cloud.on()) return { ok: false, off: true };
@@ -353,6 +358,8 @@ async function handle(m) {
 }
 chrome.runtime.onMessage.addListener((m, sender, send) => {
   const t = m && typeof m.type === 'string' ? m.type : '';
+  // Token login hanya untuk halaman ekstensi sendiri, bukan untuk skrip yang jalan di x.com atau fiverr.com.
+  if (t === 'cloudToken' && !(sender.url || '').startsWith(chrome.runtime.getURL(''))) { send(null); return; }
   const run = t.startsWith('fiverr') ? FiverrBg.handle(m, sender) : t.startsWith('reddit') ? RedditBg.handle(m) : handle(m);
   run.then(send, () => send(null));
   return true;

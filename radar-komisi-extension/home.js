@@ -69,6 +69,8 @@
     toast(r.status === 'approved' ? 'Review disetujui. Salin lalu tempel di Carrd supaya tampil.' : 'Review disembunyikan.');
   });
 
+  RadarWip.start(async () => { const a = await send({ type: 'cloudToken' }); if (!a || !a.ok) throw new Error((a && a.error) || 'Reload ekstensi dulu di chrome://extensions.'); return a; });
+
   paintView();
   if (viewOf(location.hash) !== 'review') loadReviews();
   setInterval(() => { if (!document.hidden) loadReviews(); }, 120000);
