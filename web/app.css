@@ -173,15 +173,9 @@ button,input{font:inherit;color:inherit}
 .hero h1{margin:0;font-size:24px}
 .hero p{margin:4px 0 10px}
 .hero-act{display:flex;gap:7px;flex-wrap:wrap}
-.hero-act .btn,.gcard a{text-decoration:none}
+.hero-act .btn{text-decoration:none}
 .home-h{font-size:16px;margin:20px 2px 10px}
-.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.gcard{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px rgba(74,168,232,.12)}
-.gcard a{display:block;background:#eef7fe}
-.gcard img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
-.gcard div{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.gcard b{font-size:14px}
-@media(max-width:560px){.gal{grid-template-columns:repeat(2,1fr);gap:10px}.hero img{width:70px;height:70px}.views{gap:6px}.views a{font-size:13px}}
+@media(max-width:560px){.hero img{width:70px;height:70px}.views{gap:6px}.views a{font-size:13px}}
 
 /* folder WIP di halaman Portofolio */
 .wip{background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(74,168,232,.12);margin-bottom:24px}
@@ -241,3 +235,4 @@ span.wip-play{display:grid;place-items:center;box-sizing:border-box}
 .wip-form{scroll-margin-top:80px}
 .wip-form .wip-name+.wip-name{margin-top:12px}
 @media(max-width:700px){.fold-grid,.fold-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.wip-copy{border:0;background:none;color:#1f7fc0;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:6px 4px}

@@ -98,7 +98,7 @@
     p.innerHTML = `<div class="fold-top"><h3>${artOf(openArt)[1]}</h3><div class="wip-btns"><button type="button" class="btn pri" data-w="open" data-to="${openArt}">Upload ke sini</button><a class="btn" href="${SITE}#${openArt}" target="_blank" rel="noopener">Buka di Carrd</a><button type="button" class="btn" data-fold="${openArt}">Tutup</button></div></div><div class="fold-items">`
       + artItems(openArt).map((it) => {
         const t = esc(it.title), tick = it.order ? '<span class="fold-tick">✔ Client order</span>' : '';
-        const cap = `<span>${t}${it.id ? ` <button type="button" class="wip-del" data-del="${it.id}" aria-label="Hapus ${t}">Hapus</button>` : ''}</span>`;
+        const cap = `<span>${t}${it.id ? ` <button type="button" class="wip-del" data-del="${it.id}" aria-label="Hapus ${t}">Hapus</button>` : ''}${it.kind === 'yt' ? ` <button type="button" class="wip-copy" data-url="${it.src}">Salin link</button>` : ''}</span>`;
         if (!it.src) return `<div class="wip-item"><div class="wip-none">Gagal dimuat</div>${cap}</div>`;
         if (it.kind === 'video') return `<div class="wip-item"><div class="wip-vid"><video src="${esc(it.src)}"${it.poster ? ` poster="${esc(it.poster)}"` : ''} muted playsinline preload="${it.poster ? 'none' : 'metadata'}"></video><button type="button" class="wip-play" aria-label="Putar video ${t}">▶</button>${tick}</div>${cap}</div>`;
         return `<div class="wip-item"><a class="wip-vid" href="${esc(it.src)}" target="_blank" rel="noopener"><img src="${esc(it.kind === 'yt' ? it.poster : it.src)}" alt="${t}" loading="lazy">${it.kind === 'yt' ? '<span class="wip-play">▶</span>' : ''}${tick}</a>${cap}</div>`;

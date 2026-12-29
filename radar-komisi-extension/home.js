@@ -23,9 +23,6 @@
 
   /* ---------- portofolio ---------- */
   const SITE = 'https://akirayui.carrd.co/';
-  const VIDEOS = [['Dxiw3xLgCGo', 'VTuber'], ['h3hi7FZmzQc', 'PNGTuber'], ['G4xDG02OYsk', 'PFP'], ['uPr5kWl4CiM', 'Chibi VTuber']];
-  const card = (url, name, img) => `<article class="p-card"><a href="${url}" target="_blank" rel="noopener"><img src="${img}" alt="${name}" loading="lazy"></a><div><b>${name}</b><button class="btn sm" data-url="${url}">Salin link</button></div></article>`;
-  $('#pVid').innerHTML = VIDEOS.map(([id, n]) => card('https://youtu.be/' + id, n, `https://i.ytimg.com/vi/${id}/mqdefault.jpg`)).join('');
   $('#pOpen').href = SITE; $('#pCopy').dataset.url = SITE; $('#pPrice').href = SITE + '#prices';
   $('#homePage').addEventListener('click', (e) => { const b = e.target.closest('[data-url]'); if (b) copy(b.dataset.url, 'Link disalin.'); });
 
