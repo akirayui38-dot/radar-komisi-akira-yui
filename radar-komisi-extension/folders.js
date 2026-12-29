@@ -280,6 +280,7 @@
 
   paint();
   g.RadarFolders = {
+    call, // dipakai juga oleh plan.js
     // Dipanggil dashboard setelah login. Kalau belum login, folder tetap menampilkan karya lama.
     start(fn) { auth = fn; load().catch((e) => console.warn('Folder:', e.message)); },
     stop() { auth = null; rows = []; closeForm(); paint(); }

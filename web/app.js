@@ -52,7 +52,7 @@
 
   /* ---------- login ---------- */
   function showLogin(msg) {
-    RadarFolders.stop();
+    RadarFolders.stop(); RadarPlan.clear(); $('#planPage').hidden = true;
     $('#app').hidden = true; $('#homePage').hidden = true; $('#revPage').hidden = true; $('#views').hidden = true; $('#login').hidden = false;
     $('#refresh').hidden = true; $('#menuBtn').hidden = true;
     $('#lUrl').value = localStorage.getItem('rw_url') || RadarSync.PROJECT.url;
@@ -133,19 +133,21 @@
     }
   }
 
-  // Tiga halaman terpisah: portofolio (halaman awal), radar (#radar), dan review klien (#review).
+  // Empat halaman terpisah: portofolio (halaman awal), radar (#radar), link konten planning (#plan), dan review klien (#review).
   function paintView() {
-    const v = location.hash === '#review' ? 'review' : location.hash === '#radar' ? 'radar' : 'home';
-    $('#homePage').hidden = v !== 'home'; $('#app').hidden = v !== 'radar'; $('#revPage').hidden = v !== 'review';
+    const v = location.hash === '#review' ? 'review' : location.hash === '#plan' ? 'plan' : location.hash === '#radar' ? 'radar' : 'home';
+    $('#homePage').hidden = v !== 'home'; $('#app').hidden = v !== 'radar'; $('#planPage').hidden = v !== 'plan'; $('#revPage').hidden = v !== 'review';
+    if (v === 'plan') RadarPlan.load();
     document.querySelectorAll('#views [data-view]').forEach((a) => a.classList.toggle('on', a.dataset.view === v));
   }
   function goRadar() { if (location.hash !== '#radar') { history.replaceState(null, '', '#radar'); paintView(); } }
   window.addEventListener('hashchange', () => { if (cloud.on() && $('#login').hidden) { paintView(); window.scrollTo({ top: 0 }); } });
 
   function start() {
-    $('#login').hidden = true; $('#views').hidden = false; paintView();
+    $('#login').hidden = true; $('#views').hidden = false;
     $('#refresh').hidden = false; $('#menuBtn').hidden = false;
     RadarFolders.start(async () => { const token = await cloud.token(); return Object.assign({ token }, cloud.info()); });
+    paintView();
     load(true);
     clearInterval(timer);
     timer = setInterval(() => { if (!document.hidden) load(false); }, 30000);

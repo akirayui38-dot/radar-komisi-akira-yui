@@ -1,4 +1,4 @@
-// Tiga halaman di dashboard: Portofolio (halaman awal), Radar, dan Review klien. Radar sendiri diurus dashboard.js.
+// Empat halaman di dashboard: Portofolio (halaman awal), Radar, Planning (plan.js), dan Review klien. Radar sendiri diurus dashboard.js.
 (function () {
   'use strict';
   const $ = (s) => document.querySelector(s);
@@ -9,15 +9,16 @@
 
   /* ---------- pindah halaman ---------- */
   // Alamat lama seperti #notif atau #setelan adalah bagian di dalam halaman radar.
-  const viewOf = (h) => (!h || h === '#home' ? 'home' : h === '#review' ? 'review' : 'radar');
+  const viewOf = (h) => (!h || h === '#home' ? 'home' : h === '#review' ? 'review' : h === '#plan' ? 'plan' : 'radar');
   function paintView() {
     const h = location.hash, v = viewOf(h);
     document.body.classList.toggle('v-radar', v === 'radar');
-    $('#homePage').hidden = v !== 'home'; $('#radarPage').hidden = v !== 'radar'; $('#revPage').hidden = v !== 'review';
+    $('#homePage').hidden = v !== 'home'; $('#radarPage').hidden = v !== 'radar'; $('#planPage').hidden = v !== 'plan'; $('#revPage').hidden = v !== 'review';
     document.querySelectorAll('#views [data-view]').forEach((a) => a.classList.toggle('on', a.dataset.view === v));
     const part = v === 'radar' && h !== '#radar' && document.getElementById(h.slice(1));
     if (part) part.scrollIntoView(); else window.scrollTo(0, 0);
     if (v === 'review') loadReviews();
+    if (v === 'plan') RadarPlan.load();
   }
   window.addEventListener('hashchange', paintView);
 
