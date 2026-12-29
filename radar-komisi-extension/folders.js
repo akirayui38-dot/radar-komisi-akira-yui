@@ -1,8 +1,18 @@
-// Folder WIP di halaman Portofolio, dipakai dashboard ekstensi dan online.
+// Folder di halaman Portofolio (karya per jasa dan WIP), dipakai dashboard ekstensi dan online.
 // Karya baru ditambah lewat tombol Upload, tempel (Ctrl+V), atau seret file. Filenya disimpan privat di Supabase (bucket wip).
-// WIP di bawah ini adalah karya lama yang filenya ada di img/wip/.
+// Karya bawaan ada di img/karya/ (layout per jasa) dan img/wip/.
 (function (g) {
   'use strict';
+  const SITE = 'https://akirayui.carrd.co/';
+  // [kunci bagian di Carrd, nama, sampul di img/home/, isi: file di img/karya/ atau id YouTube]
+  const ART = [
+    ['vtuber', 'VTuber', [['vtuber-kelinci', 'Kelinci'], ['vtuber-biru', 'Biru'], ['vtuber-merah', 'Merah'], ['vtuber-perak', 'Perak'], ['yt:Dxiw3xLgCGo', 'Video preview']]],
+    ['pngtuber', 'PNGTuber', [['pngtuber-pink', 'Pink'], ['pngtuber-ungu', 'Ungu'], ['pngtuber-pirang', 'Pirang'], ['yt:h3hi7FZmzQc', 'Video preview']]],
+    ['pfp', 'PFP dan furry', [['pfp-kelinci', 'Kelinci'], ['pfp-tanduk', 'Tanduk'], ['pfp-abu', 'Abu-abu'], ['pfp-merah', 'Merah'], ['pfp-pirang', 'Pirang'], ['pfp-furry', 'Furry'], ['pfp-panduan-1', 'Sampul portofolio'], ['pfp-panduan-2', 'Galeri'], ['pfp-panduan-3', 'Cara pesan'], ['yt:G4xDG02OYsk', 'Video preview']]],
+    ['chibi', 'Chibi dan emote', [['chibi-iblis', 'Iblis'], ['chibi-mint', 'Mint'], ['chibi-maid', 'Maid'], ['chibi-pelangi', 'Pelangi'], ['chibi-pink', 'Pink'], ['chibi-detail-1', 'Detail'], ['chibi-detail-2', 'Ekspresi'], ['chibi-detail-3', 'Ajakan pesan'], ['yt:uPr5kWl4CiM', 'Video preview']]],
+    ['anime', 'Anime character', [['anime-takhta', 'Takhta ungu']]],
+    ['stream', 'Stream overlay', [['stream-kelinci', 'Paket kelinci']]],
+  ];
   const WIP = [
     ['Rubah biru', [['rubah-1-lineart', 'Lineart'], ['rubah-2-warna', 'Warna dasar']]],
     ['Tanduk merah', [['tanduk-1-lineart', 'Lineart'], ['tanduk-2-warna', 'Warna dasar']]],
@@ -15,42 +25,49 @@
   ];
   const STEPS = ['Sketsa', 'Lineart', 'Warna dasar', 'Shading', 'Selesai', 'Video proses'];
   const MAX = 50 * 1024 * 1024;
-  const box = document.getElementById('wipBox');
-  if (!box) return;
-  const base = box.dataset.img;
+  const box = document.getElementById('wipBox'), art = document.getElementById('artBox');
+  if (!box || !art) return;
+  const root = box.dataset.img, base = root + 'wip/';
+  const artOf = (k) => ART.find((a) => a[0] === k);
   const $ = (s) => box.querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let auth = null;   // async () => ({ url, key, uid, token })
   let rows = [];     // file yang sudah diunggah
   let queue = [];    // file yang menunggu disimpan: { file, step, url }
   let busy = false;
+  let openArt = '';  // folder jasa yang sedang terbuka
+  let target = 'wip'; // tujuan upload: 'wip' atau kunci jasa
 
-  box.innerHTML = `<div class="wip-head"><h2>Karya yang sedang dikerjakan</h2><button type="button" class="btn pri" data-w="open">Upload WIP</button></div>
+  box.innerHTML = `<div class="wip-head"><h2>Karya yang sedang dikerjakan</h2><button type="button" class="btn pri" data-w="open" data-to="wip">Upload WIP</button></div>
     <form class="wip-form" hidden>
       <p class="wip-tip">Salin gambar dari WhatsApp, lalu tekan <b>Ctrl+V</b> di halaman ini. Bisa juga seret file ke sini.</p>
       <div class="wip-btns"><button type="button" class="btn" data-w="pick">Pilih file</button><button type="button" class="btn" data-w="paste">Tempel</button></div>
       <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple hidden>
       <div class="wip-queue"></div>
-      <label class="wip-name">Nama karakter atau klien (boleh kosong)<input type="text" maxlength="60" list="wipNames" autocomplete="off"></label>
+      <label class="wip-name">Simpan ke folder<select class="wip-to"><option value="wip">WIP</option>${ART.map((a) => `<option value="${a[0]}">${a[1]}</option>`).join('')}</select></label>
+      <label class="wip-name"><span class="wip-label"></span><input type="text" maxlength="60" list="wipNames" autocomplete="off"></label>
       <datalist id="wipNames"></datalist>
       <p class="wip-msg" role="status"></p>
       <div class="wip-btns"><button type="submit" class="btn pri">Simpan</button><button type="button" class="btn" data-w="cancel">Batal</button></div>
     </form>
     <details class="wip"></details>`;
-  const form = $('form'), input = $('input[type=file]'), nameIn = $('.wip-name input');
-  const msg = (t, bad) => { const m = $('.wip-msg'); m.textContent = t || ''; m.classList.toggle('bad', !!bad); };
+  art.innerHTML = `<div class="wip-head"><h2>Karya per jasa</h2><button type="button" class="btn pri" data-w="open" data-to="art">Upload karya</button></div><div class="fold-grid"></div><div class="fold-panel" hidden></div>`;
+  const form = $('form'), input = $('input[type=file]'), nameIn = $('.wip-name input'), toIn = $('.wip-to');
+  const msg = (t, bad) => { const m = form.querySelector('.wip-msg'); m.textContent = t || ''; m.classList.toggle('bad', !!bad); };
 
   /* ---------- tampilan folder ---------- */
   function items() {
     const map = new Map(); // nama -> tahap[]
     const add = (name, it) => { const k = [...map.keys()].find((x) => x.toLowerCase() === name.toLowerCase()) || name; if (!map.has(k)) map.set(k, []); map.get(k).push(it); };
     const old = new Set(WIP.map((w) => w[0].toLowerCase()));
-    rows.filter((r) => !old.has(r.name.toLowerCase())).forEach((r) => add(r.name, r));
+    const mine = rows.filter((r) => r.folder === 'wip');
+    mine.filter((r) => !old.has(r.name.toLowerCase())).forEach((r) => add(r.name, r));
     WIP.forEach(([name, steps]) => steps.forEach(([f, step]) => { const v = f.endsWith('.mp4'); add(name, { step, kind: v ? 'video' : 'image', src: base + f + (v ? '' : '.webp'), poster: v ? base + f.replace('.mp4', '.jpg') : '' }); }));
-    rows.filter((r) => old.has(r.name.toLowerCase())).forEach((r) => add(r.name, r));
+    mine.filter((r) => old.has(r.name.toLowerCase())).forEach((r) => add(r.name, r));
     return map;
   }
-  function paint() {
+  function paint() { paintWip(); paintArt(); }
+  function paintWip() {
     const map = items(), all = [...map.values()].flat(), vids = all.filter((x) => x.kind === 'video').length;
     const cell = (name, it) => {
       const cap = `<span>${esc(it.step)}${it.id ? ` <button type="button" class="wip-del" data-del="${it.id}" aria-label="Hapus ${esc(name)}, ${esc(it.step)}">Hapus</button>` : ''}</span>`;
@@ -61,7 +78,31 @@
     };
     $('details').innerHTML = `<summary><span class="wip-ico">📁</span><b>WIP</b><small>${map.size} karakter, ${all.length - vids} gambar, ${vids} video</small></summary><div class="wip-list">`
       + [...map].map(([name, its]) => `<section><h3>${esc(name)}</h3><div class="wip-row">${its.map((it) => cell(name, it)).join('')}</div></section>`).join('') + '</div>';
-    $('datalist').innerHTML = [...map.keys()].map((n) => `<option value="${esc(n)}">`).join('');
+    form.querySelector('datalist').innerHTML = [...map.keys()].map((n) => `<option value="${esc(n)}">`).join('');
+  }
+
+  /* ---------- tampilan folder per jasa ---------- */
+  function artItems(k) {
+    const built = artOf(k)[2].map(([f, title]) => f.startsWith('yt:')
+      ? { title, kind: 'yt', src: 'https://youtu.be/' + f.slice(3), poster: `https://i.ytimg.com/vi/${f.slice(3)}/mqdefault.jpg` }
+      : { title, kind: 'image', src: `${root}karya/${f}.jpg` });
+    return rows.filter((r) => r.folder === k).reverse().map((r) => Object.assign({ title: r.name }, r)).concat(built);
+  }
+  function paintArt() {
+    art.querySelector('.fold-grid').innerHTML = ART.map(([k, name]) => {
+      const its = artItems(k), v = its.filter((x) => x.kind !== 'image').length;
+      return `<article class="fold${k === openArt ? ' on' : ''}"><button type="button" class="fold-open" data-fold="${k}" aria-expanded="${k === openArt}"><img src="${root}home/${k}.jpg" alt="" loading="lazy"><b>📁 ${name}</b><small>${its.length - v} gambar${v ? `, ${v} video` : ''}</small></button><button type="button" class="btn" data-url="${SITE}#${k}">Salin link</button></article>`;
+    }).join('');
+    const p = art.querySelector('.fold-panel'); p.hidden = !openArt;
+    if (!openArt) { p.innerHTML = ''; return; }
+    p.innerHTML = `<div class="fold-top"><h3>${artOf(openArt)[1]}</h3><div class="wip-btns"><button type="button" class="btn pri" data-w="open" data-to="${openArt}">Upload ke sini</button><a class="btn" href="${SITE}#${openArt}" target="_blank" rel="noopener">Buka di Carrd</a><button type="button" class="btn" data-fold="${openArt}">Tutup</button></div></div><div class="fold-items">`
+      + artItems(openArt).map((it) => {
+        const t = esc(it.title), tick = it.order ? '<span class="fold-tick">✔ Client order</span>' : '';
+        const cap = `<span>${t}${it.id ? ` <button type="button" class="wip-del" data-del="${it.id}" aria-label="Hapus ${t}">Hapus</button>` : ''}</span>`;
+        if (!it.src) return `<div class="wip-item"><div class="wip-none">Gagal dimuat</div>${cap}</div>`;
+        if (it.kind === 'video') return `<div class="wip-item"><div class="wip-vid"><video src="${esc(it.src)}"${it.poster ? ` poster="${esc(it.poster)}"` : ''} muted playsinline preload="${it.poster ? 'none' : 'metadata'}"></video><button type="button" class="wip-play" aria-label="Putar video ${t}">▶</button>${tick}</div>${cap}</div>`;
+        return `<div class="wip-item"><a class="wip-vid" href="${esc(it.src)}" target="_blank" rel="noopener"><img src="${esc(it.kind === 'yt' ? it.poster : it.src)}" alt="${t}" loading="lazy">${it.kind === 'yt' ? '<span class="wip-play">▶</span>' : ''}${tick}</a>${cap}</div>`;
+      }).join('') + '</div>';
   }
 
   /* ---------- Supabase ---------- */
@@ -73,7 +114,7 @@
     const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { /* bukan JSON */ }
     if (!r.ok) {
       const m = (j && (j.message || j.error)) || 'status ' + r.status;
-      throw new Error(/does not exist|find the table|Bucket not found/i.test(m) ? 'Tempat simpan belum dibuat. Jalankan supabase-setup.sql di Supabase.' : /maximum allowed size/i.test(m) ? 'File lebih dari 50 MB.' : m);
+      throw new Error(/does not exist|find the table|schema cache|Bucket not found/i.test(m) ? 'Tempat simpan belum dibuat. Jalankan supabase-setup.sql di Supabase.' : /maximum allowed size/i.test(m) ? 'File lebih dari 50 MB.' : m);
     }
     return j;
   }
@@ -86,7 +127,7 @@
       const a = await auth();
       (await call('/storage/v1/object/sign/wip', json('POST', { expiresIn: 43200, paths }))).forEach((s) => { if (s.signedURL) link[s.path] = a.url + '/storage/v1' + s.signedURL; });
     }
-    rows = list.map((r) => ({ id: r.id, name: r.name, step: r.step, kind: r.kind, path: r.path, cover: r.cover, src: link[r.path], poster: link[r.cover] }));
+    rows = list.map((r) => ({ id: r.id, folder: r.folder || 'wip', order: !!r.client_order, name: r.name, step: r.step, kind: r.kind, path: r.path, cover: r.cover, src: link[r.path], poster: link[r.cover] }));
     paint();
   }
   const put = (path, blob) => call('/storage/v1/object/wip/' + path, { method: 'POST', body: blob, headers: { 'Content-Type': blob.type } });
@@ -127,22 +168,33 @@
     [...files].forEach((f) => {
       if (!/^image\//.test(f.type) && !/^video\/(mp4|webm|quicktime)$/.test(f.type)) { bad = `${f.name || 'File'} bukan gambar atau video.`; return; }
       if (isVid(f) && f.size > MAX) { bad = `${f.name || 'Video'} lebih dari 50 MB.`; return; }
-      queue.push({ file: f, step: isVid(f) ? 'Video proses' : 'Sketsa', url: URL.createObjectURL(f) });
+      queue.push({ file: f, step: isVid(f) ? 'Video proses' : 'Sketsa', order: false, url: URL.createObjectURL(f) });
     });
     msg(bad, true); paintQueue();
   }
   function paintQueue() {
-    $('.wip-queue').innerHTML = queue.map((q, i) => `<div>${isVid(q.file) ? `<video src="${q.url}" muted preload="metadata"></video>` : `<img src="${q.url}" alt="">`}
-      <select data-i="${i}" aria-label="Tahap file ${i + 1}">${STEPS.map((s) => `<option${s === q.step ? ' selected' : ''}>${s}</option>`).join('')}</select>
+    form.querySelector('.wip-queue').innerHTML = queue.map((q, i) => `<div>${isVid(q.file) ? `<video src="${q.url}" muted preload="metadata"></video>` : `<img src="${q.url}" alt="">`}
+      ${target === 'wip' ? `<select data-i="${i}" aria-label="Tahap file ${i + 1}">${STEPS.map((s) => `<option${s === q.step ? ' selected' : ''}>${s}</option>`).join('')}</select>` : `<label class="wip-check"><input type="checkbox" data-o="${i}"${q.order ? ' checked' : ''}> Pesanan klien</label>`}
       <button type="button" class="wip-del" data-drop="${i}">Buang</button></div>`).join('');
-    $('[type=submit]').disabled = !queue.length || busy;
+    form.querySelector('[type=submit]').disabled = !queue.length || busy;
   }
-  function openForm() { if (form.hidden) { form.hidden = false; msg(''); paintQueue(); } }
+  // Satu formulir untuk semua folder: pindah ke bagian yang dituju.
+  function setTarget(k) {
+    target = k; toIn.value = k;
+    if (k === 'wip') box.querySelector('.wip-head').after(form); else art.querySelector('.wip-head').after(form);
+    form.querySelector('.wip-label').textContent = k === 'wip' ? 'Nama karakter atau klien (boleh kosong)' : 'Judul karya (boleh kosong)';
+    if (k === 'wip') nameIn.setAttribute('list', 'wipNames'); else nameIn.removeAttribute('list');
+    paintQueue();
+  }
+  function openForm(k) {
+    if (form.hidden) { form.hidden = false; msg(''); setTarget(k || openArt || 'wip'); } else if (k) setTarget(k);
+  }
   function closeForm() { queue.forEach((q) => URL.revokeObjectURL(q.url)); queue = []; nameIn.value = ''; form.hidden = true; msg(''); paintQueue(); }
 
   async function save() {
     if (busy || !queue.length) return;
-    const name = nameIn.value.trim() || 'WIP ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long' });
+    const to = target, wip = to === 'wip';
+    const name = nameIn.value.trim() || (wip ? 'WIP ' : artOf(to)[1] + ' ') + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long' });
     busy = true; paintQueue();
     const total = queue.length; let n = 0;
     try {
@@ -155,11 +207,13 @@
         const path = `${id}.${ext}`; let cov = null;
         await put(path, blob);
         if (vid) { const c = await cover(q.url); if (c) { cov = id + '-sampul.jpg'; await put(cov, c); } }
-        try { await call('/rest/v1/wip_files', json('POST', { name, step: q.step, kind: vid ? 'video' : 'image', path, cover: cov }, { Prefer: 'return=minimal' })); }
+        try { await call('/rest/v1/wip_files', json('POST', { folder: to, client_order: !wip && q.order, name, step: wip ? q.step : 'Karya', kind: vid ? 'video' : 'image', path, cover: cov }, { Prefer: 'return=minimal' })); }
         catch (e) { await call('/storage/v1/object/wip', json('DELETE', { prefixes: [path, cov].filter(Boolean) })).catch(() => {}); throw e; }
         URL.revokeObjectURL(q.url); queue.shift();
       }
-      busy = false; closeForm(); await load(); $('details').open = true;
+      busy = false; closeForm(); if (!wip) openArt = to; await load();
+      if (!wip) { art.querySelector('.fold-panel').scrollIntoView({ block: 'start' }); return; }
+      $('details').open = true;
       const at = [...box.querySelectorAll('h3')].find((h) => h.textContent.toLowerCase() === name.toLowerCase()); if (at) at.scrollIntoView({ block: 'center' });
     } catch (e) {
       busy = false;
@@ -170,15 +224,22 @@
   }
 
   /* ---------- tombol, tempel, seret ---------- */
-  box.addEventListener('click', async (e) => {
-    const play = e.target.closest('.wip-play');
+  const onClick = async (e) => {
+    const fold = e.target.closest('[data-fold]');
+    if (fold) {
+      const k = fold.dataset.fold; openArt = openArt === k ? '' : k; paintArt();
+      if (openArt) art.querySelector('.fold-panel').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      else art.querySelector(`.fold-open[data-fold="${k}"]`).focus();
+      return;
+    }
+    const play = e.target.closest('button.wip-play');
     if (play) { const v = play.previousElementSibling; play.remove(); v.controls = true; v.play().catch(() => {}); return; }
     const drop = e.target.closest('[data-drop]');
     if (drop && !busy) { const [q] = queue.splice(+drop.dataset.drop, 1); URL.revokeObjectURL(q.url); paintQueue(); return; }
     const del = e.target.closest('[data-del]');
     if (del) {
       const r = rows.find((x) => String(x.id) === del.dataset.del);
-      if (!r || !confirm(`Hapus ${r.name}, ${r.step}? File ini tidak bisa dikembalikan.`)) return;
+      if (!r || !confirm(`Hapus ${r.name}${r.folder === 'wip' ? ', ' + r.step : ''}? File ini tidak bisa dikembalikan.`)) return;
       del.disabled = true;
       try {
         await call('/storage/v1/object/wip', json('DELETE', { prefixes: [r.path, r.cover].filter(Boolean) }));
@@ -188,7 +249,7 @@
       return;
     }
     const b = e.target.closest('[data-w]'); if (!b || busy) return;
-    if (b.dataset.w === 'open') openForm();
+    if (b.dataset.w === 'open') { openForm(b.dataset.to === 'art' ? openArt || (target === 'wip' ? ART[0][0] : target) : b.dataset.to); form.scrollIntoView({ block: 'nearest' }); }
     if (b.dataset.w === 'cancel') closeForm();
     if (b.dataset.w === 'pick') input.click();
     if (b.dataset.w === 'paste') {
@@ -198,8 +259,13 @@
         if (files.length) addFiles(files); else msg('Belum ada gambar yang disalin. Untuk video, pakai Pilih file atau seret ke sini.', true);
       } catch (err) { msg('Browser tidak mengizinkan tombol ini. Tekan Ctrl+V, atau pakai Pilih file.', true); }
     }
+  };
+  box.addEventListener('click', onClick); art.addEventListener('click', onClick);
+  form.querySelector('.wip-queue').addEventListener('change', (e) => {
+    if (e.target.dataset.i) queue[+e.target.dataset.i].step = e.target.value;
+    if (e.target.dataset.o) queue[+e.target.dataset.o].order = e.target.checked;
   });
-  $('.wip-queue').addEventListener('change', (e) => { if (e.target.dataset.i) queue[+e.target.dataset.i].step = e.target.value; });
+  toIn.addEventListener('change', () => { setTarget(toIn.value); toIn.focus(); });
   input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
   form.addEventListener('submit', (e) => { e.preventDefault(); save(); });
   const seen = () => box.getClientRects().length > 0; // hanya saat halaman Portofolio terbuka
@@ -213,9 +279,9 @@
   document.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); addFiles(e.dataTransfer.files); form.scrollIntoView({ block: 'center' }); });
 
   paint();
-  g.RadarWip = {
+  g.RadarFolders = {
     // Dipanggil dashboard setelah login. Kalau belum login, folder tetap menampilkan karya lama.
-    start(fn) { auth = fn; load().catch((e) => console.warn('WIP:', e.message)); },
+    start(fn) { auth = fn; load().catch((e) => console.warn('Folder:', e.message)); },
     stop() { auth = null; rows = []; closeForm(); paint(); }
   };
 })(typeof self !== 'undefined' ? self : this);

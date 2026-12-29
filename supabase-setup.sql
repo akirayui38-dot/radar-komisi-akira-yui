@@ -105,6 +105,9 @@ create table if not exists public.wip_files (
 );
 revoke all on public.wip_files from anon;
 grant select, insert, update, delete on public.wip_files to authenticated;
+-- Versi 3.32: file bisa masuk folder WIP atau folder jasa (vtuber, pngtuber, pfp, chibi, anime, stream).
+alter table public.wip_files add column if not exists folder text not null default 'wip' check (char_length(folder) between 1 and 20);
+alter table public.wip_files add column if not exists client_order boolean not null default false;
 alter table public.wip_files enable row level security;
 drop policy if exists "pemilik saja" on public.wip_files;
 create policy "pemilik saja" on public.wip_files for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());

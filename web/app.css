@@ -217,3 +217,27 @@ button,input{font:inherit;color:inherit}
 .wip-msg.bad{color:#c0304a}
 .wip-del{border:0;background:none;color:#c0304a;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:6px 4px}
 .wip-none{aspect-ratio:1;display:grid;place-items:center;background:#eef7fe;border-radius:12px;color:#5f7389}
+
+/* folder karya per jasa */
+.fold-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fold{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px rgba(74,168,232,.12);display:flex;flex-direction:column}
+.fold.on{outline:3px solid #4aa8e8}
+.fold-open{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;flex:1}
+.fold-open img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#eef7fe}
+.fold-open b{display:block;padding:10px 14px 0;font-size:14px}
+.fold-open small{display:block;padding:2px 14px 0;color:#5f7389;font-size:13px}
+.fold>.btn{margin:10px 14px 14px;align-self:flex-start}
+.fold-panel{background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(74,168,232,.12);padding:16px;margin-top:14px;scroll-margin-top:80px}
+.fold-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.fold-top h3{margin:0;font-size:16px}
+.fold-top a{text-decoration:none}
+.fold-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fold-items img,.fold-items video,.fold-items .wip-none{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#eef7fe;border-radius:12px;margin-bottom:5px}
+a.wip-vid{display:block}
+span.wip-play{display:grid;place-items:center;box-sizing:border-box}
+.fold-tick{position:absolute;left:8px;bottom:8px;background:#fff;color:#1b5f96;font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px}
+.wip-check{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;padding:10px 0 4px;cursor:pointer}
+.wip-check input{width:18px;height:18px;margin:0}
+.wip-form{scroll-margin-top:80px}
+.wip-form .wip-name+.wip-name{margin-top:12px}
+@media(max-width:700px){.fold-grid,.fold-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}

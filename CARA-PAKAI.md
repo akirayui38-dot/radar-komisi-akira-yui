@@ -172,7 +172,7 @@ Tanda "sudah dibalas" dan "buang" tersinkron dua arah. Balasan dari HP juga ikut
 
 - Password tidak disimpan di mana pun. Yang disimpan hanya token login, jadi kamu tidak perlu login ulang setiap hari.
 - Laptop utama harus menyala dan Chrome terbuka supaya pemindaian jalan. Dashboard online menulis peringatan merah kalau laptop tidak memberi kabar lebih dari 6 menit.
-- Dashboard punya tiga halaman. Yang pertama terbuka adalah **Portofolio** (karya per jasa, video, folder WIP dengan tombol Upload dan tempel Ctrl+V, link Carrd). Lead X, Reddit dan Fiverr SEO ada di **Radar** (akhiran alamat `#radar`), dan notifikasi lead langsung membuka halaman itu.
+- Dashboard punya tiga halaman. Yang pertama terbuka adalah **Portofolio** (folder karya per jasa dan folder WIP, masing-masing dengan tombol Upload dan tempel Ctrl+V, video, link Carrd). Lead X, Reddit dan Fiverr SEO ada di **Radar** (akhiran alamat `#radar`), dan notifikasi lead langsung membuka halaman itu.
 - Review klien ada di halaman sendiri: ketuk **Review** di bagian atas dashboard, atau buka alamat dashboard dengan akhiran `#review`. Angka di tombolnya menunjukkan review baru yang belum disetujui.
 - Tombol **Balas** di HP membuka X dengan teks balasan yang sudah terisi dan sekaligus menyalinnya. Contoh karya tidak bisa ikut terlampir otomatis di HP. Tahan gambar contoh di kartu untuk menyimpannya, lalu lampirkan sendiri. Kalau tidak melampirkan gambar, hapus kalimat "attached" dari teks balasan.
 - Lead disimpan 14 hari dan riwayat balasan 30 hari, setelah itu dihapus otomatis. Paket gratis Supabase lebih dari cukup untuk ini.

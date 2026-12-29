@@ -52,7 +52,7 @@
 
   /* ---------- login ---------- */
   function showLogin(msg) {
-    RadarWip.stop();
+    RadarFolders.stop();
     $('#app').hidden = true; $('#homePage').hidden = true; $('#revPage').hidden = true; $('#views').hidden = true; $('#login').hidden = false;
     $('#refresh').hidden = true; $('#menuBtn').hidden = true;
     $('#lUrl').value = localStorage.getItem('rw_url') || RadarSync.PROJECT.url;
@@ -145,7 +145,7 @@
   function start() {
     $('#login').hidden = true; $('#views').hidden = false; paintView();
     $('#refresh').hidden = false; $('#menuBtn').hidden = false;
-    RadarWip.start(async () => { const token = await cloud.token(); return Object.assign({ token }, cloud.info()); });
+    RadarFolders.start(async () => { const token = await cloud.token(); return Object.assign({ token }, cloud.info()); });
     load(true);
     clearInterval(timer);
     timer = setInterval(() => { if (!document.hidden) load(false); }, 30000);
@@ -347,12 +347,9 @@
     $('#rdList').querySelectorAll('[data-a]').forEach((btn) => btn.addEventListener('click', (e) => { e.preventDefault(); rdAct(btn.closest('[data-id]').dataset.id, btn.dataset.a); }));
   }
   $('#rdSearch').addEventListener('input', (e) => { rdQuery = e.target.value; render(); });
-  // Halaman awal: portofolio Carrd per jasa dan video showcase, masing-masing bisa dibuka atau disalin link-nya.
-  const PORT_IMG = '../carrd/site/';
-  const PORT_PARTS = [['vtuber', 'VTuber', 'order/1-vtuber-01-order.jpg'], ['pngtuber', 'PNGTuber', 'img/pngtuber-01.jpg'], ['pfp', 'PFP dan furry', 'order/3-pfp-01-order.jpg'], ['chibi', 'Chibi dan emote', 'order/5-chibi-02-order.jpg'], ['anime', 'Anime character', 'order/7-illustration-01-order.jpg'], ['stream', 'Stream overlay', 'order/8-overlay-paket-order.jpg']];
+  // Halaman awal: link Carrd dan video preview. Folder karya diurus folders.js.
   const PORT_VIDEOS = [['Dxiw3xLgCGo', 'VTuber'], ['h3hi7FZmzQc', 'PNGTuber'], ['G4xDG02OYsk', 'PFP'], ['uPr5kWl4CiM', 'Chibi VTuber']];
   const portCard = (url, name, img) => `<article class="gcard"><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(img)}" alt="${esc(name)}" loading="lazy"></a><div><b>${esc(name)}</b><button class="btn" data-url="${esc(url)}">Salin link</button></div></article>`;
-  $('#rdPortList').innerHTML = PORT_PARTS.map(([h, name, img]) => portCard(R.PORTFOLIO + '#' + h, name, PORT_IMG + img)).join('');
   $('#portVideos').innerHTML = PORT_VIDEOS.map(([id, name]) => portCard('https://youtu.be/' + id, name, `https://i.ytimg.com/vi/${id}/mqdefault.jpg`)).join('');
   $('#rdPortOpen').href = R.PORTFOLIO; $('#portAll').dataset.url = R.PORTFOLIO; $('#portPrices').href = R.PORTFOLIO + '#prices';
   $('#homePage').addEventListener('click', (e) => {
