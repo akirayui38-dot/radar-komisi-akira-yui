@@ -103,6 +103,7 @@ async function scan(force) {
     else if (!loggedIn && !tweets.length) entry.note = 'belum login X';
     else if (!r.ok) entry.note = 'status ' + r.status;
     else entry.added = (await ingest(tweets, cfg)).length;
+    if (r.ok && loggedIn) await watchBlind(entry, qs.length);
   } catch (e) {
     entry.note = 'gagal terhubung';
   }
@@ -112,6 +113,19 @@ async function scan(force) {
   busy = false;
   cloudSync();
   return entry;
+}
+
+// Kalau satu putaran penuh pencarian tidak menemukan satu tweet pun, kemungkinan besar X mengubah halamannya
+// dan radar tidak bisa membaca. Beri tahu sekali, supaya radar tidak berhenti diam-diam.
+async function watchBlind(entry, round) {
+  if (entry.read) { if (await get('blindRun', 0)) await set({ blindRun: 0 }); return; }
+  const n = (await get('blindRun', 0)) + 1;
+  await set({ blindRun: n });
+  if (n >= round) entry.note = 'tidak ada tweet terbaca, mungkin X mengubah halamannya';
+  if (n !== round) return;
+  const title = 'Radar X tidak bisa membaca tweet', message = 'Satu putaran pencarian tidak menemukan tweet sama sekali. Kemungkinan X mengubah halamannya, jadi radar perlu diperbarui.';
+  chrome.notifications.create('rkx-blind-' + Date.now(), { type: 'basic', iconUrl: 'icons/icon128.png', title, message, requireInteraction: true, priority: 2 });
+  await webPushAll({ title, body: message, url: WEB_DASH, tag: 'blind' });
 }
 
 async function ingest(tweets, cfg) {

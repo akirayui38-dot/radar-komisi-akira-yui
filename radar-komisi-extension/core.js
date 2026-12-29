@@ -174,16 +174,23 @@
       } catch (e) { return NaN; }
     }
 
-    // Data halaman X akhir 2026 ditanam di HTML sebagai string JSON di dalam script.
+    // Data tweet ditanam X di dalam HTML. Sejak 28 Des 2026 bentuknya JSON biasa di <script type="application/json">,
+    // sebelumnya string JSON di dalam script. Dua-duanya dibaca, karena X bisa berganti lagi.
     function extractFromHtml(html) {
       const out = [];
       const ids = new Set();
-      const re = /"(\{\\"(?:[^"\\]|\\.)*\})"/g;
+      const add = (obj) => { for (const t of extractTweets(obj)) if (!ids.has(t.id)) { ids.add(t.id); out.push(t); } };
+      const js = /<script\b[^>]*\btype=["']?application\/json\b[^>]*>([\s\S]*?)<\/script>/gi;
       let m;
+      while ((m = js.exec(html || ''))) {
+        if (!m[1].includes('full_text')) continue;
+        try { add(JSON.parse(m[1])); } catch (e) { /* bukan JSON utuh */ }
+      }
+      const re = /"(\{\\"(?:[^"\\]|\\.)*\})"/g;
       while ((m = re.exec(html || ''))) {
         let obj;
         try { obj = JSON.parse(JSON.parse('"' + m[1] + '"')); } catch (e) { continue; }
-        for (const t of extractTweets(obj)) if (!ids.has(t.id)) { ids.add(t.id); out.push(t); }
+        add(obj);
       }
       return out;
     }
