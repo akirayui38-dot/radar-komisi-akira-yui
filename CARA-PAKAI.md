@@ -1,4 +1,4 @@
-# Radar Komisi Akira Yui (ekstensi Chrome)
+# Dashboard Akira Yui (ekstensi Chrome)
 
 Klik ikon Radar di toolbar Chrome, dashboard langsung terbuka di tab sendiri. Halaman awalnya **Portofolio**. Pindah ke **Radar** atau **Review** lewat menu kiri; notifikasi lead langsung membuka Radar. Halaman Radar berisi orang yang sedang cari jasa VTuber art, PNGtuber, PFP, chibi, character design atau fursona.
 
@@ -21,7 +21,7 @@ Alasannya ditulis di kartu, misalnya "Akun baru dibuat 25 hari lalu" atau "40 ba
 2. Buka Chrome, ketik `chrome://extensions` di kolom alamat, lalu tekan Enter.
 3. Nyalakan **Developer mode** di kanan atas.
 4. Klik **Load unpacked**, lalu pilih folder `radar-komisi-extension`.
-5. Klik ikon puzzle di toolbar, lalu klik pin di sebelah "Radar Komisi Akira Yui" supaya ikonnya selalu terlihat.
+5. Klik ikon puzzle di toolbar, lalu klik pin di sebelah "Dashboard Akira Yui" supaya ikonnya selalu terlihat.
 6. Pastikan kamu sudah login ke x.com di Chrome yang sama.
 7. Klik ikon Radar. Dashboard terbuka dan pindaian pertama jalan dalam beberapa detik.
 

@@ -214,7 +214,7 @@
     $('#paneX').hidden = tab !== 'x'; $('#paneRd').hidden = tab !== 'rd'; $('#paneFv').hidden = tab !== 'fv';
     const todo = xTodo + rTodo;
     $('#radBadge').hidden = !todo; $('#radBadge').textContent = todo;
-    document.title = (todo ? `(${todo}) ` : '') + 'Radar Komisi Akira Yui';
+    document.title = (todo ? `(${todo}) ` : '') + 'Dashboard Akira Yui';
   }
 
   function card(r) {

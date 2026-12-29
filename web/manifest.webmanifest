@@ -1,6 +1,6 @@
 {
-  "name": "Radar Komisi Akira Yui",
-  "short_name": "Radar Yui",
+  "name": "Dashboard Akira Yui",
+  "short_name": "Dashboard",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -8,6 +8,6 @@
   "theme_color": "#7cc4f2",
   "icons": [
     { "src": "../radar-komisi-extension/icons/icon128.png", "sizes": "128x128", "type": "image/png" },
-    { "src": "../radar-komisi-extension/img/logo.png", "sizes": "160x160", "type": "image/png", "purpose": "any" }
+    { "src": "../radar-komisi-extension/img/logo-app.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

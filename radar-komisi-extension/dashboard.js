@@ -44,7 +44,7 @@
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
     document.body.appendChild(t); setTimeout(() => t.remove(), 2400);
   }
-  function updateTitle() { document.title = (unseenTitle ? `(${unseenTitle}) ` : '') + 'Radar Komisi Akira Yui'; }
+  function updateTitle() { document.title = (unseenTitle ? `(${unseenTitle}) ` : '') + 'Dashboard Akira Yui'; }
 
   /* ---------- muat dan pantau data ---------- */
   async function loadAll() {
