@@ -121,13 +121,13 @@ create policy "wip pemilik saja" on storage.objects for all to authenticated
   using (bucket_id = 'wip' and (storage.foldername(name))[1] = auth.uid()::text)
   with check (bucket_id = 'wip' and (storage.foldername(name))[1] = auth.uid()::text);
 
--- Link konten planning di halaman Planning (versi 3.34). Aman dijalankan ulang. Hanya akun pemilik yang bisa melihat dan mengubah.
+-- Link konten planning di halaman Planning (versi 3.35). Aman dijalankan ulang. Hanya akun pemilik yang bisa melihat dan mengubah.
 create table if not exists public.content_links (
   id bigint generated always as identity primary key,
   owner uuid not null default auth.uid() references auth.users on delete cascade,
   created_at timestamptz not null default now(),
   person text not null check (char_length(person) between 1 and 30),
-  platform text not null check (char_length(platform) between 1 and 30),
+  period date not null, -- hari pertama periode mingguannya
   title text check (title is null or char_length(title) <= 80),
   url text not null check (url ~* '^https?://' and char_length(url) <= 2100)
 );
