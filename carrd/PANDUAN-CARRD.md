@@ -41,6 +41,10 @@ Bagiannya ada setelah Chibi & emotes, alamatnya `akirayui.carrd.co/#anime`. Harg
 
 Bagiannya ada setelah Anime character, alamatnya `akirayui.carrd.co/#stream`. Isinya satu gambar paket dari pesanan Benjabun (`8-overlay-paket-order`), bertanda "Client order". Lima gambar lama masih ada di `carrd/site/order/`. Harga Stream package mulai $150, tombolnya "Custom order on Fiverr" ke profil.
 
+### Bagian How I draw
+
+Bagiannya ada setelah Stream overlay, alamatnya `akirayui.carrd.co/#process`. Isinya dua gambar tiga tahap (line art, warna dasar, hasil jadi): `carrd/site/img/proses-kucing.jpg` dan `proses-takhta.jpg`. Tambahkan hanya proses karya yang benar-benar kamu gambar dan sudah selesai.
+
 ### Batas elemen akun gratis
 
 Akun gratis Carrd kabarnya dibatasi sekitar 50 elemen. Satu **Gallery** dihitung satu elemen walau berisi banyak gambar, jadi mengganti gambar-gambar satuan dengan Gallery justru menghemat. Kalau Carrd bilang elemen sudah penuh, buang dulu label kecil "01 · VTUBER" di atas judul tiap bagian, lalu garis pemisah.
