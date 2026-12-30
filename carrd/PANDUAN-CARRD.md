@@ -43,7 +43,7 @@ Bagiannya ada setelah Anime character, alamatnya `akirayui.carrd.co/#stream`. Is
 
 ### Bagian How I draw
 
-Bagiannya ada setelah Stream overlay, alamatnya `akirayui.carrd.co/#process`. Isinya dua gambar tiga tahap (sketsa, warna dasar, hasil jadi): `carrd/site/img/proses-chibi.jpg` dan `proses-pngtuber.jpg`. Sketsanya diambil dari folder layer "SKETSA" di file Clip Studio. Tambahkan hanya proses karya yang benar-benar kamu gambar dan sudah selesai.
+Bagiannya ada setelah Stream overlay, alamatnya `akirayui.carrd.co/#process`. Isinya dua gambar tiga tahap (sketsa, line art + warna dasar, hasil jadi): `carrd/site/img/proses-chibi.jpg` dan `proses-pngtuber.jpg`. Sketsanya diambil dari folder layer "SKETSA" di file Clip Studio. Tambahkan hanya proses karya yang benar-benar kamu gambar dan sudah selesai.
 
 ### Batas elemen akun gratis
 
