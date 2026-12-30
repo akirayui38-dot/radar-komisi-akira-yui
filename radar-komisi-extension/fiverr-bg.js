@@ -44,6 +44,8 @@
       v.kwVersion = KW_VERSION;
     }
     v.keywords.forEach((k) => { if (!k.svc) k.svc = svcOfKeyword(k); });
+    // 30 Des 2026: Fiverr SEO dimatikan sementara, sekali saja. Tombol Aktifkan di halaman Fiverr SEO menyalakannya lagi.
+    if (!v.pausedOnce) { v.pausedOnce = true; v.cfg.on = false; await save(v); }
     return v;
   };
   const save = (v) => chrome.storage.local.set({ fv: v });
