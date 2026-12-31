@@ -106,7 +106,12 @@
 
   // Review klien: bintang dan teks siap tempel untuk kartu review di Carrd.
   const stars = (n) => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
-  const carrdReview = (r) => '**[' + (r.rating === 5 ? '★★★★★' : stars(r.rating) + ' ' + r.rating) + ']{#FFB400}**\n[“' + r.comment + '”]{#4B5B70}\n**[' + r.name + ']{#1E3A5F}**' + ' [· ' + (r.country || r.order_type) + ']{#8A99AD} **[✔ ' + (r.order_ref && r.order_ref !== 'Other' ? r.order_ref : 'Client') + ' order]{#1DBF73}**';
+  // Tanda format Carrd ([ ] { } * dan sejenisnya) di tulisan klien diganti, supaya tidak berubah jadi link atau format.
+  const calm = (s) => String(s == null ? '' : s).replace(/[[{]/g, '(').replace(/[\]}]/g, ')').replace(/[*`~=^|<>\\]+/g, ' ').replace(/_{2,}/g, '_').replace(/\s+/g, ' ').trim();
+  const carrdReview = (r) => '**[' + (r.rating === 5 ? '★★★★★' : stars(r.rating) + ' ' + r.rating) + ']{#FFB400}**\n[“' + calm(r.comment) + '”]{#4B5B70}\n**[' + calm(r.name) + ']{#1E3A5F}**' + ' [· ' + calm(r.country || r.order_type) + ']{#8A99AD} **[✔ ' + (r.order_ref && r.order_ref !== 'Other' ? calm(r.order_ref) : 'Client') + ' order]{#1DBF73}**';
 
-  g.RadarSync = { create, packLead, iso, ms, stars, carrdReview, PROJECT };
+  // Status pemasangan satu review yang sudah disetujui, dari CarrdBg.status().
+  const carrdLabel = (c, id) => (!c ? 'Menunggu laptop memasangnya di Carrd.' : c.done.includes(id) ? '✔ Sudah tampil di Carrd' : c.busy ? 'Sedang dipasang di Carrd...' : c.note ? 'Belum masuk Carrd: ' + c.note : 'Menunggu dipasang di Carrd.');
+
+  g.RadarSync = { create, packLead, iso, ms, stars, carrdReview, carrdLabel, PROJECT };
 })(typeof self !== 'undefined' ? self : this);

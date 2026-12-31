@@ -373,7 +373,7 @@
     const list = reviews.filter((r) => revFilter === 'all' || r.status === revFilter);
     $('#revList').innerHTML = list.length ? list.map((r) => `<div class="rev" data-rid="${r.id}">
       <div class="rev-top"><span class="rev-stars">${stars(r.rating)}</span> <b>${esc(r.name)}</b>${r.country ? ' · ' + esc(r.country) : ''} <small class="muted">${esc(r.order_type)}${r.order_ref ? ' via ' + esc(r.order_ref) : ''} · ${ago(ms(r.created_at))}</small></div>
-      <p>${esc(r.comment)}</p>
+      <p>${esc(r.comment)}</p>${r.status === 'approved' ? `<p class="muted sm">${esc(RadarSync.carrdLabel(state && state.scan && state.scan.carrd, r.id))}</p>` : ''}
       <div class="rev-act">${r.status !== 'approved' ? '<button class="btn pri" data-ra="approved">Setujui</button>' : ''}${r.status !== 'hidden' ? '<button class="btn" data-ra="hidden">Sembunyikan</button>' : ''}<button class="btn" data-ra="copy">Salin untuk Carrd</button></div>
     </div>`).join('') : '<p class="muted sm">Belum ada review di sini.</p>';
   }
@@ -385,7 +385,7 @@
     try {
       await cloud.req(`client_reviews?id=eq.${r.id}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: b.dataset.ra } });
       r.status = b.dataset.ra; paintReviews();
-      toast(b.dataset.ra === 'approved' ? 'Review disetujui. Salin lalu tempel di Carrd supaya tampil.' : 'Review disembunyikan.');
+      toast(b.dataset.ra === 'approved' ? 'Review disetujui. Laptop akan memasangnya di Carrd.' : 'Review disembunyikan.');
     } catch (err) { toast('Gagal menyimpan: ' + err.message); }
   });
   function rdAct(id, a) {

@@ -28,7 +28,7 @@
   $('#homePage').addEventListener('click', (e) => { const b = e.target.closest('[data-url]'); if (b) copy(b.dataset.url, 'Link disalin.'); });
 
   /* ---------- review klien (dibaca lewat background.js, memakai login dashboard online) ---------- */
-  let rows = [], filter = 'pending';
+  let rows = [], filter = 'pending', carrd = null;
   const F = [['pending', 'Baru'], ['approved', 'Disetujui'], ['hidden', 'Disembunyikan'], ['all', 'Semua']];
   async function loadReviews() {
     const r = await send({ type: 'reviews' }).catch(() => null);
@@ -39,7 +39,7 @@
         : `<p class="note">Gagal memuat review${r && r.error ? ': ' + esc(r.error) : ''}. Coba buka halaman ini lagi.</p>`;
       return;
     }
-    rows = r.rows || []; paintReviews();
+    rows = r.rows || []; carrd = r.carrd || null; paintReviews();
   }
   function paintReviews() {
     const n = rows.filter((r) => r.status === 'pending').length;
@@ -49,8 +49,8 @@
     const list = rows.filter((r) => filter === 'all' || r.status === filter);
     $('#revList').innerHTML = list.length ? list.map((r) => `<div class="rev" data-rid="${esc(r.id)}">
       <div><span class="stars">${RadarSync.stars(r.rating)}</span> <b>${esc(r.name)}</b>${r.country ? ' · ' + esc(r.country) : ''} <span class="note">${esc(r.order_type)}${r.order_ref ? ' via ' + esc(r.order_ref) : ''} · ${new Date(r.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
-      <p>${esc(r.comment)}</p>
-      <div class="acts">${r.status !== 'approved' ? '<button class="btn sm pri" data-ra="approved">Setujui</button>' : ''}${r.status !== 'hidden' ? '<button class="btn sm" data-ra="hidden">Sembunyikan</button>' : ''}<button class="btn sm" data-ra="copy">Salin untuk Carrd</button></div>
+      <p>${esc(r.comment)}</p>${r.status === 'approved' ? `<p class="note">${esc(RadarSync.carrdLabel(carrd, r.id))}</p>` : ''}
+      <div class="acts">${r.status !== 'approved' ? '<button class="btn sm pri" data-ra="approved">Setujui</button>' : ''}${r.status !== 'hidden' ? '<button class="btn sm" data-ra="hidden">Sembunyikan</button>' : ''}${r.status === 'approved' && carrd && carrd.note && !carrd.done.includes(r.id) ? '<button class="btn sm pri" data-ra="retry">Coba pasang lagi</button>' : ''}<button class="btn sm" data-ra="copy">Salin untuk Carrd</button></div>
     </div>`).join('') : '<p class="note">Belum ada review di sini.</p>';
   }
   $('#revPage').addEventListener('click', async (e) => {
@@ -58,11 +58,13 @@
     const b = e.target.closest('[data-ra]'); if (!b) return;
     const r = rows.find((x) => String(x.id) === b.closest('[data-rid]').dataset.rid); if (!r) return;
     if (b.dataset.ra === 'copy') { copy(RadarSync.carrdReview(r), 'Teks review disalin. Tempel di kartu review baru di Carrd.'); return; }
+    if (b.dataset.ra === 'retry') { await send({ type: 'carrdRetry' }).catch(() => null); toast('Mencoba memasang ke Carrd lagi.'); setTimeout(loadReviews, 60000); return; }
     b.disabled = true;
     const res = await send({ type: 'reviewSet', id: r.id, status: b.dataset.ra }).catch(() => null);
     if (!res || !res.ok) { b.disabled = false; toast('Gagal menyimpan' + (res && res.error ? ': ' + res.error : '.')); return; }
     r.status = b.dataset.ra; paintReviews();
-    toast(r.status === 'approved' ? 'Review disetujui. Salin lalu tempel di Carrd supaya tampil.' : 'Review disembunyikan.');
+    toast(r.status === 'approved' ? 'Review disetujui. Sedang dipasang ke Carrd.' : 'Review disembunyikan.');
+    if (r.status === 'approved') setTimeout(loadReviews, 60000);
   });
 
   RadarFolders.start(async () => { const a = await send({ type: 'cloudToken' }); if (!a || !a.ok) throw new Error((a && a.error) || 'Reload ekstensi dulu di chrome://extensions.'); return a; });

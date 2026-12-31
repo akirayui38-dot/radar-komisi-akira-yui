@@ -1,5 +1,5 @@
 // Pemindai latar belakang. Jalan selama Chrome terbuka, walau dashboard ditutup.
-importScripts('core.js', 'sync.js', 'webpush.js', 'fiverr-core.js', 'fiverr-bg.js', 'reddit-core.js', 'reddit-bg.js');
+importScripts('core.js', 'sync.js', 'webpush.js', 'fiverr-core.js', 'fiverr-bg.js', 'reddit-core.js', 'reddit-bg.js', 'carrd-bg.js');
 
 const get = async (k, d) => { const o = await chrome.storage.local.get(k); return o[k] === undefined ? d : o[k]; };
 const set = (obj) => chrome.storage.local.set(obj);
@@ -56,7 +56,7 @@ chrome.storage.onChanged.addListener((ch, area) => {
   if (ch.cfg) setupAlarm();
   if (ch.leads || ch.rd) updateBadge();
 });
-chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'scan') scan(false); if (a.name === 'remind') remind(); if (a.name === 'sync') cloudSync(); });
+chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'scan') scan(false); if (a.name === 'remind') remind(); if (a.name === 'sync') cloudSync().finally(() => CarrdBg.tick()); });
 
 // Ikon ekstensi membuka halaman awal (portofolio). Notifikasi lead langsung ke halaman radar.
 async function openDash(radar) {
@@ -329,11 +329,13 @@ async function handle(m) {
     await cloud.ready;
     if (!cloud.on()) return { ok: false, off: true };
     try {
-      if (m.type === 'reviews') return { ok: true, rows: await cloud.req('client_reviews?select=*&order=created_at.desc&limit=200') };
+      if (m.type === 'reviews') return { ok: true, carrd: await CarrdBg.status(), rows: await cloud.req('client_reviews?select=*&order=created_at.desc&limit=200') };
       await cloud.req(`client_reviews?id=eq.${encodeURIComponent(m.id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: m.status } });
+      if (m.status === 'approved') CarrdBg.tick(true);
       return { ok: true };
     } catch (e) { return { ok: false, error: e.message }; }
   }
+  if (m.type === 'carrdRetry') { CarrdBg.tick(true); return { ok: true }; }
   if (m.type === 'testNotify') {
     const cfg = await getCfg();
     chrome.notifications.create('rkx-test-' + Date.now(), { type: 'basic', iconUrl: 'icons/icon128.png', title: '🔔 Tes notifikasi Radar', message: 'Kalau ini muncul, notifikasi desktop sudah jalan.', contextMessage: 'Radar Komisi Akira Yui', buttons: [{ title: 'Buka dashboard' }], requireInteraction: cfg.stickyNotify !== false, priority: 2 });
@@ -511,7 +513,7 @@ async function doSync() {
       body: [{
         owner: uid, updated_at: iso(now),
         cfg: { templates: cfg.templates, safety: cfg.safety, attachSamples: cfg.attachSamples, reddit: rdCfg && rdCfg.cfg },
-        scan: { reddit: rdCfg && rdCfg.scan, last: scanLog[0] || null, paused: await get('paused', false), seconds: (await scanGapSec(cfg)).gap, version: chrome.runtime.getManifest().version, syncNote: st.note || '', vapid: vapid.pub, pushNote: await get('pushNote', '') }
+        scan: { carrd: await CarrdBg.status(), reddit: rdCfg && rdCfg.scan, last: scanLog[0] || null, paused: await get('paused', false), seconds: (await scanGapSec(cfg)).gap, version: chrome.runtime.getManifest().version, syncNote: st.note || '', vapid: vapid.pub, pushNote: await get('pushNote', '') }
       }]
     });
     await set({ cloudWasOn: true });
