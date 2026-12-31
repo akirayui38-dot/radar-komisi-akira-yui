@@ -8,7 +8,7 @@
   const ART = [
     ['vtuber', 'VTuber', [['vtuber-kelinci', 'Kelinci'], ['vtuber-biru', 'Biru'], ['vtuber-merah', 'Merah'], ['vtuber-perak', 'Perak'], ['yt:Dxiw3xLgCGo', 'Video preview']]],
     ['pngtuber', 'PNGTuber', [['pngtuber-pink', 'Pink'], ['pngtuber-ungu', 'Ungu'], ['pngtuber-pirang', 'Pirang'], ['yt:h3hi7FZmzQc', 'Video preview']]],
-    ['pfp', 'PFP dan furry', [['pfp-kelinci', 'Kelinci'], ['pfp-tanduk', 'Tanduk'], ['pfp-abu', 'Abu-abu'], ['pfp-merah', 'Merah'], ['pfp-pirang', 'Pirang'], ['pfp-furry', 'Furry'], ['pfp-panduan-1', 'Sampul portofolio'], ['pfp-panduan-2', 'Galeri'], ['pfp-panduan-3', 'Cara pesan'], ['yt:G4xDG02OYsk', 'Video preview']]],
+    ['pfp', 'PFP dan furry', [['pfp-kelinci', 'Kelinci'], ['pfp-tanduk', 'Tanduk'], ['pfp-rantai', 'Merah berantai'], ['pfp-serigala', 'Serigala'], ['pfp-abu', 'Abu-abu'], ['pfp-merah', 'Merah'], ['pfp-pirang', 'Pirang'], ['pfp-furry', 'Furry'], ['pfp-panduan-1', 'Sampul portofolio'], ['pfp-panduan-2', 'Galeri'], ['pfp-panduan-3', 'Cara pesan'], ['yt:G4xDG02OYsk', 'Video preview']]],
     ['chibi', 'Chibi dan emote', [['chibi-iblis', 'Iblis'], ['chibi-mint', 'Mint'], ['chibi-maid', 'Maid'], ['chibi-pelangi', 'Pelangi'], ['chibi-pink', 'Pink'], ['chibi-detail-1', 'Detail'], ['chibi-detail-2', 'Ekspresi'], ['chibi-detail-3', 'Ajakan pesan'], ['yt:uPr5kWl4CiM', 'Video preview']]],
     ['anime', 'Anime character', [['anime-takhta', 'Takhta ungu'], ['anime-naga', 'Naga di sungai']]],
     ['stream', 'Stream overlay', [['stream-kelinci', 'Paket kelinci']]],
