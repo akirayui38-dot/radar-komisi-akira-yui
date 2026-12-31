@@ -4,30 +4,25 @@
 (function (g) {
   'use strict';
   const SITE = 'https://akirayui.carrd.co/';
-  // [kunci bagian di Carrd, nama, sampul di img/home/, isi: file di img/karya/ atau id YouTube]
+  // Isi folder ada di karya.json, dibaca ulang otomatis. Isi: file di img/karya/, img/wip/, atau yt:id YouTube.
+  // [kunci bagian di Carrd, nama, isi]
   const ART = [
-    ['vtuber', 'VTuber', [['vtuber-kelinci', 'Kelinci'], ['vtuber-biru', 'Biru'], ['vtuber-merah', 'Merah'], ['vtuber-perak', 'Perak'], ['yt:Dxiw3xLgCGo', 'Video preview']]],
-    ['pngtuber', 'PNGTuber', [['pngtuber-pink', 'Pink'], ['pngtuber-ungu', 'Ungu'], ['pngtuber-pirang', 'Pirang'], ['yt:h3hi7FZmzQc', 'Video preview']]],
-    ['pfp', 'PFP dan furry', [['pfp-kelinci', 'Kelinci'], ['pfp-tanduk', 'Tanduk'], ['pfp-rantai', 'Merah berantai'], ['pfp-serigala', 'Serigala'], ['pfp-abu', 'Abu-abu'], ['pfp-merah', 'Merah'], ['pfp-pirang', 'Pirang'], ['pfp-furry', 'Furry'], ['pfp-panduan-1', 'Sampul portofolio'], ['pfp-panduan-2', 'Galeri'], ['pfp-panduan-3', 'Cara pesan'], ['yt:G4xDG02OYsk', 'Video preview']]],
-    ['chibi', 'Chibi dan emote', [['chibi-iblis', 'Iblis'], ['chibi-mint', 'Mint'], ['chibi-maid', 'Maid'], ['chibi-pelangi', 'Pelangi'], ['chibi-pink', 'Pink'], ['chibi-detail-1', 'Detail'], ['chibi-detail-2', 'Ekspresi'], ['chibi-detail-3', 'Ajakan pesan'], ['yt:uPr5kWl4CiM', 'Video preview']]],
-    ['anime', 'Anime character', [['anime-takhta', 'Takhta ungu'], ['anime-naga', 'Naga di sungai']]],
-    ['stream', 'Stream overlay', [['stream-kelinci', 'Paket kelinci']]],
+    ['vtuber', 'VTuber', []],
+    ['pngtuber', 'PNGTuber', []],
+    ['pfp', 'PFP dan furry', []],
+    ['chibi', 'Chibi dan emote', []],
+    ['anime', 'Anime character', []],
+    ['stream', 'Stream overlay', []]
   ];
-  const WIP = [
-    ['Rubah biru', [['rubah-1-lineart', 'Lineart'], ['rubah-2-warna', 'Warna dasar']]],
-    ['Tanduk merah', [['tanduk-1-lineart', 'Lineart'], ['tanduk-2-warna', 'Warna dasar']]],
-    ['Takhta ungu', [['takhta-1-lineart', 'Lineart'], ['takhta-2-warna', 'Warna dasar']]],
-    ['Kucing stroberi', [['kucing-1-lineart', 'Lineart'], ['kucing-2-warna', 'Warna dasar'], ['kucing-3-proses.mp4', 'Video proses']]],
-    ['Max', [['max-1-sketsa', 'Sketsa'], ['max-2-proses.mp4', 'Video proses']]],
-    ['Tanduk berkacamata', [['kacamata-1-proses.mp4', 'Video proses']]],
-    ['Tanduk pelangi', [['pelangi-1-proses.mp4', 'Video proses']]],
-    ['Naga di sungai', [['naga-1-lineart', 'Lineart']]],
-  ];
+  let WIP = [];
+  const ONLINE = 'https://akirayui38-dot.github.io/radar-komisi-akira-yui/radar-komisi-extension/';
   const STEPS = ['Sketsa', 'Lineart', 'Warna dasar', 'Shading', 'Selesai', 'Video proses'];
   const MAX = 50 * 1024 * 1024;
   const box = document.getElementById('wipBox'), art = document.getElementById('artBox');
   if (!box || !art) return;
-  const root = box.dataset.img, base = root + 'wip/';
+  const root = box.dataset.img;
+  let local = new Set(); // file yang sudah ada di ekstensi; sisanya diambil dari online
+  const pic = (p) => (local.has(p) ? root : ONLINE + 'img/') + p;
   const artOf = (k) => ART.find((a) => a[0] === k);
   const $ = (s) => box.querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -62,7 +57,7 @@
     const old = new Set(WIP.map((w) => w[0].toLowerCase()));
     const mine = rows.filter((r) => r.folder === 'wip');
     mine.filter((r) => !old.has(r.name.toLowerCase())).forEach((r) => add(r.name, r));
-    WIP.forEach(([name, steps]) => steps.forEach(([f, step]) => { const v = f.endsWith('.mp4'); add(name, { step, kind: v ? 'video' : 'image', src: base + f + (v ? '' : '.webp'), poster: v ? base + f.replace('.mp4', '.jpg') : '' }); }));
+    WIP.forEach(([name, steps]) => steps.forEach(([f, step]) => { const v = f.endsWith('.mp4'); add(name, { step, kind: v ? 'video' : 'image', src: pic('wip/' + f + (v ? '' : '.webp')), poster: v ? pic('wip/' + f).replace('.mp4', '.jpg') : '' }); }));
     mine.filter((r) => old.has(r.name.toLowerCase())).forEach((r) => add(r.name, r));
     return map;
   }
@@ -85,7 +80,7 @@
   function artItems(k) {
     const built = artOf(k)[2].map(([f, title]) => f.startsWith('yt:')
       ? { title, kind: 'yt', src: 'https://youtu.be/' + f.slice(3), poster: `https://i.ytimg.com/vi/${f.slice(3)}/mqdefault.jpg` }
-      : { title, kind: 'image', src: `${root}karya/${f}.jpg` });
+      : { title, kind: 'image', src: pic(`karya/${f}.jpg`) });
     return rows.filter((r) => r.folder === k).reverse().map((r) => Object.assign({ title: r.name }, r)).concat(built);
   }
   function paintArt() {
@@ -119,16 +114,49 @@
     return j;
   }
   const json = (method, body, extra) => ({ method, body: JSON.stringify(body), headers: Object.assign({ 'Content-Type': 'application/json' }, extra) });
-  async function load() {
+  const link = {}; let linkAt = 0, lastRows = '';
+  // Hanya menggambar ulang kalau isinya berubah. quiet: pengecekan berkala, tidak memotong video yang sedang diputar.
+  async function load(quiet) {
     const list = await call('/rest/v1/wip_files?select=*&order=created_at.asc&limit=500') || [];
-    const paths = list.flatMap((r) => [r.path, r.cover]).filter(Boolean);
-    const link = {};
+    const stale = Date.now() - linkAt > 10 * 3600000; // link file berlaku 12 jam
+    const sig = JSON.stringify(list);
+    if (quiet && (busy || playing() || (sig === lastRows && !stale))) return;
+    if (stale) Object.keys(link).forEach((k) => delete link[k]);
+    const paths = list.flatMap((r) => [r.path, r.cover]).filter((p) => p && !link[p]);
     if (paths.length) {
       const a = await auth();
       (await call('/storage/v1/object/sign/wip', json('POST', { expiresIn: 43200, paths }))).forEach((s) => { if (s.signedURL) link[s.path] = a.url + '/storage/v1' + s.signedURL; });
     }
+    if (!auth) return;
+    if (stale) linkAt = Date.now();
+    lastRows = sig;
     rows = list.map((r) => ({ id: r.id, folder: r.folder || 'wip', order: !!r.client_order, name: r.name, step: r.step, kind: r.kind, path: r.path, cover: r.cover, src: link[r.path], poster: link[r.cover] }));
     paint();
+  }
+
+  /* ---------- pembaruan otomatis ---------- */
+  const playing = () => [...document.querySelectorAll('#artBox video, #wipBox video')].some((v) => !v.paused && !v.ended);
+  const okList = (l) => Array.isArray(l) && l.every((x) => Array.isArray(x) && /^[\w:.-]+$/.test(x[0]) && typeof x[1] === 'string');
+  let lastKarya = '';
+  async function karya(url, own) {
+    const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error('status ' + r.status);
+    const t = await r.text(); if (t === lastKarya || playing()) return;
+    const d = JSON.parse(t);
+    if (!d.art || !Object.values(d.art).every(okList) || !Array.isArray(d.wip) || !d.wip.every((w) => typeof w[0] === 'string' && okList(w[1]))) throw new Error('isi karya.json salah');
+    lastKarya = t; WIP = d.wip; ART.forEach((a) => { a[2] = d.art[a[0]] || []; });
+    if (own) local = new Set(Object.values(d.art).flat().map((x) => `karya/${x[0]}.jpg`).concat(d.wip.flatMap((w) => w[1].map((x) => 'wip/' + x[0] + (x[0].endsWith('.mp4') ? '' : '.webp')))));
+    paint();
+  }
+  const inExt = location.protocol === 'chrome-extension:', OWN = root + '../karya.json';
+  const warn = (e) => console.warn('Folder:', e.message);
+  let checking = false, karyaAt = 0;
+  async function tick() {
+    if (checking || document.hidden || !box.getClientRects().length) return;
+    checking = true;
+    try {
+      if (Date.now() - karyaAt > 55000) { karyaAt = Date.now(); await karya(inExt ? ONLINE + 'karya.json' : OWN, !inExt).catch(warn); }
+      if (auth && !busy) await load(true).catch(warn);
+    } finally { checking = false; }
   }
   const put = (path, blob) => call('/storage/v1/object/wip/' + path, { method: 'POST', body: blob, headers: { 'Content-Type': blob.type } });
 
@@ -279,10 +307,15 @@
   document.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); addFiles(e.dataTransfer.files); form.scrollIntoView({ block: 'center' }); });
 
   paint();
+  karya(OWN, true).catch(warn).then(tick);
+  setInterval(tick, 15000);
+  document.addEventListener('visibilitychange', tick);
+  addEventListener('focus', tick);
+  addEventListener('hashchange', () => setTimeout(tick, 100));
   g.RadarFolders = {
     call, // dipakai juga oleh plan.js
     // Dipanggil dashboard setelah login. Kalau belum login, folder tetap menampilkan karya lama.
     start(fn) { auth = fn; load().catch((e) => console.warn('Folder:', e.message)); },
-    stop() { auth = null; rows = []; closeForm(); paint(); }
+    stop() { auth = null; rows = []; lastRows = ''; closeForm(); paint(); }
   };
 })(typeof self !== 'undefined' ? self : this);

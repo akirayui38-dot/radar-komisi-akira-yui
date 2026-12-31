@@ -1,0 +1,20 @@
+{
+  "art": {
+    "vtuber": [["vtuber-kelinci", "Kelinci"], ["vtuber-biru", "Biru"], ["vtuber-merah", "Merah"], ["vtuber-perak", "Perak"], ["yt:Dxiw3xLgCGo", "Video preview"]],
+    "pngtuber": [["pngtuber-pink", "Pink"], ["pngtuber-ungu", "Ungu"], ["pngtuber-pirang", "Pirang"], ["yt:h3hi7FZmzQc", "Video preview"]],
+    "pfp": [["pfp-kelinci", "Kelinci"], ["pfp-tanduk", "Tanduk"], ["pfp-rantai", "Merah berantai"], ["pfp-serigala", "Serigala"], ["pfp-abu", "Abu-abu"], ["pfp-merah", "Merah"], ["pfp-pirang", "Pirang"], ["pfp-furry", "Furry"], ["pfp-panduan-1", "Sampul portofolio"], ["pfp-panduan-2", "Galeri"], ["pfp-panduan-3", "Cara pesan"], ["yt:G4xDG02OYsk", "Video preview"]],
+    "chibi": [["chibi-iblis", "Iblis"], ["chibi-mint", "Mint"], ["chibi-maid", "Maid"], ["chibi-pelangi", "Pelangi"], ["chibi-pink", "Pink"], ["chibi-detail-1", "Detail"], ["chibi-detail-2", "Ekspresi"], ["chibi-detail-3", "Ajakan pesan"], ["yt:uPr5kWl4CiM", "Video preview"]],
+    "anime": [["anime-takhta", "Takhta ungu"], ["anime-naga", "Naga di sungai"]],
+    "stream": [["stream-kelinci", "Paket kelinci"]]
+  },
+  "wip": [
+    ["Rubah biru", [["rubah-1-lineart", "Lineart"], ["rubah-2-warna", "Warna dasar"]]],
+    ["Tanduk merah", [["tanduk-1-lineart", "Lineart"], ["tanduk-2-warna", "Warna dasar"]]],
+    ["Takhta ungu", [["takhta-1-lineart", "Lineart"], ["takhta-2-warna", "Warna dasar"]]],
+    ["Kucing stroberi", [["kucing-1-lineart", "Lineart"], ["kucing-2-warna", "Warna dasar"], ["kucing-3-proses.mp4", "Video proses"]]],
+    ["Max", [["max-1-sketsa", "Sketsa"], ["max-2-proses.mp4", "Video proses"]]],
+    ["Tanduk berkacamata", [["kacamata-1-proses.mp4", "Video proses"]]],
+    ["Tanduk pelangi", [["pelangi-1-proses.mp4", "Video proses"]]],
+    ["Naga di sungai", [["naga-1-lineart", "Lineart"]]]
+  ]
+}
